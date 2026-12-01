@@ -20,7 +20,8 @@ local map = {
     mbedtls_cmac = 'psa_crypto_cmac',
     mbedtls_hash = 'psa_crypto_hash',
     mbedtls_hmac = 'psa_crypto_hmac',
-    mbedtls_hkdf = 'psa_crypto_hkdf',
+    -- mbedtls_hkdf is deleted from the SDK; declarative upgrade.slcu removes it
+    -- and adds psa_crypto_hkdf so upgrades are not cancelled.
     mbedtls_md5 = 'psa_crypto_md5',
     mbedtls_sha1 = 'psa_crypto_sha1',
     mbedtls_sha224 = 'psa_crypto_sha224',

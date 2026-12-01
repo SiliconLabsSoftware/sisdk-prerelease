@@ -28,7 +28,7 @@ template_contribution:
 - name: psa_crypto_builtin_config
   value: MBEDTLS_AES_FEWER_TABLES
 documentation:
-  url: https://mbed-tls.readthedocs.io/projects/api/en/development/api/file/crypto__config_8h/#c.MBEDTLS_AES_FEWER_TABLES
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/#c.MBEDTLS_AES_FEWER_TABLES
 metadata:
   sbom:
     reference: mbedtls_sbom

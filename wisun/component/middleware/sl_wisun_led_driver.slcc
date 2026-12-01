@@ -2,7 +2,7 @@ id: "sl_wisun_led_driver"
 label: "Wi-SUN LED driver"
 package: "wisun"
 description: "Provides thread-safe message queue based LED driver with periodical signals."
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

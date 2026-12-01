@@ -156,6 +156,44 @@ void sli_its_release_mutex(void)
 }
 
 // -------------------------------------
+// Global functions
+
+#if defined(TFM_CONFIG_SL_SECURE_LIBRARY)
+// Report whether an NVM3 object key falls inside the range reserved for PSA ITS
+// storage. The generic NVM3 TrustZone service is reachable from the non-secure
+// domain; it must consult this helper to keep NS from reading, overwriting, or
+// deleting the NVM3 objects that back secure (SECURE_ACCESSIBLE) ITS entries,
+// mirroring the UID-level checks in sli_tz_service_its_s.c.
+bool sli_psa_its_nvm3_object_key_is_reserved(nvm3_ObjectKey_t key)
+{
+  return (key >= SLI_PSA_ITS_NVM3_RANGE_START)
+         && (key <= SLI_PSA_ITS_NVM3_RANGE_END);
+}
+// Report whether an NVM3 object key range (partial) falls inside the range
+// reserved for PSA ITS storage. The generic NVM3 TrustZone service is reachable
+// from the non-secure domain; it must consult this helper to keep NS from reading,
+// overwriting, or deleting the NVM3 objects that back secure (SECURE_ACCESSIBLE)
+// ITS entries, mirroring the UID-level checks in sli_tz_service_its_s.c.
+// This function assumes that the key_start is less than or equal to the key_end,
+// as it will only return true or false whether the range is reserved or not.
+// The user should make sure that the key_start is less than or equal to the key_end
+// before calling this function.
+bool sli_psa_its_nvm3_object_key_range_is_reserved(nvm3_ObjectKey_t key_start,
+                                                   nvm3_ObjectKey_t key_end)
+{
+  if (key_start > SLI_PSA_ITS_NVM3_RANGE_END) {
+    return false;
+  }
+  if (key_end < SLI_PSA_ITS_NVM3_RANGE_START) {
+    return false;
+  }
+  return true;
+}
+#endif // defined(TFM_CONFIG_SL_SECURE_LIBRARY)
+
+
+
+// -------------------------------------
 // Defines
 
 #if (!SL_PSA_ITS_SUPPORT_V3_DRIVER)

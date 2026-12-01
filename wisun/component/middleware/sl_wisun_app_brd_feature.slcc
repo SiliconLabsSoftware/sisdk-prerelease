@@ -3,7 +3,7 @@ label: "Wi-SUN Application and supported board features"
 package: "wisun"
 description: >
   List of provided features for Wi-SUN applications and supported boards.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

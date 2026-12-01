@@ -328,13 +328,14 @@ static void on_connection_closed(uint8_t conn_handle)
   }
 }
 
+// CS enhancements bitmask bit 0: reflector inline PCT
+#define CS_ENHANCEMENT_INLINE_PCT  0x01u
+
 static void on_cs_manager_event(uint8_t conn_handle,
                                 uint8_t config_id,
                                 cs_manager_event_type_t event,
                                 sl_status_t status)
 {
-  (void)config_id;
-
   switch (event) {
     case CS_MANAGER_EVENT_INSTANCE_CREATE_COMPLETE:
       if (status != SL_STATUS_OK) {
@@ -368,10 +369,23 @@ static void on_cs_manager_event(uint8_t conn_handle,
                    conn_handle);
       break;
 
-    case CS_MANAGER_EVENT_PROCEDURE_START_COMPLETE:
-      app_log_info(APP_INSTANCE_PREFIX "CS procedure started" APP_LOG_NL,
-                   conn_handle);
+    case CS_MANAGER_EVENT_PROCEDURE_START_COMPLETE: {
+      cs_config_data_t cfg;
+      // Confirm the started procedure maps to a known CS config.
+      sl_status_t sc = cs_manager_config_get(conn_handle, config_id, &cfg);
+      if (sc != SL_STATUS_OK) {
+        app_log_error(APP_INSTANCE_PREFIX
+                      "Failed to get CS configuration [sc: 0x%lx]" APP_LOG_NL,
+                      conn_handle, (unsigned long)sc);
+        return;
+      }
+      app_log_info(APP_INSTANCE_PREFIX "CS procedure started%s" APP_LOG_NL,
+                   conn_handle,
+                   ((cfg.cs_enhancements & CS_ENHANCEMENT_INLINE_PCT) != 0)
+                   ? " with CS Enhancements (inline PCT)" : "");
+      (void)cfg;
       break;
+    }
 
     case CS_MANAGER_EVENT_PROCEDURE_STOP_COMPLETE:
       app_log_info(APP_INSTANCE_PREFIX "CS procedure stopped" APP_LOG_NL,

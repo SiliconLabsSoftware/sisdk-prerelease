@@ -3,7 +3,7 @@ label: "I/O Stream BLE Serial Port Profile"
 package: "wisun"
 description: >
   Custom BLE Serial Port Profile I/O Stream.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 metadata:
   sbom:

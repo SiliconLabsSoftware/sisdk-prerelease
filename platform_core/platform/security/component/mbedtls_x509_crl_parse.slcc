@@ -15,7 +15,7 @@ template_contribution:
   value: MBEDTLS_X509_CRL_PARSE_C
 documentation:
   # X.509 module — Structures and functions for parsing CRLs
-  url: https://docs.silabs.com/gecko-platform/4.4.7/platform-security/x509-module
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/mbedtls__config_8h/#c.MBEDTLS_X509_CRL_PARSE_C
 metadata:
   sbom:
     reference: mbedtls_sbom

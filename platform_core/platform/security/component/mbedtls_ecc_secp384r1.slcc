@@ -22,7 +22,8 @@ template_contribution:
 - name: mbedtls_mpi_max
   value: 48
 documentation:
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-psa-crypto/psa-crypto-plugins
+  # Builtin primitive (mbedtls/private/ecp.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/ecp.h
 metadata:
   sbom:
     reference: mbedtls_sbom

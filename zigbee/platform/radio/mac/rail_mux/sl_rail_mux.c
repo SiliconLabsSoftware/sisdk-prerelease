@@ -2355,14 +2355,17 @@ sl_rail_status_t sl_rail_mux_ieee802154_set_rx_to_enh_ack_tx(sl_rail_handle_t ra
 #ifdef HIGH_DATARATE_PHY
 #define not_high_datarate_packet() (!SLI_MAC_IS_HDR_PHY_CHANNEL(packet_details.channel))
 #define high_datarate_packet() (SLI_MAC_IS_HDR_PHY_CHANNEL(packet_details.channel))
+// HDR context: the primary Zigbee radio. It receives every HDR frame, including
+// frames on aux_channel + 16, because only the primary lower MAC handles HDR
+// framing and buffers up to SL_HDR_PHY_MAX_PACKET_SIZE. The aux RX path is limited
+// to 802.15.4-sized frames, so aux never takes this slot.
 static uint8_t high_datarate_phy_index = 0xFF;
 void sl_rail_mux_set_high_datarate_phy_index(sl_rail_handle_t railHandle)
 {
   high_datarate_phy_index = fn_get_context_index(railHandle);
 }
-/** @brief Remove any previously registered HDR context.
- *  Call this when the context that owns HDR (e.g. the aux mux context)
- *  unregisters so that stale HDR events are not delivered to a freed slot.
+/** @brief Remove the HDR context. Kept for API compatibility; the aux context
+ *  no longer uses this slot, so the aux unregister path does not call it.
  */
 void sl_rail_mux_clear_high_datarate_phy_index(void)
 {

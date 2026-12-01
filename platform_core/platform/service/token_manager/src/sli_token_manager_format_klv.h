@@ -452,6 +452,14 @@ void sli_klv_ut_largest_live_object_cache_invalidate(void);
 
 /***************************************************************************//**
  * @brief
+ *  Invalidate RAM-only UT streaming reservations before uncertain-anchor replay.
+ *  Does not perform NVM3 or flash writes; existing WIP headers remain for normal
+ *  cold-recovery handling.
+ ******************************************************************************/
+void sli_klv_ut_abandon_streams_for_recovery(void);
+
+/***************************************************************************//**
+ * @brief
  *  Completes interrupted UT reclaim relocations after a power failure.
  *
  *  Relocation is a two-step process: a validated copy at the tail, then a

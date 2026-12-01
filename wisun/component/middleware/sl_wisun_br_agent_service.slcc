@@ -5,7 +5,7 @@ description: >
   This component contains functionalities of Wi-SUN SoC Border Router Agent Service.
   The service provides a TCP server that listens for incoming connections from a remote Border Router Agent client.
   It allows remote management and monitoring of the Border Router through a defined interface.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 metadata:
   sbom:

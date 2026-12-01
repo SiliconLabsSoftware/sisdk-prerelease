@@ -13,7 +13,7 @@ description: >
   Ping test parameters such as size, number of pings sent, and timeout for
   response absence are configurable. Initialization of the component is done
   by calling the sl_wisun_ping_init() function.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

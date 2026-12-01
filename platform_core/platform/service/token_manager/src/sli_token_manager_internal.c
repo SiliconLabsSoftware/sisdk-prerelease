@@ -111,6 +111,11 @@ uint32_t sli_token_manager_get_nvm3_key_space_region(uint32_t token)
 {
   uint32_t key_nibble = token & SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK;
 
+  // Upgradable tokens have no NVM3 override. Check before the nibble test, since the
+  // upgradable user range (0x3600-0x3FFF) overlaps the static secure nibble (0x3000).
+  if ((token & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_UPGRADABLE) {
+    return 0;
+  }
   if (key_nibble == SL_TOKEN_STATIC_DEVICE_TOKENS) {
     return SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_RANGE;
   }
@@ -124,5 +129,23 @@ uint32_t sli_token_manager_get_nvm3_key_space_region(uint32_t token)
     return SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_16BIT_RANGE;
   }
   return 0;
+}
+
+uint32_t sli_token_manager_build_dynamic_override_token(uint32_t token)
+{
+  uint32_t region = sli_token_manager_get_nvm3_key_space_region(token);
+
+  // Previous-allocation for static device or static secure
+  if ((region == SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_RANGE)
+      || (region == SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_RANGE)) {
+    return (SL_TOKEN_TYPE_NVM3 | region | (token & SL_TOKEN_STATIC_TOKEN_KEY_MASK));
+  }
+
+  // New 16-bit key for static device or static secure
+  if ((region == SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_16BIT_RANGE)
+      || (region == SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_16BIT_RANGE)) {
+    return (SL_TOKEN_TYPE_NVM3 | region | (token & SL_TOKEN_STATIC_TOKEN_16BIT_KEY_MASK));
+  }
+  return SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID;
 }
 #endif // SL_COMMON_TOKEN_MANAGER_ENABLE_DYNAMIC_TOKENS

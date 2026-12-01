@@ -292,18 +292,32 @@ sl_status_t sli_token_manager_set_dynamic_data(uint32_t token,
  * @param[in] token The token identifier in 32-bit token format.
  *                  See @ref SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN.
  *
- * @return Phase-1 or new 16-bit range base (without low key bits), or 0 when the
- *         token type cannot be identified.
+ * @return Previous-allocation or new 16-bit range base (without low key bits),
+ *         or 0 when the token type cannot be identified.
  ******************************************************************************/
 uint32_t sli_token_manager_get_nvm3_key_space_region (uint32_t token);
+
+/***************************************************************************//**
+ * Build a 32-bit NVM3 override token for a static manufacturing token.
+ * Prefer this for runtime @p token values so the range-selection logic is not
+ * expanded inline at each call site. Compile-time constants may still use
+ * @ref SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN (folds to a literal).
+ *
+ * @param[in] token Previous-allocation 16-bit manufacturing key, or the 32-bit
+ *                  static token. Bits 31:27 are required for a new 16-bit key.
+ *
+ * @return NVM3 override token, or @ref SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID.
+ ******************************************************************************/
+uint32_t sli_token_manager_build_dynamic_override_token(uint32_t token);
 
 /***************************************************************************//**
  * Read the data associated with the specified override token.
  * To read an override token, the token manager must be initialized and
  * the override feature must be enabled.
  *
- * @param[in]  token     Phase-1 16-bit manufacturing key, or the 32-bit static
- *                       token. Bits 31:27 are required for a new 16-bit key.
+ * @param[in]  token     Previous-allocation 16-bit manufacturing key, or the
+ *                       32-bit static token. Bits 31:27 are required for a new
+ *                       16-bit key.
  * @param[out] data      A pointer to where the token data should be placed.
  * @param[in]  offset    Indicates the number of bytes to skip from the
  *                       beginning of the token data before starting to read.

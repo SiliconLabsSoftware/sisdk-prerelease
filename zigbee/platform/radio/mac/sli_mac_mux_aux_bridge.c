@@ -219,6 +219,9 @@ static void sli_mac_mux_aux_patch_aux_node_id(sl_802154_short_addr_t node_id)
 static void sli_mac_mux_aux_deactivate_mac(void)
 {
   sli_mac_mux_aux_bridge_active = false;
+#ifdef HIGH_DATARATE_PHY
+  sli_mac_lower_mac_restore_primary_hdr_rx_channel();
+#endif
   sli_zigbee_event_set_inactive(&sli_mac_mux_aux_bring_up_event);
 
   sl_mac_upper_mac_state_t *aux_state = sli_mac_upper_mac_state + SL_MAC_AUX_INDEX;

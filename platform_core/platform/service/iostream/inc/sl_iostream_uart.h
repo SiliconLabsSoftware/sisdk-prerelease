@@ -162,7 +162,11 @@ extern "C" {
 #define uartFlowControlNone  0                     ///< uart flow control none
 enum {
   SLI_IOSTREAM_UART_FLOW_CONTROL_SOFTWARE = 0xFFFF,
+#if defined(__IAR_SYSTEMS_ICC__)
+  uartFlowControlSoftware = SLI_IOSTREAM_UART_FLOW_CONTROL_SOFTWARE ///< uart flow control software (DEPRECATED)
+#else
   uartFlowControlSoftware SL_DEPRECATED_API_SDK_2026_12 = SLI_IOSTREAM_UART_FLOW_CONTROL_SOFTWARE ///< uart flow control software
+#endif
 };
 #define UARTXON     0x11                           ///< uartx on
 #define UARTXOFF    0x13                           ///< uartx off

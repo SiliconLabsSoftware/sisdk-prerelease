@@ -2415,6 +2415,8 @@ static void WaitForTransferCompletion(SPIDRV_Handle_t handle)
     while (handle->blockingCompleted == false) {
       sli_dma_channel_process_completed(&handle->rxDMACh);
     }
+    // TX descriptors also need reclaiming when the DMA IRQ cannot run.
+    sli_dma_channel_process_completed(&handle->txDMACh);
   } else {
     while (handle->blockingCompleted == false) {
       // Busy-wait: the DMA IRQ drives the completion callback that sets the flag.

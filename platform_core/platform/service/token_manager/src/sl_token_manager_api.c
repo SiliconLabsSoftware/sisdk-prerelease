@@ -333,7 +333,8 @@ sl_status_t sl_token_manager_get_partial_data(uint32_t token,
       // explicitly deleted from NVM3 or if NVM3 is erased. In these cases,
       // token access will fall back to the factory-programmed value.
       // Pass the full 32-bit token. Bits 31:27 select static device or static
-      // secure, and bits 15:12 select a Phase-1 override key or a 16-bit one.
+      // secure, and bits 15:12 select a previous-allocation override key or a
+      // 16-bit one.
       status = sli_token_manager_get_override_token_data(token, data, offset, length);
 
       if (status != SL_STATUS_NOT_FOUND) {

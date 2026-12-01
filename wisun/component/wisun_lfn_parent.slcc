@@ -1,9 +1,9 @@
 id: "wisun_lfn_parent"
-label: "Wi-SUN LFN parent (Library)"
+label: "Wi-SUN LFN parent"
 package: "wisun"
-category: "Wi-SUN"
+category: "Wi-SUN|Stack Plugin"
 quality: "production"
-description: "Provide Wi-SUN LFN parent library"
+description: "Adds Wi-SUN LFN parenting capability"
 root_path: "wisun/./stack"
 
 requires:

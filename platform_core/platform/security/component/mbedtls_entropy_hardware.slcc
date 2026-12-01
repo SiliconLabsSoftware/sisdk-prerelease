@@ -46,7 +46,7 @@ template_contribution:
   condition: [rail_lib]
 documentation:
   # Silicon Labs Hardware Entropy Source Plugins (TRNG / RAIL / ADC)
-  url: https://docs.silabs.com/gecko-platform/4.4.7/platform-security/rng-module
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/#c.MBEDTLS_PSA_DRIVER_GET_ENTROPY
 metadata:
   sbom:
     license: Zlib

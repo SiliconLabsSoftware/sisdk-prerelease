@@ -7,7 +7,7 @@ description: >
   with runtime settings such as network name, network size, TX power, and PHY configuration.
   A notification mechanism is implemented and is triggered by the appropriate settings changes.
   This component also includes SoC Border Router specific functions, which are compiled only if the Border Router stack is selected.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 documentation:
   docset: wisun

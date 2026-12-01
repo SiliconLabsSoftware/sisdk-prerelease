@@ -271,6 +271,11 @@ void sli_mac_set_coordinator(bool isCoordinator);
 // Last PAN-coordinator role passed to sli_mac_set_coordinator(); used by the mux aux
 // bridge to apply the coordinator role when the aux is brought up.
 bool sli_mac_get_coordinator(void);
+#ifdef HIGH_DATARATE_PHY
+// Point the radio-wide 2 Mbps HDR RX channel back at the primary Zigbee channel
+// once aux is no longer active.
+void sli_mac_lower_mac_restore_primary_hdr_rx_channel(void);
+#endif
 #endif
 void sli_mac_stack_set_cca_threshold(int8_t threshold);
 int8_t sli_mac_stack_get_ed_cca_threshold(void);

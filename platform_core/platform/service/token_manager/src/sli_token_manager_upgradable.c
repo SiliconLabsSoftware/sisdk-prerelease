@@ -60,11 +60,28 @@
 // Tail metadata is a separate single-key atomic record; no new UT flash pages.
 #define SLI_TOKEN_MANAGER_UT_TAIL_NVM3_KEY SL_TOKEN_GET_DYNAMIC_TOKEN((SL_TOKEN_NVM3_REGION_PLATFORM + 4U), 0U)
 
-// Cached copy of the persisted circular-buffer head. The value in NVM3 is the
-// source of truth across resets; this copy avoids repeatedly threading the
-// anchor through every API layer once it has been validated and recovered.
-static uint32_t ut_chain_anchor = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_BASE;
-static bool ut_chain_anchor_loaded = false;
+// RAM state for the UT circular-chain head. The NVM3 anchor is
+// authoritative across resets, these fields track the in-session cache and
+// whether a failed commit can be trusted.
+typedef struct {
+  uint32_t chain_anchor;
+  uint32_t last_durable_anchor;
+  bool is_chain_anchor_loaded;
+  bool is_last_durable_anchor_valid;
+  bool is_persistence_uncertain;
+} sli_ut_anchor_state_t;
+
+// Initialize the UT anchor state to the default values.
+static sli_ut_anchor_state_t ut_anchor_state = {
+  .chain_anchor = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_BASE,
+  .last_durable_anchor = 0U,
+  .is_chain_anchor_loaded = false,
+  .is_last_durable_anchor_valid = false,
+  .is_persistence_uncertain = false,
+};
+
+// At most one retry after a failed/verified-uncommitted anchor write.
+#define SLI_TOKEN_MANAGER_UT_ANCHOR_COMMIT_ATTEMPTS 2U
 
 // Cached registered UT extension directory. Active entries are compacted first,
 // followed by inactive registered entries; ut_extension_info_count marks the
@@ -77,6 +94,98 @@ static uint32_t ut_registered_total_region_size = 0U;
 static bool ut_extension_info_loaded = false;
 
 static sli_klv_ut_context_t load_ut_klv_context(void);
+
+#if defined(SL_TOKEN_MANAGER_TEST)
+// Test-only fault injection, scoped to anchor NVM3 writes/readbacks, not tail,
+// repair or extension metadata. Mode 1: fail before write; mode 2: write the
+// NVM3 item but report failure. A readback failure can be injected separately.
+static uint32_t ut_test_anchor_write_attempt_count = 0U;
+static uint32_t ut_test_anchor_fault_mode = 0U;
+static uint32_t ut_test_anchor_fault_remaining = 0U;
+static uint32_t ut_test_anchor_readback_fail_remaining = 0U;
+
+uint32_t sli_token_manager_ut_test_anchor_write_attempts(void)
+{
+  return ut_test_anchor_write_attempt_count;
+}
+
+void sli_token_manager_ut_test_reset_anchor_write_attempts(void)
+{
+  ut_test_anchor_write_attempt_count = 0U;
+}
+
+void sli_token_manager_ut_test_configure_anchor_fault(uint32_t mode,
+                                                       uint32_t write_failures,
+                                                       uint32_t readback_failures)
+{
+  ut_test_anchor_fault_mode = mode;
+  ut_test_anchor_fault_remaining = write_failures;
+  ut_test_anchor_readback_fail_remaining = readback_failures;
+}
+
+static sl_status_t ut_anchor_nvm3_write_once(uint32_t anchor)
+{
+  ut_test_anchor_write_attempt_count++;
+  if (ut_test_anchor_fault_remaining > 0U) {
+    ut_test_anchor_fault_remaining--;
+    if (ut_test_anchor_fault_mode == 1U) {
+      return SL_STATUS_FAIL;
+    }
+    if (ut_test_anchor_fault_mode == 2U) {
+      sl_status_t result = sli_token_manager_set_dynamic_data(
+        SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY, &anchor, sizeof(anchor));
+      return (result == SL_STATUS_OK) ? SL_STATUS_FAIL : result;
+    }
+  }
+  return sli_token_manager_set_dynamic_data(SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY,
+                                            &anchor, sizeof(anchor));
+}
+
+static sl_status_t ut_anchor_nvm3_readback(uint32_t *anchor)
+{
+  if (ut_test_anchor_readback_fail_remaining > 0U) {
+    ut_test_anchor_readback_fail_remaining--;
+    return SL_STATUS_FAIL;
+  }
+  return sli_token_manager_get_dynamic_data(SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY,
+                                            anchor, 0U, sizeof(*anchor));
+}
+
+/***************************************************************************//**
+ * Clears the in-RAM UT chain-anchor and extension-directory caches.
+ *
+ * Unit tests use this to force the next public UT API through the cold-cache
+ * reload path without erasing NVM3 or the on-flash KLV chain.
+ ******************************************************************************/
+void sli_token_manager_ut_invalidate_ram_caches(void)
+{
+  ut_anchor_state.is_chain_anchor_loaded = false;
+  ut_extension_info_loaded = false;
+}
+
+/***************************************************************************//**
+ * Clears only the in-RAM UT extension-directory cache.
+ *
+ * Unit tests use this to reproduce the case where a valid extension-resident
+ * chain anchor is still marked loaded while extension metadata is not.
+ ******************************************************************************/
+void sli_token_manager_ut_invalidate_extension_info_cache(void)
+{
+  ut_extension_info_loaded = false;
+}
+#else
+static sl_status_t ut_anchor_nvm3_write_once(uint32_t anchor)
+{
+  return sli_token_manager_set_dynamic_data(SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY,
+                                            &anchor, sizeof(anchor));
+}
+
+static sl_status_t ut_anchor_nvm3_readback(uint32_t *anchor)
+{
+  return sli_token_manager_get_dynamic_data(SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY,
+                                            anchor, 0U, sizeof(*anchor));
+}
+#endif // SL_TOKEN_MANAGER_TEST
 
 /***************************************************************************//**
  * Returns whether @p entry is part of the active logical UT layout.
@@ -332,6 +441,20 @@ static sl_status_t ut_extension_info_load(void)
 }
 
 /***************************************************************************//**
+ * @brief
+ *  Only call when the NVM3 anchor write succeeded or a readback confirmed
+ *  the requested value. KLV may have already advanced chain_anchor in RAM.
+ ******************************************************************************/
+static void ut_anchor_mark_durable(uint32_t anchor)
+{
+  ut_anchor_state.chain_anchor = anchor;
+  ut_anchor_state.is_chain_anchor_loaded = true;
+  ut_anchor_state.last_durable_anchor = anchor;
+  ut_anchor_state.is_last_durable_anchor_valid = true;
+  ut_anchor_state.is_persistence_uncertain = false;
+}
+
+/***************************************************************************//**
  * Persists the current UT chain anchor to NVM3 and updates the cached RAM copy
  * on success.
  *
@@ -349,20 +472,52 @@ static sl_status_t upgradable_token_anchor_store(uint32_t anchor)
 {
   sl_status_t status = SL_STATUS_OK;
 
-  // Reject corrupt anchors before publishing them to the persistent copy.
   if (!is_upgradable_token_address_in_range(anchor)) {
     return SL_STATUS_INVALID_RANGE;
   }
 
-  status = sli_token_manager_set_dynamic_data(SLI_TOKEN_MANAGER_UT_CHAIN_ANCHOR_NVM3_KEY,
-                                              (void *)&anchor,
-                                              sizeof(anchor));
-  if (status == SL_STATUS_OK) {
-    ut_chain_anchor = anchor;
-    ut_chain_anchor_loaded = true;
+  for (uint32_t attempt = 0U;
+       attempt < SLI_TOKEN_MANAGER_UT_ANCHOR_COMMIT_ATTEMPTS;
+       attempt++) {
+    uint32_t persisted_anchor = 0U;
+    sl_status_t read_status;
+
+    status = ut_anchor_nvm3_write_once(anchor);
+    if (status == SL_STATUS_OK) {
+      ut_anchor_mark_durable(anchor);
+      return SL_STATUS_OK;
+    }
+
+    // The NVM3 write failed. First check whether it actually committed.
+    read_status = ut_anchor_nvm3_readback(&persisted_anchor);
+    if ((read_status == SL_STATUS_OK) && (persisted_anchor == anchor)) {
+      ut_anchor_mark_durable(anchor);
+      return SL_STATUS_OK;
+    }
+
+  // Determine whether the previous durable state is still intact.
+  bool is_previous_anchor_confirmed =
+    (((read_status == SL_STATUS_OK)
+      && (ut_anchor_state.is_last_durable_anchor_valid)
+      && (persisted_anchor == ut_anchor_state.last_durable_anchor))
+     || ((read_status == SL_STATUS_NOT_FOUND)
+         && (!ut_anchor_state.is_last_durable_anchor_valid)));
+
+    // If the previous durable state is not confirmed, set the persistence uncertainty flag.
+    if (!is_previous_anchor_confirmed) {
+      // NVM3 may contain either the old or new anchor.
+      // Reconcile from persisted metadata before further mutation.
+      ut_anchor_state.is_persistence_uncertain = true;
+      return SL_STATUS_INVALID_STATE;
+    }
+
+    // Previous NVM3 anchor is confirmed unchanged.
+    // Safe to retry the requested anchor commit.
   }
 
-  return status;
+  // Both attempts failed and NVM3 was verified unchanged. KLV will roll RAM
+  // back. Return INVALID_STATE status.
+  return SL_STATUS_INVALID_STATE;
 }
 
 /***************************************************************************//**
@@ -550,7 +705,7 @@ static sl_status_t ut_extension_activation_commit(void *context)
  static sli_klv_ut_context_t load_ut_klv_context(void)
  {
    sli_klv_ut_context_t ut_context = {
-     .chain_anchor = &ut_chain_anchor,
+     .chain_anchor = &ut_anchor_state.chain_anchor,
      .klv_start_address = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_BASE,
      .klv_end_address = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_END,
      .extension_info = ut_extension_info,
@@ -607,9 +762,19 @@ static sl_status_t upgradable_token_anchor_load(void)
     }
   }
 
+  // An uncertain commit can leave RAM behind or ahead of the atomic NVM3
+  // value. Abandon any incomplete RAM-only streams (equivalent to reboot),
+  // then load NVM3 *before* repair-journal replay or any flash erase. The KLV
+  // recovery sequence below validates the resulting committed chain.
+  if (ut_anchor_state.is_persistence_uncertain) {
+    sli_klv_ut_abandon_streams_for_recovery();
+    ut_anchor_state.is_chain_anchor_loaded = false;
+  }
+
   ut_context = load_ut_klv_context();
 
-  if (ut_chain_anchor_loaded && is_upgradable_token_address_in_range(ut_chain_anchor)) {
+  if (ut_anchor_state.is_chain_anchor_loaded
+      && is_upgradable_token_address_in_range(ut_anchor_state.chain_anchor)) {
     // Read-only API calls must not observe a partially restored source page.
     status = sli_klv_replay_ut_page_repair(&ut_context);
     if (status != SL_STATUS_OK) {
@@ -628,12 +793,21 @@ static sl_status_t upgradable_token_anchor_load(void)
     return status;
   }
 
+  if (ut_anchor_state.is_persistence_uncertain
+      && ((status == SL_STATUS_NOT_FOUND)
+          || (!is_upgradable_token_address_in_range(anchor)))) {
+    // Missing/invalid metadata during an uncertain commit is NOT proof of an
+    // empty flash chain. Never overwrite it with the base address here.
+    return SL_STATUS_INVALID_STATE;
+  }
+
   if ((status == SL_STATUS_NOT_FOUND)
       || !is_upgradable_token_address_in_range(anchor)) {
     // Missing/invalid metadata means the safest recoverable state is an empty
     // chain that starts at the base of the UT region.
-    ut_chain_anchor_loaded = false;
-    ut_chain_anchor = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_BASE;
+    ut_anchor_state.is_chain_anchor_loaded = false;
+    ut_anchor_state.chain_anchor = (uint32_t)SLI_TOKEN_UPGRADABLE_TOKEN_BASE;
+    ut_anchor_state.is_last_durable_anchor_valid = false;
     status = sli_klv_replay_ut_page_repair(&ut_context);
     if (status != SL_STATUS_OK) {
       return status;
@@ -646,14 +820,16 @@ static sl_status_t upgradable_token_anchor_load(void)
     return sli_klv_ut_tail_recover(&ut_context);
   }
 
-  ut_chain_anchor = anchor;
+  ut_anchor_state.chain_anchor = anchor;
+  ut_anchor_state.last_durable_anchor = anchor;
+  ut_anchor_state.is_last_durable_anchor_valid = true;
 
   // NVM3 repair state is committed before any destructive UT erase. Replay it
   // before scanning KLV headers or running the mutating anchor/reclaim cleanup.
   // If replay fails, init/read/write all fail closed, not with partial data.
   status = sli_klv_replay_ut_page_repair(&ut_context);
   if (status != SL_STATUS_OK) {
-    ut_chain_anchor_loaded = false;
+    ut_anchor_state.is_chain_anchor_loaded = false;
     return status;
   }
 
@@ -662,7 +838,7 @@ static sl_status_t upgradable_token_anchor_load(void)
   // until the existing no-dedicated-page repair runs on the next mutation.
   status = sli_klv_ut_tail_recover(&ut_context);
   if (status != SL_STATUS_OK) {
-    ut_chain_anchor_loaded = false;
+    ut_anchor_state.is_chain_anchor_loaded = false;
     return status;
   }
 
@@ -682,40 +858,16 @@ static sl_status_t upgradable_token_anchor_load(void)
     // currently persisted so later retries stay aligned with flash state.
     if ((refresh_status == SL_STATUS_OK)
         && is_upgradable_token_address_in_range(persisted_anchor)) {
-      ut_chain_anchor = persisted_anchor;
+      ut_anchor_state.chain_anchor = persisted_anchor;
     }
 
-    ut_chain_anchor_loaded = false;
+    ut_anchor_state.is_chain_anchor_loaded = false;
     return status;
   }
 
-  ut_chain_anchor_loaded = true;
+  ut_anchor_state.is_chain_anchor_loaded = true;
+  ut_anchor_state.is_persistence_uncertain = false;
   return SL_STATUS_OK;
-}
-
-/***************************************************************************//**
- * Publishes the final anchor after a successful UT mutation and restores the
- * caller-supplied rollback value if the final persist step fails.
- *
- * The KLV layer may already have committed intermediate head moves during
- * reclaim. This helper handles only the final "operation complete" publication
- * expected by the API layer.
- ******************************************************************************/
-static sl_status_t upgradable_token_anchor_publish(uint32_t anchor,
-                                                   uint32_t rollback_anchor)
-{
-  sl_status_t status = upgradable_token_anchor_store(anchor);
-
-  if (status != SL_STATUS_OK) {
-    // The flash mutation already completed successfully. Keep the newer anchor
-    // in RAM for the current boot so subsequent UT operations can continue from
-    // the committed KLV state even if the final NVM3 publish failed.
-    ut_chain_anchor = anchor;
-    ut_chain_anchor_loaded = true;
-    (void)rollback_anchor;
-  }
-
-  return status;
 }
 
 /***************************************************************************//**
@@ -734,7 +886,7 @@ sl_status_t sli_token_manager_init_upgradable_token(void)
 {
   sl_status_t status = SL_STATUS_OK;
 
-  ut_chain_anchor_loaded = false;
+  ut_anchor_state.is_chain_anchor_loaded = false;
 
   // Validate the upgradable token region size.
   if (((uint32_t)SL_TOKEN_MANAGER_UPGRADABLE_TOKEN_REGION_SIZE == 0U)
@@ -768,31 +920,6 @@ sl_status_t sli_token_manager_init_upgradable_token(void)
 
   return upgradable_token_anchor_load();
 }
-
-#if defined(SL_TOKEN_MANAGER_TEST)
-/***************************************************************************//**
- * Clears the in-RAM UT chain-anchor and extension-directory caches.
- *
- * Unit tests use this to force the next public UT API through the cold-cache
- * reload path without erasing NVM3 or the on-flash KLV chain.
- ******************************************************************************/
-void sli_token_manager_ut_invalidate_ram_caches(void)
-{
-  ut_chain_anchor_loaded = false;
-  ut_extension_info_loaded = false;
-}
-
-/***************************************************************************//**
- * Clears only the in-RAM UT extension-directory cache.
- *
- * Unit tests use this to reproduce the case where a valid extension-resident
- * chain anchor is still marked loaded while extension metadata is not.
- ******************************************************************************/
-void sli_token_manager_ut_invalidate_extension_info_cache(void)
-{
-  ut_extension_info_loaded = false;
-}
-#endif // SL_TOKEN_MANAGER_TEST
 
 /***************************************************************************//**
  * Reads an upgradable token from the circular UT KLV chain.
@@ -882,7 +1009,7 @@ static sl_status_t upgradable_token_heal_before_mutation(void)
     return status;
   }
 
-  if (stored_anchor != ut_chain_anchor) {
+  if (stored_anchor != ut_anchor_state.chain_anchor) {
     return SL_STATUS_INVALID_STATE;
   }
   return sli_klv_heal_ut_torn_tail(&context);
@@ -909,7 +1036,6 @@ sl_status_t sli_token_manager_set_upgradable_token_data(uint32_t token,
   sl_status_t status = SL_STATUS_OK;
   sl_klv_handle_t klv_handle = { token, 0U, length };
   sli_klv_ut_context_t ut_context;
-  uint32_t previous_anchor = 0U;
 
   if ((data == NULL) || (length == 0U)) {
     return SL_STATUS_INVALID_PARAMETER;
@@ -927,7 +1053,6 @@ sl_status_t sli_token_manager_set_upgradable_token_data(uint32_t token,
 
   // Rebuild the KLV context in RAM to ensure it is up to date with the latest anchor
   ut_context = load_ut_klv_context();
-  previous_anchor = ut_chain_anchor;
 
   status = sli_write_klv_object_from_anchor(&ut_context, &klv_handle, data);
   if (status != SL_STATUS_OK) {
@@ -938,7 +1063,7 @@ sl_status_t sli_token_manager_set_upgradable_token_data(uint32_t token,
     return status;
   }
 
-  return upgradable_token_anchor_publish(ut_chain_anchor, previous_anchor);
+  return SL_STATUS_OK;
 }
 
 /***************************************************************************//**
@@ -954,7 +1079,6 @@ sl_status_t sli_token_manager_delete_upgradable_token(uint32_t token)
 {
   sl_status_t status = SL_STATUS_OK;
   sli_klv_ut_context_t ut_context;
-  uint32_t previous_anchor = 0U;
 
   status = upgradable_token_anchor_load();
   if (status != SL_STATUS_OK) {
@@ -970,7 +1094,6 @@ sl_status_t sli_token_manager_delete_upgradable_token(uint32_t token)
   }
   ut_context = load_ut_klv_context();
 
-  previous_anchor = ut_chain_anchor;
   status = sli_delete_klv_object_from_anchor(&ut_context, token);
   if (status != SL_STATUS_OK) {
     // Delete can also fail after reclaim has already persisted a newer anchor.
@@ -979,7 +1102,7 @@ sl_status_t sli_token_manager_delete_upgradable_token(uint32_t token)
     return status;
   }
 
-  return upgradable_token_anchor_publish(ut_chain_anchor, previous_anchor);
+  return SL_STATUS_OK;
 }
 
 /***************************************************************************//**
@@ -1044,6 +1167,11 @@ sl_status_t sli_token_manager_set_ut_update(uint32_t token,
                                             const void *data,
                                             uint32_t length)
 {
+  // Unlike start/finish, update does not call anchor_load(). A failed anchor
+  // commit must never allow another flash program through an old RAM session.
+  if (ut_anchor_state.is_persistence_uncertain) {
+    return SL_STATUS_INVALID_STATE;
+  }
   return sli_klv_set_ut_update(token, data, length);
 }
  
@@ -1075,6 +1203,11 @@ sl_status_t sli_token_manager_extend_ut_storage(uint32_t extension_addr,
   sli_klv_extension_header_t extension_info[SLI_TOKEN_MANAGER_EXT_INFO_MAX];
   sli_klv_extension_header_t new_extension_info = { 0 };
   uint32_t free_slot = SLI_TOKEN_MANAGER_EXT_INFO_MAX;
+
+  // Do not change the persisted layout while anchor persistence is uncertain.
+  if (ut_anchor_state.is_persistence_uncertain) {
+    return SL_STATUS_INVALID_STATE;
+  }
 
   // Verify that the extension address and size are within the NVM's 
   // data region in case of series 3 devices and within the device main flash

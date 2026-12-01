@@ -83,6 +83,8 @@
 #define CS_ROLE_INITIATOR_SUBFEATURE_BITMASK 0
 // Subfeature bitmask for CS Role Reflector
 #define CS_ROLE_REFLECTOR_SUBFEATURE_BITMASK 1
+// CS enhancements bitmask bit 0: reflector inline PCT
+#define CS_ENHANCEMENT_INLINE_PCT  0x01u
 
 // Antenna path count assumed when deriving the default connection parameters
 // at boot via the CS Configurator, before per-connection capability
@@ -611,14 +613,25 @@ static void app_on_cs_manager_event(uint8_t conn_handle,
       log_info(APP_INSTANCE_PREFIX "CS configuration removed" NL, conn_handle);
       (void)sl_bt_peer_manager_central_close_connection(conn_handle);
       break;
-    case CS_MANAGER_EVENT_PROCEDURE_START_COMPLETE:
+    case CS_MANAGER_EVENT_PROCEDURE_START_COMPLETE: {
       if (status != SL_STATUS_OK) {
         cs_on_error(conn_handle, CS_APP_ERROR_PROCEDURE_START_FAILED, status);
         return;
       }
-      log_info(APP_INSTANCE_PREFIX "CS procedure started" NL, conn_handle);
+      // Confirm the started procedure maps to a known CS config.
+      sc = cs_manager_config_get(conn_handle, config_id, &config_out);
+      if (sc != SL_STATUS_OK) {
+        cs_on_error(conn_handle, CS_APP_ERROR_CS_CONFIG_GET_DATA_FAILED, sc);
+        return;
+      }
+      log_info(APP_INSTANCE_PREFIX "CS procedure started%s" NL,
+               conn_handle,
+               ((config_out.cs_enhancements & CS_ENHANCEMENT_INLINE_PCT) != 0)
+               ? " with CS Enhancements (inline PCT)" : "");
+      (void)config_out; // cs_enhancements is only read for logging (may be compiled out)
       app_on_cs_setup_complete();
       break;
+    }
     case CS_MANAGER_EVENT_PROCEDURE_STOP_COMPLETE:
       if (status != SL_STATUS_OK) {
         cs_on_error(conn_handle, CS_APP_ERROR_PROCEDURE_STOP_FAILED, status);

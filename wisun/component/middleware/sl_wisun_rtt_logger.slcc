@@ -3,7 +3,7 @@ label: "Wi-SUN RTT Logger"
 package: "wisun"
 description: >
   This component provides a periodic Real-Time Transfer (RTT) logger over BLE SPP for Wi-SUN applications.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 metadata:
   sbom:

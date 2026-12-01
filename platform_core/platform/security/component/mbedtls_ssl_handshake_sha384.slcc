@@ -24,7 +24,7 @@ requires:
 - name: psa_crypto_sha384
 
 documentation:
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/#c.PSA_WANT_ALG_SHA_384
 metadata:
   sbom:
     reference: mbedtls_sbom

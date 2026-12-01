@@ -6,7 +6,7 @@ description: >
   complete with a dedicated renderer thread. Application threads have the
   capability to create renderer functions and seamlessly add them to the
   message queue.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

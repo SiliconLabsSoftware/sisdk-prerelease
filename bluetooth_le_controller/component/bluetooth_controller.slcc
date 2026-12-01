@@ -79,5 +79,5 @@ template_contribution:
   value: APPLICATION_TYPE_BLUETOOTH_APP
 metadata:
   sbom:
-    license: MSLA
+    license: Zlib AND MSLA
 root_path: bluetooth_le_controller

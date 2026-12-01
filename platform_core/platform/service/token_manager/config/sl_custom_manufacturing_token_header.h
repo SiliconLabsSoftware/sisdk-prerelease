@@ -33,12 +33,31 @@
  *
  * Refer sl_token_manager_manufacturing.h file on how to create a token
  *
- * On Series 2, and for a Phase-1 Series 3 key, TOKEN_MFG_* is ORed with either
- * SL_TOKEN_STATIC_DEVICE_TOKENS or SL_TOKEN_STATIC_SECURE_DATA_TOKENS.
- * A new Series 3 key is the raw 16-bit id from the 16-bit map in
- * sl_token_manager_defines.h. Do not OR either type-nibble macro into that key.
- * Static device versus static secure is selected by SL_TOKEN_GET_STATIC_DEVICE_TOKEN()
- * or SL_TOKEN_GET_STATIC_SECURE_TOKEN().
+ * Series 3 (onwards) new allocations:
+ * New Series 3 token ids must use the domain ranges documented in
+ * sl_token_manager_defines.h (Token Key Space Regions). A new key is the
+ * raw 16-bit id from that map. Do not OR SL_TOKEN_STATIC_DEVICE_TOKENS or
+ * SL_TOKEN_STATIC_SECURE_DATA_TOKENS into a new Series 3 key. Static device
+ * versus static secure is selected by SL_TOKEN_GET_STATIC_DEVICE_TOKEN() or
+ * SL_TOKEN_GET_STATIC_SECURE_TOKEN().
+ *
+ * Ranges marked reserved for previous allocation must not be reused for a new
+ * token.
+ *
+ * <b>WARNING:</b> If a new token id does not follow the owned new range for its
+ * domain, that token may be overwritten by the actual owner of the range.
+ *
+ * Series 2:
+ * The Series 3 logical key ranges above do not apply. Series 2 manufacturing
+ * tokens use fixed addresses that the user must manage in the token definition.
+ * TOKEN_MFG_* is ORed with either SL_TOKEN_STATIC_DEVICE_TOKENS or
+ * SL_TOKEN_STATIC_SECURE_DATA_TOKENS. Those Series 2 definitions continue to use
+ * the reserved previous-allocation type nibbles.
+ *
+ * Previous-allocation Series 3 keys (already reserved):
+ * Existing Series 3 keys that still use the previous format keep bits 15:12 as
+ * the type nibble (SL_TOKEN_STATIC_DEVICE_TOKENS or
+ * SL_TOKEN_STATIC_SECURE_DATA_TOKENS) and are reserved. Do not redefine them.
  *
  * REMEMBER: For series 2 devices, by definition, manufacturing tokens exist at fixed addresses.
  *           Tokens should not overlap.

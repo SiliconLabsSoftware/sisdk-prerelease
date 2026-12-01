@@ -16,8 +16,8 @@ requires:
 - name: mbedtls_cipher_cbc
 - name: psa_crypto_md5
 documentation:
-  # No dedicated PEM Parsing page; Mbed TLS hub for related docs
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/
+  # Password-encrypted PEM (pem.h)
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/pem_8h/
 metadata:
   sbom:
     reference: mbedtls_sbom

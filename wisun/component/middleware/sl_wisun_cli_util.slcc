@@ -2,7 +2,7 @@ id: "sl_wisun_cli_util"
 label: "Wi-SUN CLI Util"
 package: "wisun"
 description: "Provides Wi-SUN CLI utility functions."
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

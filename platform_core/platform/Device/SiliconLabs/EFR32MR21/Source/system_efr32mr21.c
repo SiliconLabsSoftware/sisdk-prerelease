@@ -236,9 +236,9 @@ uint32_t SystemHFRCODPLLClockGet(void)
         return 0UL;
     }
 
-    mdiv = DPLL0->CFG1 & _DPLL_CFG1_M_MASK;
-    ndiv = (DPLL0->CFG1 & _DPLL_CFG1_N_MASK) >> _DPLL_CFG1_N_SHIFT;
-    ret  = (uint32_t) (((uint64_t) dpll_ref_clk * (ndiv + 1UL)) / (mdiv + 1UL));
+    mdiv = (DPLL0->CFG1 & _DPLL_CFG1_M_MASK) + 1UL;
+    ndiv = ((DPLL0->CFG1 & _DPLL_CFG1_N_MASK) >> _DPLL_CFG1_N_SHIFT) + 1UL;
+    ret = (dpll_ref_clk / mdiv) * ndiv + ((dpll_ref_clk % mdiv) * ndiv) / mdiv;
     return ret;
   }
 

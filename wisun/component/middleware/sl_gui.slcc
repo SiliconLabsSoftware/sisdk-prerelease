@@ -2,7 +2,7 @@ id: "sl_gui"
 label: "Graphical User Interface"
 package: "wisun"
 description: "The component provides a Graphical User Interface on top of the display service."
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

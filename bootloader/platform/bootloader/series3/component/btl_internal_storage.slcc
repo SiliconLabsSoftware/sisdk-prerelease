@@ -38,6 +38,8 @@ config_file:
 template_file:
 - path: platform/bootloader/series3/config/internal_storage_slot_cfg/btl_internal_storage_slot_cfg_default.h.jinja
   unless: [btl_storage_slot_cfg_default_override]
+documentation:
+  url: https://docs.silabs.com/mcu-bootloader/latest/bootloader-user-guide-series3-and-higher/07-configuring-the-gecko-bootloader
 metadata:
   sbom:
     license: MSLA

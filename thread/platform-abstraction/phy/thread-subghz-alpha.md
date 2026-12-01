@@ -1,6 +1,6 @@
 # Sub-GHz Support — Alpha Release
 
-This alpha release extends OpenThread to 863-868 and 902-928 frequency bands, enabling evaluation of Thread in those frequencies.
+This alpha release extends OpenThread to 863-868 MHz and 902-928 MHz frequency bands, enabling evaluation of Thread in those frequencies.
 
 The implementation included in SiSDK 26Q4 is an alpha release for evaluation only, and not intended for production use. Features, APIs, PHY parameters, and behavior are subject to change before general availability (GA). Compatibility with future releases is not guaranteed.
 
@@ -36,7 +36,7 @@ The four `.c` files live in this directory, next to this note.
 | `ot_subghz_phy_915` | 915 MHz PHY. Does not install duty cycling. |
 | `ot_duty_cycle_manager` | TX duty cycling over a rolling hour. |
 
-Only one PHY component can be installed. `ot_duty_cycle_manager` can be installed with either PHY. The 868 PHY includes it by default since it is required in the EU 863-868 band. The 915 PHY does not include it since it is not required in the NA 902-928 band.
+Only one PHY component can be installed. `ot_duty_cycle_manager` can be installed with either PHY. The 868 PHY includes it by default since it is required in the EU 863-868 MHz band. The 915 PHY does not include it since it is not required in the NA 902-928 MHz band.
 
 ## PHY
 
@@ -60,6 +60,8 @@ Sub-GHz MAC timings in `radio_interface.h`:
 On-air time is `(SHR 5 + PHR 1 + PSDU) × 80` µs. `mLength` already includes the 2-byte FCS, so a 20-byte MAC command is 22 bytes and 2240 µs. An immediate ACK is 5 bytes and 880 µs.
 
 ## Duty cycle
+
+When operating in the 863-868 MHz band in Europe, ETSI regulations limit the TX duty cycle to 2.8%, measured over an hour. For a fixed Thread border router, the duty cycle limit is 10%. See ETSI EN 304 220 for details. There is no duty cycle limit when operating in the 902-928 MHz band in North America.
 
 The accountant is the `ot_duty_cycle_manager` component. The 868 PHY requires it. A 915 project leaves it out unless you add the component. `radio.cpp` calls it only when `SL_CATALOG_OT_DUTY_CYCLE_MANAGER_PRESENT` is set. `efr32RadioInit()` starts it and `efr32RadioDeinit()` stops it. Changing the PAN id does not restart the hour.
 
@@ -100,6 +102,57 @@ With the custom CLI component, the `subghz` command is available. `subghz duty-c
 
 `get-buckets` shows the current index and every slot, including the spare. The spare is the slot the next tick clears. It is not part of the hour total yet.
 
+## Supported boards
+
+Sub-GHz operation needs a board with an `xG23` or `xG28` radio. This list is a snapshot of the boards supported in the 2026.12 release.
+
+### Preferred boards
+
+Start with one of these boards.
+
+| Part family | Board | Kit |
+|-------------|-------|-----|
+| xG28 | `BRD4401C` | Radio board. Needs a compatible Wireless Starter Kit mainboard. |
+| xG28 | `BRD4400C` | Radio board. Needs a compatible Wireless Starter Kit mainboard. |
+| xG23 | `BRD4210A` | Radio board. Needs a compatible Wireless Starter Kit mainboard. |
+| xG23 | `BRD2600A` | Development kit. Standalone, no mainboard needed. |
+
+### Boards supporting both 868 MHz and 915 MHz
+
+All of these boards can build either PHY component. The `ot-cli-ftd` example used in the [Quick test](#quick-test) is available on all of them.
+
+| Part family | Part series | Boards |
+|-------------|-------------|--------|
+| xG28 | `FG28` | `BRD4400A`, `BRD4401A` |
+| xG28 | `ZG28` | `BRD4400B`, `BRD4400C`, `BRD4401B`, `BRD4401C` |
+| xG23 | `FG23` | `BRD2600A`, `BRD2600B`, `BRD2600C`, `BRD4263A`, `BRD4263B`, `BRD4263C`, `BRD4264A`, `BRD4264B`, `BRD4264C` |
+| xG23 | `ZG23` | `BRD4204D`, `BRD4210A` |
+
+Note:
+- `BRD2600B` and `BRD2600C` are evaluation-quality boards.
+- The xG23 boards are not offered the TrustZone, CPC NCP, `cpc-spinel-proxy` and bootloader-storage examples.
+
+### Boards supporting 868 MHz only
+
+These boards support the 868 MHz band but not 915 MHz, so only `ot_subghz_phy_868` can be installed on them.
+
+| Part family | Part series | Boards |
+|-------------|-------------|--------|
+| xG23 | `ZG23` | `BRD4204C` |
+| xG23 | `ZGM23` module | `BRD2603C`, `BRD4205B` |
+| xG23 | `FGM23` module | `BRD4328A`, `BRD4328B` |
+
+### Boards not supported in this release
+
+The boards below do not support the Sub-GHz alpha in this release.
+
+| Part family | Part series | Boards |
+|-------------|-------------|--------|
+| xG28 | `ZG28` | `BRD2705A` |
+| xG23 | `ZG23` | `BRD4204A`, `BRD4204B` |
+| xG23 | `ZGM23` module | `BRD2603A`, `BRD2603B`, `BRD4205A` |
+| xG23 | `FG23` | `BRD4265A`, `BRD4265B` |
+
 ## Quick test
 
 ### How to build
@@ -127,7 +180,7 @@ The two PHY components conflict. Install only one of them. The figure below show
 Build the project.
 
 Note:
-    Use a Silicon Labs development board equipped with an `xG23` or `xG28` radio for Sub-GHz operation. Suitable boards include the `xG23` `BRD4210A` or `BRD2600A`, and the `xG28` `BRD4400C` or `BRD4401C`. The `BRD4210A`, `BRD4400C`, and `BRD4401C` radio boards require a compatible Wireless Starter Kit mainboard.
+    Use a Silicon Labs development board equipped with an `xG23` or `xG28` radio for Sub-GHz operation. See [Supported boards](#supported-boards) for the full list. The preferred boards are the `xG28` `BRD4401C` and `BRD4400C`, and the `xG23` `BRD4210A` and `BRD2600A`. The `BRD4210A`, `BRD4400C`, and `BRD4401C` radio boards require a compatible Wireless Starter Kit mainboard.
 
 ### Bring-up
 

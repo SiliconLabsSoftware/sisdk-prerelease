@@ -1493,6 +1493,9 @@ static void handle_cs_procedure_enable_completed(const sl_bt_evt_cs_procedure_en
                        evt->procedure_interval,
                        evt->procedure_count,
                        evt->max_procedure_len);
+  // Prefer the config_id from the event
+  m->active_config_id = evt->config_id;
+
   if (evt->status != SL_STATUS_OK) {
     if (evt->status == SL_STATUS_BT_CTRL_REMOTE_USER_TERMINATED) {
       cs_manager_log_warning(INSTANCE_PREFIX "CS procedure terminated, status = 0x%04x, state = %s" NL,

@@ -26,13 +26,6 @@ toolchain_settings:
   # scope blocks). Re-apply as upstreamable scope-block fixes later.
 - option: iar_compiler_option
   value: --diag_suppress=Pe546
-  # TODO(PSEC-7459): Pa217 — bit-field state:2 adjacent to non-bit-field
-  # block_number in crypto_builtin_key_derivation.h (Mbed-TLS#10651). Historical
-  # patch 132_PSEC_7166_fix_IAR_warnings.diff moved #pragma diag_suppress=Pa217
-  # to .c access sites (header pragmas were no-ops). Prefer upstream struct
-  # reorder / widen, or restore per-TU pragmas.
-- option: iar_compiler_option
-  value: --diag_suppress=Pa217
   # TODO(PSEC-7757): Pe111: psa_crypto.c, code is left unreachable in certain configurations.
   # Contribute fix to the upstream and remove this workaround
 - option: iar_compiler_option

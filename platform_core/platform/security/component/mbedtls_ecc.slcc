@@ -30,6 +30,9 @@ template_contribution:
   value: MBEDTLS_ECP_FIXED_POINT_OPTIM 0
 - name: psa_crypto_builtin_config
   value: MBEDTLS_ECP_NIST_OPTIM
+documentation:
+  # Builtin primitive (mbedtls/private/ecp.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/ecp.h
 metadata:
   sbom:
     reference: mbedtls_sbom

@@ -11,7 +11,7 @@ description: >
   Additionally, there is a configuration option to enable or disable all CLI functionalities related to components with a single switch.
   The CLI commands are organized into logical groups, making it easy for users to find and use the commands they need.
   SoC Border Router specific commands are included and compiled only if the Border Router stack is selected.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 documentation:
   docset: wisun

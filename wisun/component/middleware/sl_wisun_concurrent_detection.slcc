@@ -2,7 +2,7 @@ id: "sl_wisun_concurrent_detection"
 label: "Wi-SUN Concurrent Detection"
 package: "wisun"
 description: "Concurrent detection component for using concurrent detection functionality."
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

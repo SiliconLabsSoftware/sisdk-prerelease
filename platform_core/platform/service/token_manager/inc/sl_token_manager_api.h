@@ -68,7 +68,7 @@ SL_ENUM(sl_token_type_t) {
  * Provides information about the storage, such as total size, used size, free size,
  * reclaimable size of the storage.
  *
- * @note: Currently the storage information is only supported for upgradable tokens.
+ * @note Currently the storage information is only supported for upgradable tokens.
  */
 typedef struct {
   /** @brief Configured UT storage capacity in bytes (default UT region plus every
@@ -374,17 +374,22 @@ void halInternalAssertFailed(const char * filename, int linenumber);
 /// @n @section common_token_manager Introduction
 ///
 /// The Common Token Manager (CTM) provides a means to read and write manufacturing
-/// (static device and static secure) and dynamic tokens such as manufacturing ID,
+/// (static device and static secure), upgradable and dynamic tokens such as manufacturing ID,
 /// channel number, transmit power, and various pieces of information that the application
 /// needs to be persistent between device power cycles. The token system is designed to
 /// abstract implementation details and simplify interacting with differing non-volatile
 /// systems. The majority of tokens are stored in NVM3 where they can be rewritten.
-/// By default the CTM uses NVM3 component for storage.
+/// By default the CTM uses NVM3 component for storage. The upgradable tokens(UT) are stored in the
+/// UT region, the UT region is a dedicated flash region and stores the plain data.
 ///
 /// The CTM API is designed to be used across different platforms, providing a unified
-/// interface for token management. It supports both dynamic tokens and static tokens.
+/// interface for token management. It supports upgradable tokens, dynamic tokens and static tokens.
+/// - The upgradable tokens are stored in the UT region, which can be modified(shrink and grow) at runtime,
+/// allowing for read, write, delete operations. These are typically of larger in size ~10KB or more.
+/// Due to the large size of the upgradabletoken data, CTM supports streaming write of the data,
+/// allowing for the data to be written in chunks.
 /// - The dynamic tokens are stored in NVM3, which can be modified at runtime,
-/// allowing for read and write operations.
+/// allowing for read and write operations. These are typically of smaller in size upto 4KB.
 /// - The static tokens are typically used for manufacturing data and are not
 ///   intended to be modified after the initial write.
 ///   The static tokens are further divided into
@@ -412,11 +417,12 @@ void halInternalAssertFailed(const char * filename, int linenumber);
 ///   default NVM3 instance.
 /// - SL_TOKEN_GET_DYNAMIC_SECONDARY_INSTANCE_TOKEN(token, IsCounterObj): Creates a
 ///   dynamic token for a secondary NVM3 instance.
+/// - SL_TOKEN_GET_UPGRADABLE_TOKEN(token): Creates an upgradable token.
 /// - SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN(token): Creates a dynamic override token
-///   for static tokens. Phase-1 keys (bits 15:12 are 0x1000 or 0x3000) map to
-///   0x8E000 / 0x8F000. New 16-bit keys map to 0xE0000 / 0xF0000 from bits 31:29.
-///   Returns @ref SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID when the type cannot
-///   be identified. Pass the 32-bit static token for new keys.
+///   for static tokens. Previous-allocation keys (bits 15:12 are 0x1000 or 0x3000)
+///   map to 0x8E000 / 0x8F000. New 16-bit keys map to 0xE0000 / 0xF0000 from bits
+///   31:29. Returns @ref SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID when the type
+///   cannot be identified. Pass the 32-bit static token for new keys.
 /// For more information refer to @ref `sl_token_manager_defines.h` file.
 ///
 /// The CTM API provides functions to initialize the token manager, read and write token data,
@@ -441,7 +447,8 @@ void halInternalAssertFailed(const char * filename, int linenumber);
 /// - By default search a static token in NVM3, when NVM3 override config flag is
 /// active, if found return the token data read from NVM3 region.
 ///   The NVM3 key is built from the full 32-bit static token so bits 31:27 and
-///   bits 15:12 select the Phase-1 override range or the 16-bit override range.
+///   bits 15:12 select the previous-allocation override range or the 16-bit
+///   override range.
 /// - If the token is not found in NVM3, search in manufacturing region.
 ///
 /// Note: Enabling the override flag may introduce latency compared to direct reads

@@ -8,7 +8,7 @@ description: >
   handling them. There are two primary categories: core and socket events.
   Both of these categories support internal and external callbacks that can
   be implemented.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

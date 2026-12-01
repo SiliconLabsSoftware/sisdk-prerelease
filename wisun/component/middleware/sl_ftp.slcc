@@ -14,7 +14,7 @@ description: >
   The component implements the TFTP protocol as specified in RFC 1350.
   To ensure proper functionality, a TFTP server, such as tftpd-hpa, must be prepared on the remote host.
 
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 documentation:
   docset: wisun

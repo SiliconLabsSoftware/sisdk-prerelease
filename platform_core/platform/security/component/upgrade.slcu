@@ -25,89 +25,75 @@ upgrade:
       id: platform_core
       version: "1.2.0"
     component:
-      - trigger: mbedtls_tls
+      # Deleted IDs must be removed declaratively so upgrades are not cancelled
+      # when the target SDK no longer ships these components.
+      - trigger: mbedtls_ecc_secp192r1
         description: >
-          Replaced the deprecated TLS client component with the individual TLS 1.2,
-          SSL client and peer-certificate components. Verify the selected protocol,
-          ciphersuites, handshake hash and certificate configuration. Mbed TLS 4
-          source/API migration must be completed separately.
+          Removed mbedtls_ecc_secp192r1. secp192r1 is no longer supported in
+          Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
         status: user_verification
         remove:
           - vendor: silabs
             package: platform_core
-            id: mbedtls_tls
-        add:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_tls
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_proto_tls12
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_client
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_keep_peer_certificate
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_server_name_indication
-      - trigger: mbedtls_tls_server
+            id: mbedtls_ecc_secp192r1
+      - trigger: mbedtls_ecc_secp224r1
         description: >
-          Replaced the deprecated TLS server component with mbedtls_ssl_server and
-          restored SSL client and peer-certificate support previously pulled in by
-          mbedtls_tls. Mbed TLS 4 source/API migration must be completed separately.
+          Removed mbedtls_ecc_secp224r1. secp224r1 is no longer supported as a
+          public ECC component in Mbed TLS 4 / TF-PSA-Crypto. Select a supported
+          curve if needed.
+        status: user_verification
+        remove:
+          - vendor: silabs
+            package: platform_core
+            id: mbedtls_ecc_secp224r1
+      - trigger: psa_crypto_ecc_secp192r1
+        description: >
+          Removed psa_crypto_ecc_secp192r1. secp192r1 is no longer supported in
+          Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
+        status: user_verification
+        remove:
+          - vendor: silabs
+            package: platform_core
+            id: psa_crypto_ecc_secp192r1
+      - trigger: psa_crypto_ecc_secp224r1
+        description: >
+          Removed psa_crypto_ecc_secp224r1. secp224r1 is no longer supported as a
+          public PSA ECC component in Mbed TLS 4 / TF-PSA-Crypto. Select a
+          supported curve if needed.
+        status: user_verification
+        remove:
+          - vendor: silabs
+            package: platform_core
+            id: psa_crypto_ecc_secp224r1
+      - trigger: mbedtls_slcrypto
+        description: >
+          Removed obsolete mbedtls_slcrypto. Silicon Labs Mbed TLS support is
+          provided through current mbedtls_* / psa_crypto_* components.
         status: automatic
         remove:
           - vendor: silabs
             package: platform_core
-            id: mbedtls_tls_server
-        add:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_server
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_client
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_keep_peer_certificate
-      - trigger: mbedtls_dtls
+            id: mbedtls_slcrypto
+      - trigger: mbedtls_hkdf
         description: >
-          Replaced the deprecated DTLS component with the individual DTLS protocol,
-          anti-replay, hello-verification and cookie components, and restored SSL
-          client and peer-certificate support previously pulled in by mbedtls_tls.
-          Verify client/server roles, ciphersuites and cookie configuration. Mbed
-          TLS 4 source/API migration must be completed separately.
-        status: user_verification
+          Replaced deleted mbedtls_hkdf with psa_crypto_hkdf. Port classic
+          mbedtls_hkdf_* API calls to PSA key derivation if still used.
+        status: automatic
         remove:
           - vendor: silabs
             package: platform_core
-            id: mbedtls_dtls
+            id: mbedtls_hkdf
         add:
           - vendor: silabs
             package: platform_core
-            id: mbedtls_ssl_proto_dtls
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_dtls_anti_replay
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_dtls_hello_verify
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_cookie
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_client
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ssl_keep_peer_certificate
+            id: psa_crypto_hkdf
+      # ECDHE + TLS/DTLS/server share one script so ECDHE selection is captured
+      # before mbedtls_tls is removed (ecdhe requires tls).
       - script: platform_core/platform/security/component/scripts/upgrade_mbedtls4_ecdhe.lua
         description: >
-          Replace the deprecated ECDHE key-exchange component while preserving
-          conditional ECDSA selection (PSK always, ECDSA when provided).
-          ECDHE-RSA auto-migration is deferred.
+          Replace deprecated ECDHE and TLS/DTLS/server components. ECDHE is
+          migrated from the source selection state before TLS removal. ECDHE-RSA
+          auto-migration is deferred.
       - script: platform_core/platform/security/component/scripts/upgrade_mbedtls4_crypto.lua
         description: >
           Replace explicitly selected legacy Mbed TLS crypto components
@@ -116,19 +102,9 @@ upgrade:
           applications that still call classic mbedtls_* crypto APIs must select
           that component explicitly. The dependency resolver may retain some
           mbedtls_* components as software backends.
-      - trigger: mbedtls_jpake
-        description: >
-          Replaced the explicitly selected mbedtls_jpake component with
-          psa_crypto_jpake. The dependency resolver may retain mbedtls_jpake as a
-          built-in backend on devices that require it. Classic EC J-PAKE API calls
-          must be ported to PSA Crypto separately.
-        status: automatic
-        remove:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_jpake
-        add:
-          - vendor: silabs
-            package: platform_core
-            id: psa_crypto_jpake
-
+      # No mbedtls_jpake -> psa_crypto_jpake rule: declarative triggers and
+      # slc.is_selected both include autoselected components (SLC 6.0.25), so a
+      # swap wrongly adds explicit psa_crypto_jpake (e.g. tz_psa_crypto_x509_s).
+      # Explicit mbedtls_jpake already requires psa_crypto_jpake when psa_crypto
+      # is present; leave selection to the resolver until user-vs-auto selection
+      # is available to upgrade scripts.

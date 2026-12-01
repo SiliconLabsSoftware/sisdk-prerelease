@@ -45,15 +45,17 @@
 #include "sl_token_manufacturing_generic.h"
 
 //--- Static device token Data ---
-// Phase-1 Series 3 token type nibble (bits 15:12 = 0x1) and the Series 2
-// static device offset base. Keep this value. Do not OR it into a new token id range from Series 3 onwards.
+// Reserved previous-allocation Series 3 token type nibble (bits 15:12 = 0x1) and
+// the Series 2 static device offset base. Keep this value. Do not OR it into a
+// new token id range from Series 3 onwards.
 #ifndef SL_TOKEN_STATIC_DEVICE_TOKENS
 #define SL_TOKEN_STATIC_DEVICE_TOKENS             (0x1000)
 #endif
 
 //--- Static secure token Data    ---
-// Phase-1 Series 3 token type nibble (bits 15:12 = 0x3) and the Series 2
-// static secure data offset base. Keep this value. Do not OR it into a new token id range from Series 3 onwards.
+// Reserved previous-allocation Series 3 token type nibble (bits 15:12 = 0x3) and
+// the Series 2 static secure data offset base. Keep this value. Do not OR it into
+// a new token id range from Series 3 onwards.
 #ifndef SL_TOKEN_STATIC_SECURE_DATA_TOKENS
 #define SL_TOKEN_STATIC_SECURE_DATA_TOKENS        (0x3000)
 #endif
@@ -258,16 +260,16 @@
 // Note: From series 3 onwards, tokens are stored in KLV chain format. The value is a
 //       16-bit key in the KLV header, not a flash offset.
 //       Two formats share that field. See sl_token_manager_defines.h.
-//       Phase-1 keys keep bits 15:12 as the token type nibble (0x1 static
-//       device, 0x3 static secure) and bits 11:0 as the 12-bit logical key.
-//       Those keys are unchanged on devices that already store them.
+//       Previous-allocation keys keep bits 15:12 as the token type nibble (0x1
+//       static device, 0x3 static secure) and bits 11:0 as the 12-bit logical key.
+//       Those keys are reserved and unchanged on devices that already store them.
 //       New Series 3 keys use all 16 bits and do not OR in
 //       SL_TOKEN_STATIC_DEVICE_TOKENS or SL_TOKEN_STATIC_SECURE_DATA_TOKENS.
 //       Static device versus static secure for a new key comes from bits 31:27
 //       of the 32-bit token, set by SL_TOKEN_GET_STATIC_*_TOKEN().
-//       Phase-1 ranges 0x1000-0x1FFF (static device) and 0x3000-0x3FFF
+//       Previous-allocation ranges 0x1000-0x1FFF (static device) and 0x3000-0x3FFF
 //       (static secure) stay reserved so the two formats cannot alias.
-//       The Phase-1 domain map (128 keys per domain) and the 16-bit domain map
+//       The previous domain map (128 keys per domain) and the 16-bit domain map
 //       (1024 keys per domain) are documented in sl_token_manager_defines.h.
 
 //--- Static device token Data ---
@@ -277,7 +279,7 @@
 
 // MAX token length that can be embedded as part of token is 0x1FFF.
 
-// Below defined tokens are reserved Phase-1 logical ids. Do not reuse them for a
+// Below defined tokens are reserved previous logical ids. Do not reuse them for a
 // different token, including as a new 16-bit key with another high nibble.
 //    | Static device token (Domain : Token IDs)                  | Static secure token (Domain : Token IDs)     |
 //    |-----------------------------------------------------------|----------------------------------------------|
@@ -329,9 +331,9 @@
 
 //--- Static secure token ---
 // In case of series 3 device, static secure space is located in data region of flash.
-// Phase-1 static secure keys are the logical id ORed with 0x3000. That 16-bit
-// value is the KLV key. A new static secure key is the raw 16-bit id; the
-// static secure type is bits 31:27 of the 32-bit token, not bits 15:12.
+// Previous-allocation static secure keys are the logical id ORed with 0x3000.
+// That 16-bit value is the KLV key. A new static secure key is the raw 16-bit id;
+// the static secure type is bits 31:27 of the 32-bit token, not bits 15:12.
 // Note: Since the tokens are stored in klv chain format, these keys don't specify the memory offset,
 // rather treated as a key.
 

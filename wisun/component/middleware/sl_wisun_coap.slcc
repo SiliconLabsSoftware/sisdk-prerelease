@@ -24,7 +24,7 @@ description: >
   The CoAP component is compatible with third-party implementations, such as the
   [libcoap](https://libcoap.net) server and client binaries.
 
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

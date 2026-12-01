@@ -1,8 +1,8 @@
 id: "wisun_low_power"
 label: "Wi-SUN Low Power"
-description: "Add low power capability for Wi-SUN LFN sleep"
+description: "Enables sleep operation for Wi-SUN applications"
 package: "wisun"
-category: "Wi-SUN|Wi-SUN Plugin"
+category: "Wi-SUN|Application"
 quality: "production"
 
 provides:
@@ -16,9 +16,10 @@ requires:
 conflicts:
 - name: "wisun_br_stack"
 
-
 source:
 - path: "plugin/app_custom_cli_tick.c"
+  project:
+    transfer_ownership: true
   condition: [cli]
 
 validation_helper:

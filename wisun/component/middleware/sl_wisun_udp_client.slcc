@@ -4,7 +4,7 @@ package: "wisun"
 description: >
   This component contains functions of Wi-SUN UDP Client apps.
   The functions are used as CLI callbacks for UDP socket creation, close, read and write.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

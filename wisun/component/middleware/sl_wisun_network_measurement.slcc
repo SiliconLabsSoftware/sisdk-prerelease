@@ -2,7 +2,7 @@ id: "sl_wisun_network_measurement"
 label: "Wi-SUN Network measurement"
 package: "wisun"
 description: "The component provides network measurement service."
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

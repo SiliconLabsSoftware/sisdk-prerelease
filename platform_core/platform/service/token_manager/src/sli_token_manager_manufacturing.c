@@ -437,8 +437,9 @@ sl_status_t sli_token_manager_get_static_token_size(sl_token_type_t token_type,
  * To read an override token, the token manager must be initialized and
  * the override feature must be enabled.
  *
- * @param[in]  token     Phase-1 16-bit manufacturing key, or the 32-bit static
- *                       token. Bits 31:27 are required for a new 16-bit key.
+ * @param[in]  token     Previous-allocation 16-bit manufacturing key, or the
+ *                       32-bit static token. Bits 31:27 are required for a new
+ *                       16-bit key.
  * @param[out] data      A pointer to where the token data should be placed.
  * @param[in]  offset    Indicates the number of bytes to skip from the beginning of the
  *                       token data before starting to read.
@@ -467,7 +468,8 @@ sl_status_t sli_token_manager_get_override_token_data(uint32_t token,
       memcpy((char*)data, eui64, length);
     }
   } else {
-    uint32_t override_token = SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN(token);
+    // Runtime token: use the shared helper instead of expanding the MACRO.
+    uint32_t override_token = sli_token_manager_build_dynamic_override_token(token);
 
     if (override_token == SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID) {
       return SL_STATUS_INVALID_PARAMETER;

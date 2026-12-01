@@ -17,7 +17,7 @@ description: >
   application heap size. Stack size is calculated using the highest watermarks,
   and the last result always displays the maximum values.
 
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 documentation:
   docset: wisun

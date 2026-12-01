@@ -3,14 +3,79 @@ upgrade:
       id: simplicity_sdk
       version: "2026.12.0"
     component:
-      - trigger: sl_rail_sdk_packet_assistant
+      - trigger: rail_test_core
         description: >
-          Packet Assistant component has been modified, replaced with legacy component to retain compatibility with old APIs.
+          RAILtest Core component has been renamed for RAIL 3.0.
         remove:
-          - sl_rail_sdk_packet_assistant
+          - rail_test_core
         add:
-          - sl_rail_sdk_packet_assistant
+          - sl_rail_test_core
+      - trigger: rail_util_init
+        description: >
+          RAIL Util, Initialization component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_init
+        add:
+          - sl_rail_util_init
+      - trigger: rail_util_ant_div
+        description: >
+          RAIL Util, Antenna Diversity component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_ant_div
+        add:
+          - sl_rail_util_ant_div
+      - trigger: rail_util_dma
+        description: >
+          RAIL Util, DMA component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_dma
+        add:
+          - sl_rail_util_dma
+      - trigger: rail_util_pti
+        description: >
+          RAIL Util, PTI component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_pti
+        add:
+          - sl_rail_util_pti
+      - trigger: rail_util_rf_path
+        description: >
+          RAIL Util, RF Path component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_rf_path
+        add:
+          - sl_rail_util_rf_path
+      - trigger: rail_util_rssi
+        description: >
+          RAIL Util, RSSI component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_rssi
+        add:
+          - sl_rail_util_rssi
+      - trigger: rail_util_built_in_phys
+        description: >
+          RAIL Util, Built-in PHYs component has been renamed for RAIL 3.0.
+        remove:
+          - rail_util_built_in_phys
+        add:
+          - sl_rail_util_built_in_phys
     configuration:
+      - name: SL_RAIL_UTIL_INIT_DATA_FORMATS_INST0_ENABLE
+        replacement: SL_RAIL_UTIL_INIT_TX_DATA_FORMAT_INST0_ENABLE
+        description: >
+          RAIL init data format enable has been split into separate TX and RX settings. The previous setting maps to the TX data format enable. Also set SL_RAIL_UTIL_INIT_RX_DATA_FORMAT_INST0_ENABLE.
+      - name: SL_RAIL_UTIL_INIT_EVENT_RX_SYNC1_DETECT_INST0_ENABLE
+        replacement: SL_RAIL_UTIL_INIT_EVENT_RX_SYNC_0_DETECT_INST0_ENABLE
+        description: >
+          RAIL init sync word 1 detect event configuration has been renamed.
+      - name: SL_RAIL_UTIL_INIT_EVENT_RX_SYNC2_DETECT_INST0_ENABLE
+        replacement: SL_RAIL_UTIL_INIT_EVENT_RX_SYNC_1_DETECT_INST0_ENABLE
+        description: >
+          RAIL init sync word 2 detect event configuration has been renamed.
+      - name: SL_RAIL_UTIL_INIT_EVENT_DETECT_RSSI_THRESHOLD_DONE_INST0_ENABLE
+        replacement: SL_RAIL_UTIL_INIT_EVENT_DETECT_RSSI_THRESHOLD_INST0_ENABLE
+        description: >
+          RAIL init RSSI threshold detect event configuration has been renamed.
       - name: PRINT_PACKET_INFO
         replacement: SL_PACKET_ASSISTANT_PRINT_PACKET_INFO
         description: >

@@ -21,8 +21,8 @@ template_contribution:
   value: MBEDTLS_PLATFORM_MEMORY
 
 documentation:
-  # Dynamic Memory — Runtime initialisation of dynamic memory allocation functions for Mbed TLS
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/
+  # MBEDTLS_PLATFORM_C
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/#c.MBEDTLS_PLATFORM_C
 metadata:
   sbom:
     reference: mbedtls_sbom

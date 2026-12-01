@@ -29,6 +29,5 @@ template_contribution:
   value: bluetooth_common
 metadata:
   sbom:
-    license: MSLA
-
+    license: Zlib AND MSLA
 root_path: bluetooth_common

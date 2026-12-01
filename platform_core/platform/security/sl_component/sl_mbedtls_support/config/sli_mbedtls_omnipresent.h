@@ -42,6 +42,13 @@
 #endif
 
 // -----------------------------------------------------------------------------
+// IAR diagnostics
+// Pa217 only exists from IAR 9.70.4, known issue (Mbed-TLS#10651)
+#if defined(__IAR_SYSTEMS_ICC__) && (__VER__ >= 9070004)
+  #pragma diag_suppress=Pa217
+#endif
+
+// -----------------------------------------------------------------------------
 // Device differentiation logic
 
 #if defined(CRYPTO_PRESENT)

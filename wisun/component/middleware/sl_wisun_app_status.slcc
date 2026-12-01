@@ -16,7 +16,7 @@ description: >
   CoAP resources can be accessed using the CoAP client, such as the [libcoap](https://libcoap.net) client application to provide a solution for handling CoAP requests sent directly to the node.
   The application status resource is configurable through the configuration header file and can be optionally enabled or disabled at compile time.
 
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 documentation:
   docset: wisun

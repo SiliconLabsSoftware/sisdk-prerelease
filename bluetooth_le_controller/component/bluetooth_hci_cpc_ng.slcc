@@ -18,6 +18,10 @@ include:
 - path: cpc_ng/inc
   file_list:
   - path: sl_btctrl_hci_cpc_rtos.h
+- path: cpc_ng/src
+  file_list:
+  - path: sli_hci_cpc.h
+  - path: sli_hci_cpc_rtos.h
 provides:
 - name: bluetooth_hci_cpc_ng
 - name: bluetooth_hci_transport

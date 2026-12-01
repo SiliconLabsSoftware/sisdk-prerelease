@@ -12,7 +12,7 @@ description: >
   Upon completion of each iPerf test, an iPerf report is generated.
   To integrate the iPerf component into the application, simply add it to the project and initialize it using sl_iperf_service_init().
 
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

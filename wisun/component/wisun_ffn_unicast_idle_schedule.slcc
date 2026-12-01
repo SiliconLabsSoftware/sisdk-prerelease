@@ -4,7 +4,7 @@ description: >
   Adds the capability to set a repeating FFN schedule in which some of the background unicast listening slots are omitted.
   FFNs receive local scheduling and peer prediction; LFNs and BRs receive peer prediction only.
 package: "wisun"
-category: "Wi-SUN"
+category: "Wi-SUN|Stack Plugin"
 quality: "production"
 root_path: "wisun/./stack"
 

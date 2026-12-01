@@ -24,7 +24,8 @@ template_contribution:
 - name: psa_crypto_builtin_config
   value: MBEDTLS_POLY1305_C
 documentation:
-  url: https://docs.silabs.com/gecko-platform/4.4.7/platform-security/mbedtls-chachapoly-context
+  # Builtin ChaCha20-Poly1305 (mbedtls/private/chachapoly.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/chachapoly.h
 metadata:
   sbom:
     reference: mbedtls_sbom

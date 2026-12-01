@@ -22,7 +22,8 @@ recommends:
 
   vendor: silabs
 documentation:
-  url: https://arm-software.github.io/psa-api/crypto/1.2/api/ops/algorithms.html#c.PSA_ALG_IS_HASH
+  # PSA_ALG_IS_HASH
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__values_8h/#c.PSA_ALG_IS_HASH
 
 metadata:
   sbom:

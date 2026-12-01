@@ -7,7 +7,7 @@ description: >
   Collector app.
   There is an additional config file for CoAP collector too, according to the
   required CoAP component, it is included also.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

@@ -448,10 +448,7 @@ void sli_rail_mux_aux_on_unregister_success(void)
   sli_rail_mux_aux_registered_handle = NULL;
   sli_rail_mux_aux_rx_packets = 0U;
   sli_rail_mux_aux_reset_deferred_cb_queue();
-#ifdef HIGH_DATARATE_PHY
-  // Release the HDR routing slot — no context owns HDR while aux is absent.
-  sl_rail_mux_clear_high_datarate_phy_index();
-#endif // HIGH_DATARATE_PHY
+  // The primary owns the HDR slot in sl_rail_mux.c, so there is nothing to release here.
 }
 
 sl_rail_handle_t sli_zigbee_stack_rail_mux_aux_get_default_rail_handle(void)
@@ -532,9 +529,8 @@ sl_rail_status_t sli_rail_mux_aux_register_for_mac(sl_802154_pan_id_t pan_id,
     return st;
   }
 
-#ifdef HIGH_DATARATE_PHY
-  sl_rail_mux_set_high_datarate_phy_index(out_handle);
-#endif // HIGH_DATARATE_PHY
+  // Do not take the HDR slot: HDR frames on aux_channel + 16 are delivered to the
+  // primary context in sl_rail_mux.c, since the aux RX path cannot hold HDR-sized frames.
 
   st = sli_rail_mux_aux_configure_mac_identity(out_handle, pan_id, short_addr, eui64, promiscuous);
   sli_rail_mux_aux_dbg_step(0xD2, (uint32_t)st);

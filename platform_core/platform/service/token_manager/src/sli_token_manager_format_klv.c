@@ -340,8 +340,13 @@ static sl_status_t decode_object_from_anchor(uint32_t obj_addr,
                                              uint32_t klv_end_address,
                                              sli_klv_ut_obj_info_t *obj_info);
 
-///< Token value that requests a full-chain @ref scan_from_anchor walk.
-#define SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN 0xFFFFU
+// sli_klv_ut_scan_mode_t is used for identifying the purpose of chain scan.
+// SLI_KLV_UT_SCAN_ALL is used to scan the entire chain(used in cases such as storage info retrieval),
+// SLI_KLV_UT_SCAN_FOR_TOKEN is used to scan for a requested token only.
+typedef enum {
+  SLI_KLV_UT_SCAN_ALL,
+  SLI_KLV_UT_SCAN_FOR_TOKEN
+} sli_klv_ut_scan_mode_t;
 
 ///< Cache of the largest live object size in the UT chain.
 static uint32_t largest_live_object_size = 0U;
@@ -1773,6 +1778,18 @@ static void stream_ctx_free_all(void)
 }
 
 /***************************************************************************//**
+ * Discards in-RAM streaming reservations before reconciling an uncertain
+ * NVM3 anchor commit. No flash programming/erasure occurs here. The normal
+ * cold-recovery path decides what to do with any on-flash WIP objects.
+ ******************************************************************************/
+void sli_klv_ut_abandon_streams_for_recovery(void)
+{
+  stream_ctx_free_all();
+  sli_klv_ut_largest_live_object_cache_invalidate();
+}
+
+
+/***************************************************************************//**
  * Returns true if any active stream reserved its destination through reclaim.
  *
  * That session still has deferred erase, anchor, and layout side effects to
@@ -3087,16 +3104,16 @@ static sl_status_t scan_prefix_before_anchor(uint32_t chain_anchor,
  * separately only to set wrap_start_allowed and may add to reclaimable_bytes
  * (prefix) without changing occupied_bytes or live_span_reclaimable_bytes.
  *
- * When @p token is @ref SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN, the walk covers the
- * entire live span through the tail and @p scan_result->largest_live_obj_size
- * is authoritative for the chain. Token-specific scans may stop before the
- * tail, their per-scan maximum must not be used to update the global cache.
+ * @p mode selects whether to scan the entire chain or look for a specific token.
+ * The full-chain mode never matches an object and does not consume a reserved
+ * token key. The resulting largest_live_obj_size is valid in both modes.
  *
  * When the live span is not wrapped, the helper also inspects the physical
  * prefix before the anchor to determine whether wrapping back to the region
  * start would collide with stale objects that have not yet been reclaimed.
  ******************************************************************************/
-static sl_status_t scan_from_anchor(uint32_t token,
+static sl_status_t scan_from_anchor(sli_klv_ut_scan_mode_t mode,
+                                    uint32_t token,
                                     uint32_t chain_anchor,
                                     uint32_t klv_start_address,
                                     uint32_t klv_end_address,
@@ -3109,6 +3126,7 @@ static sl_status_t scan_from_anchor(uint32_t token,
   bool bounded = false;
 
   if ((scan_result == NULL)
+      || (mode != SLI_KLV_UT_SCAN_ALL && mode != SLI_KLV_UT_SCAN_FOR_TOKEN)
       || !is_address_in_range(chain_anchor, klv_start_address, klv_end_address)) {
     return SL_STATUS_INVALID_PARAMETER;
   }
@@ -3223,7 +3241,8 @@ static sl_status_t scan_from_anchor(uint32_t token,
         }
       }
 
-      if (current_info.header.is_readable
+      if ((mode == SLI_KLV_UT_SCAN_FOR_TOKEN)
+          && current_info.header.is_readable
           && (current_info.header.key == (token & 0xFFFFU))) {
         scan_result->match = current_info;
         scan_result->match_found = true;
@@ -5243,7 +5262,8 @@ static sl_status_t scan_tail_from_anchor(uint32_t chain_anchor,
     return SL_STATUS_NULL_POINTER;
   }
 
-  status = scan_from_anchor(SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_ALL,
+                            0U,
                             chain_anchor,
                             klv_start_address,
                             klv_end_address,
@@ -7619,7 +7639,8 @@ static sl_status_t reclaim_and_reserve(const sl_klv_handle_t *klv_handle,
 
   if (activated_extensions) {
     reclaim_context = &registered_context;
-    status = scan_from_anchor(klv_handle->key,
+    status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                              klv_handle->key,
                               *chain_anchor,
                               reclaim_context->klv_start_address,
                               reclaim_context->klv_end_address,
@@ -7786,7 +7807,8 @@ static sl_status_t repack_before_adding_extension(const sli_klv_ut_context_t *ut
   for (uint32_t attempt = 0U; attempt < max_attempts; attempt++) {
     // The scan supplies both the wrap verdict and the tail the repack starts
     // from, so the chain is walked once per attempt instead of twice.
-    status = scan_from_anchor(SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN,
+    status = scan_from_anchor(SLI_KLV_UT_SCAN_ALL,
+                              0U,
                               *ut_context->chain_anchor,
                               ut_context->klv_start_address,
                               ut_context->klv_end_address,
@@ -7988,7 +8010,8 @@ static sl_status_t reclaim_and_write(const sl_klv_handle_t *klv_handle,
 
   if (activated_extensions) {
     reclaim_context = &registered_context;
-    status = scan_from_anchor(klv_handle->key,
+    status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                              klv_handle->key,
                               *chain_anchor,
                               reclaim_context->klv_start_address,
                               reclaim_context->klv_end_address,
@@ -8205,7 +8228,8 @@ sl_status_t sli_klv_get_ut_storage_info(const sli_klv_ut_context_t *ut_context,
     return SL_STATUS_INVALID_PARAMETER;
   }
 
-  status = scan_from_anchor(SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_ALL,
+                            0U,
                             chain_anchor,
                             ut_context->klv_start_address,
                             ut_context->klv_end_address,
@@ -8290,7 +8314,8 @@ sl_status_t sli_klv_set_ut_start(const sli_klv_ut_context_t *ut_context,
 
   set_active_ut_context(ut_context);
 
-  if ((total_length == 0U) || (ut_context->klv_start_address == 0U) || (ut_context->klv_end_address == 0U)
+  if ((total_length == 0U) || is_invalid_klv_key(token)
+      || (ut_context->klv_start_address == 0U) || (ut_context->klv_end_address == 0U)
       || (ut_context->klv_start_address >= ut_context->klv_end_address)) {
     return SL_STATUS_INVALID_PARAMETER;
   }
@@ -8322,8 +8347,9 @@ sl_status_t sli_klv_set_ut_start(const sli_klv_ut_context_t *ut_context,
   ctx->klv_end_address = ut_context->klv_end_address;
   memset(ctx->pending_buf, 0xFF, sizeof(ctx->pending_buf));
 
-  // Scan the chain from the anchor to find the first live object.
-  status = scan_from_anchor(token,
+  // Scan the complete committed span and find the newest readable copy.
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                            token,
                             *ut_context->chain_anchor,
                             ut_context->klv_start_address,
                             ut_context->klv_end_address,
@@ -9235,7 +9261,8 @@ sl_status_t sli_klv_heal_ut_torn_tail(const sli_klv_ut_context_t *ctx)
   if (status != SL_STATUS_OK) {
     return status;
   }
-  status = scan_from_anchor(SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_ALL,
+                            0U,
                             *ctx->chain_anchor, ctx->klv_start_address,
                             ctx->klv_end_address, &scan);
   if (status != SL_STATUS_OK) {
@@ -9388,7 +9415,8 @@ sl_status_t sli_klv_recover_ut_chain_anchor(const sli_klv_ut_context_t *ut_conte
   // repair BEFORE reaching this function. Valid preceding objects stay readable.
   {
     sli_klv_ut_scan_result_t safety_scan = { 0 };
-    status = scan_from_anchor(SLI_KLV_UT_FULL_CHAIN_SCAN_TOKEN,
+    status = scan_from_anchor(SLI_KLV_UT_SCAN_ALL,
+                              0U,
                               *chain_anchor,
                               klv_start_address,
                               klv_end_address,
@@ -9613,7 +9641,8 @@ sl_status_t sli_token_manager_get_size_from_klv_anchor(const sli_klv_ut_context_
   }
 
   // Scan the UT KLV chain for the matching object.
-  status = scan_from_anchor(token,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                            token,
                             *ut_context->chain_anchor,
                             ut_context->klv_start_address,
                             ut_context->klv_end_address,
@@ -9672,7 +9701,8 @@ sl_status_t sli_read_klv_object_from_anchor(const sli_klv_ut_context_t *ut_conte
   }
 
   // Scan the UT KLV chain for the matching object.
-  status = scan_from_anchor(klv_handle->key,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                            klv_handle->key,
                             *ut_context->chain_anchor,
                             ut_context->klv_start_address,
                             ut_context->klv_end_address,
@@ -9783,7 +9813,8 @@ sl_status_t sli_write_klv_object_from_anchor(const sli_klv_ut_context_t *ut_cont
 
   anchor_before = *chain_anchor;
 
-  status = scan_from_anchor(klv_handle->key,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                            klv_handle->key,
                             *chain_anchor,
                             klv_start_address,
                             klv_end_address,
@@ -10040,7 +10071,8 @@ sl_status_t sli_delete_klv_object_from_anchor(const sli_klv_ut_context_t *ut_con
 
   anchor_before = *chain_anchor;
 
-  status = scan_from_anchor(token,
+  status = scan_from_anchor(SLI_KLV_UT_SCAN_FOR_TOKEN,
+                            token,
                             *chain_anchor,
                             klv_start_address,
                             klv_end_address,

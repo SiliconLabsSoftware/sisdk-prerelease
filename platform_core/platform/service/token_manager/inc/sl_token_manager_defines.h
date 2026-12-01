@@ -111,7 +111,7 @@
  * @note Key regions 0xE0000-0xEFFFF and 0xF0000-0xFFFFF are reserved for
  *       Series 3(onwards) 16-bit static override tokens. 0xExxxx holds the full 16-bit
  *       static device key. 0xFxxxx holds the full 16-bit static secure key.
- *       These ranges do not overlap the Phase-1 override ranges 0x8E000-0x8FFFF.
+ *       These ranges do not overlap the previous-allocation override ranges 0x8E000-0x8FFFF.
  */
 
 /** @ingroup NVM3 key space regions
@@ -238,8 +238,8 @@
 *   - 0x8DC03: Upgradable token (UT) KLV repair info
 *   - 0x8DC04: Upgradable token (UT) KLV tail info
 *   - 0x8DC05 - 0x8DFFF: Unused keys
-*   - 0x8E000 - 0x8EFFF: Phase-1 static device override tokens
-*   - 0x8F000 - 0x8FFFF: Phase-1 static secure override tokens
+*   - 0x8E000 - 0x8EFFF: Reserved (previous allocation) static device override tokens
+*   - 0x8F000 - 0x8FFFF: Reserved (previous allocation) static secure override tokens
 */
 #define SL_TOKEN_NVM3_REGION_PLATFORM            (0x8DC00)
 
@@ -259,33 +259,46 @@
 #define SL_TOKEN_NVM3_REGION_WIFI                 (0xB0000)
 
 /**
- * @defgroup StaticToken Static Token Key Space Regions
- * @brief MACRO's for Static Token Key Space Regions. Applicable for static device, static secure and upgradable tokens from series 3 devices onwards.
+ * @defgroup TokenDomains Token Key Space Regions.
+ * @brief MACRO's for Token Key Space Regions. Applicable for static device and static secure tokens from series 3 device onwards.
+ * Also applicable to upgradable tokens for both series 2 and series 3 devices.
  *
  * CTM has reserved dedicated token key ranges for each domain, with a total of 1024 token keys allocated per domain.
+ * New allocations must use the ranges in the "New logical keys" column below.
+ *
+ * <b>WARNING:</b> Tokens defined outside the owned new range for a domain may be
+ * overwritten by the actual owner of that range.
+ *
  * The token key ranges are defined as follows:
- * |----------------------------------------------------------------|
- * | Domain         | Phase-1 logical keys     | New logical keys   |
- * |                | (Don't use these ranges) | (Use these ranges) |
- * |----------------|--------------------------|--------------------|
- * | Common         | 0x000-0x07F              | 0x0000-0x03FF      |
- * | Zigbee         | 0x080-0x0FF              | 0x0400–0x07FF      |
- * | Thread         | 0x100-0x17F              | 0x0800–0x0BFF      |
- * | Connect        | 0x180-0x1FF              | 0x0C00–0x0FFF      |
- * | Phase-1 SDT    | NA                       | 0x1000-0x1FFF      |
- * | Bluetooth      | 0x200-0x27F              | 0x2000–0x23FF      |
- * | Z-Wave         | 0x280-0x2FF              | 0x2400–0x27FF      |
- * | Bluetooth Mesh | 0x300-0x37F              | 0x2800–0x2BFF      |
- * | Matter         | 0x380-0x3FF              | 0x2C00–0x2FFF      |
- * | Phase-1 SST    | NA                       | 0x3000-0x3FFF      |
- * | Wi-Sun         | 0x400-0x47F              | 0x4000–0x43FF      |
- * | Sidewalk       | 0x480-0x4FF              | 0x4400–0x47FF      |
- * | Wi-Fi          | 0x500-0x57F              | 0x4800–0x4BFF      |
- * | Reserved       | 0x580-0x5FF              | 0x4C00–0x5FFF      |
- * | User           | 0x600-0x67F              | 0x6000–0x63FF      |
- * | Reserved       | 0x680–0xFFF              | 0x6400–0xb633      |
- * | Virtual EUI-64 | NA                       | 0xb634             |
- * | Reserved       | NA                       | 0xb635–0xFFFF      |
+ * 
+ * | Domain          | Previous logical keys(reserved)    | New logical keys(use these ranges)   |
+ * |-----------------|------------------------------------|--------------------------------------|
+ * | Common          | 0x000-0x07F                        | 0x0000-0x03FF                        |
+ * | Zigbee          | 0x080-0x0FF                        | 0x0400–0x07FF                        |
+ * | Thread          | 0x100-0x17F                        | 0x0800–0x0BFF                        |
+ * | Connect         | 0x180-0x1FF                        | 0x0C00–0x0FFF                        |
+ * | Reserved SDT    | NA                                 | 0x1000-0x15FF                        |
+ * | User SDT        | 0x600–0x67F                        | 0x1600-0x1FFF                        |
+ * | Bluetooth       | 0x200-0x27F                        | 0x2000–0x23FF                        |
+ * | Z-Wave          | 0x280-0x2FF                        | 0x2400–0x27FF                        |
+ * | Bluetooth Mesh  | 0x300-0x37F                        | 0x2800–0x2BFF                        |
+ * | Matter          | 0x380-0x3FF                        | 0x2C00–0x2FFF                        |
+ * | Reserved SST    | NA                                 | 0x3000-0x35FF                        |
+ * | User SST or UT  | 0x600–0x67F                        | 0x3600-0x3FFF                        |
+ * | Wi-Sun          | 0x400-0x47F                        | 0x4000–0x43FF                        |
+ * | Sidewalk        | 0x480-0x4FF                        | 0x4400–0x47FF                        |
+ * | Wi-Fi           | 0x500-0x57F                        | 0x4800–0x4BFF                        |
+ * | Reserved        | 0x580-0x5FF                        | 0x4C00–0xb633                        |
+ * | Reserved        | 0x680–0xFFF                        | NA                                   |
+ * | Virtual EUI-64  | NA                                 | 0xb634                               |
+ * | Reserved        | NA                                 | 0xb635–0xFFFE                        |
+ * | Invalid KLV key | NA                                 | 0xFFFF                               |
+ *
+ * @note Logical key 0xFFFF is reserved and invalid for KLV objects (including UTs).
+ * @note Series 2 does not follow these logical key ranges. Series 2 manufacturing
+ *       tokens use fixed addresses that the user must manage. Those Series 2
+ *       definitions continue to use the reserved previous-allocation type nibbles
+ *       (`SL_TOKEN_STATIC_DEVICE_TOKENS` / `SL_TOKEN_STATIC_SECURE_DATA_TOKENS`).
  *
  * A new token added for series 3 devices must follow the domain-specific token Id ranges mentioned above.
  * And the new tokens must not conflict with the existing tokens. Below is an example of how to define a new token:
@@ -304,18 +317,25 @@
  *       #define MFG_MATTER_STATIC_SECURE_TOKEN                (SL_TOKEN_STATIC_MATTER_DOMAIN | 0x1)
  *       #define TOKEN_MFG_MATTER_STATIC_SECURE_TOKEN          (SL_TOKEN_GET_STATIC_SECURE_TOKEN(MFG_MATTER_STATIC_SECURE_TOKEN))
  *       #define TOKEN_MFG_MATTER_STATIC_SECURE_TOKEN_SIZE     (2u)
+ *
+ *       New 16-bit upgradable token for a matter token would be 0x2C01.
+ *       In order to identify the token as upgradable, the type nibble comes from the GET macro.
+ *       The illustration below provides the 32-bit token format for the new 16-bit upgradable token.
+ *       #define MATTER_UPGRADABLE_TOKEN                (SL_TOKEN_UPGRADABLE_MATTER_DOMAIN | 0x1)
+ *       #define TOKEN_MATTER_UPGRADABLE_TOKEN          (SL_TOKEN_GET_UPGRADABLE_TOKEN(MATTER_UPGRADABLE_TOKEN))
+ *       #define TOKEN_MATTER_UPGRADABLE_TOKEN_SIZE     (4u)
  *       @endcode
  *
  * @note `SL_TOKEN_STATIC_DEVICE_TOKENS` and `SL_TOKEN_STATIC_SECURE_DATA_TOKENS`
- *       stay defined so Phase-1 Series 3 keys and Series 2 offsets keep their
+ *       stay defined so previous Series 3 keys and Series 2 offsets keep their
  *       values. Do not OR them into a new Series 3 key.
- * @note The Phase-1 logical ids below are already taken. Do not reuse them for
- *       another token. Deleted ids may be reused only as Phase-1 12-bit keys in
- *       the original domain, not as a new 16-bit key with a different high nibble.
- *       For example, @ref TOKEN_MFG_CTUNE is reserved at logical id 0x100 (stored
- *       as 0x1100) and must not be reused for a Thread static device token.
+ * @note The previous logical ids below are already taken and reserved. Do not reuse
+ *       them for another token. Deleted ids may be reused only as previous-allocation
+ *       12-bit keys in the original domain, not as a new 16-bit key with a different
+ *       high nibble. For example, @ref TOKEN_MFG_CTUNE is reserved at logical id 0x100
+ *       (stored as 0x1100) and must not be reused for a Thread static device token.
  *       @ref TOKEN_MFG_CBKE_DATA is reserved at logical id 0x204.
- * @note Reserved Phase-1 logical ids (do not use these ids for a different token):
+ * @note Reserved previous logical ids (do not use these ids for a different token):
  *    | Static device token (Domain : Token IDs)                  | Static secure token (Domain : Token IDs)     |
  *    |-----------------------------------------------------------|----------------------------------------------|
  *    | Common : 0x002, 0x00C, 0x020, 0x030, 0x034, 0x038, 0x064  | Bluetooth : 0x204, 0x260, 0x270              |
@@ -323,126 +343,193 @@
  *    | Thread : 0x100                                            |                                              |
  *    | Connect : 0x1f0                                           |                                              |
  *
+ * @{
  */
 
-/** @ingroup StaticToken
- *  @brief Static Token Domain for Common tokens.
+/**
+ * @defgroup StaticTokenDomains Static Token Domains
+ * @brief Domain macros for static device and static secure tokens.
+ * @{
  */
- #define SL_TOKEN_STATIC_COMMON_DOMAIN       (0x0000)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Zigbee tokens.
+/** @brief Static Token Domain for Common tokens.
+ *  This domain is used for static device and static secure tokens.
+ */
+#define SL_TOKEN_STATIC_COMMON_DOMAIN      (0x0000)
+
+/** @brief Static Token Domain for Zigbee tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_ZIGBEE_DOMAIN       (0x0400)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Thread tokens.
+/** @brief Static Token Domain for Thread tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_THREAD_DOMAIN       (0x0800)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Connect tokens.
+/** @brief Static Token Domain for Connect tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_CONNECT_DOMAIN      (0x0C00)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Bluetooth tokens.
+/** @brief Static Token Domain for User SDT tokens.
+ *  This domain is used only for static device tokens.
+ *  The range allocated is 0x1600 - 0x1FFF.
+ *  @note If the static device user token is already created using SL_TOKEN_STATIC_DEVICE_TOKENS,
+ *  then the new static device user token should not use SL_TOKEN_STATIC_DEVICE_USER_DOMAIN.
+ */
+#define SL_TOKEN_STATIC_DEVICE_USER_DOMAIN (0x1600)
+
+/** @brief Static Token Domain for Bluetooth tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_BT_DOMAIN           (0x2000)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Z-Wave tokens.
+/** @brief Static Token Domain for Z-Wave tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_ZWAVE_DOMAIN        (0x2400)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Bluetooth Mesh tokens.
+/** @brief Static Token Domain for Bluetooth Mesh tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_BT_MESH_DOMAIN      (0x2800)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Matter tokens.
+/** @brief Static Token Domain for Matter tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_MATTER_DOMAIN       (0x2C00)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Wi-Sun tokens.
+/** @brief Static Token Domain for User SST tokens.
+ *  This domain is used for static secure tokens.
+ *  The range allocated is 0x3600 - 0x3FFF.
+ *  @note If the static secure user token is already created using SL_TOKEN_STATIC_SECURE_DATA_TOKENS,
+ *  then the new static secure user token should not use SL_TOKEN_STATIC_SECURE_USER_DOMAIN.
+ */
+#define SL_TOKEN_STATIC_SECURE_USER_DOMAIN  (0x3600)
+
+/** @brief Static Token Domain for Wi-Sun tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_WI_SUN_DOMAIN       (0x4000)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Sidewalk tokens.
+/** @brief Static Token Domain for Sidewalk tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_SIDEWALK_DOMAIN     (0x4400)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for Wi-Fi tokens.
+/** @brief Static Token Domain for Wi-Fi tokens.
+ *  This domain is used for static device and static secure tokens.
  */
 #define SL_TOKEN_STATIC_WI_FI_DOMAIN        (0x4800)
 
- /** @ingroup StaticToken
- *  @brief Static Token Domain for User tokens.
- */
-#define SL_TOKEN_STATIC_USER_DOMAIN         (0x6000)
+/** @} (end defgroup StaticTokenDomains) */
 
- /** @cond DO_NOT_INCLUDE_WITH_DOXYGEN */
+/**
+ * @defgroup UpgradableTokenDomains Upgradable Token Domains
+ * @brief Domain macros for upgradable tokens.
+ * @{
+ */
+
+/** @brief Upgradable Token Domain for Common tokens. */
+#define SL_TOKEN_UPGRADABLE_COMMON_DOMAIN      (0x0000)
+
+/** @brief Upgradable Token Domain for Zigbee tokens. */
+#define SL_TOKEN_UPGRADABLE_ZIGBEE_DOMAIN       (0x0400)
+
+/** @brief Upgradable Token Domain for Thread tokens. */
+#define SL_TOKEN_UPGRADABLE_THREAD_DOMAIN       (0x0800)
+
+/** @brief Upgradable Token Domain for Connect tokens. */
+#define SL_TOKEN_UPGRADABLE_CONNECT_DOMAIN      (0x0C00)
+
+/** @brief Upgradable Token Domain for Bluetooth tokens. */
+#define SL_TOKEN_UPGRADABLE_BT_DOMAIN           (0x2000)
+
+/** @brief Upgradable Token Domain for Z-Wave tokens. */
+#define SL_TOKEN_UPGRADABLE_ZWAVE_DOMAIN        (0x2400)
+
+/** @brief Upgradable Token Domain for Bluetooth Mesh tokens. */
+#define SL_TOKEN_UPGRADABLE_BT_MESH_DOMAIN      (0x2800)
+
+/** @brief Upgradable Token Domain for Matter tokens. */
+#define SL_TOKEN_UPGRADABLE_MATTER_DOMAIN       (0x2C00)
+
+/** @brief Upgradable Token Domain for User Upgradable tokens. */
+#define SL_TOKEN_UPGRADABLE_USER_DOMAIN         (0x3600)
+
+/** @brief Upgradable Token Domain for Wi-Sun tokens. */
+#define SL_TOKEN_UPGRADABLE_WI_SUN_DOMAIN       (0x4000)
+
+/** @brief Upgradable Token Domain for Sidewalk tokens. */
+#define SL_TOKEN_UPGRADABLE_SIDEWALK_DOMAIN     (0x4400)
+
+/** @brief Upgradable Token Domain for Wi-Fi tokens. */
+#define SL_TOKEN_UPGRADABLE_WI_FI_DOMAIN        (0x4800)
+
+/** @} (end defgroup UpgradableTokenDomains) */
+
+/** @} (end defgroup TokenDomains) */
+
+/** @cond DO_NOT_INCLUDE_WITH_DOXYGEN */
+// Previous allocation token domains for static tokens.
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Common tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Common tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_COMMON       (0x000)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Zigbee tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Zigbee tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_ZIGBEE       (0x080)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Thread tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Thread tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_THREAD       (0x100)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Connect tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Connect tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_CONNECT      (0x180)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Bluetooth tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Bluetooth tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_BT           (0x200)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Z-Wave tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Z-Wave tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_ZWAVE        (0x280)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Bluetooth Mesh tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Bluetooth Mesh tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_BT_MESH      (0x300)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Matter tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Matter tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_MATTER       (0x380)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Wi-Sun tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Wi-Sun tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_WI_SUN       (0x400)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Sidewalk tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Sidewalk tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_SIDEWALK     (0x480)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for Wi-Fi tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for Wi-Fi tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_WI_FI        (0x500)
 
  /** @ingroup StaticToken
- *  @brief Phase-1 Static Token Domain for User tokens.
+ *  @brief Reserved previous-allocation Static Token Domain for User tokens.
  */
 #define SL_TOKEN_DOMAIN_STATIC_USER         (0x600)
 /** @endcond */
@@ -451,16 +538,16 @@
 #ifndef SL_TOKEN_NVM3_OVERRIDE
 //To store a static token in NVM3 region as an override token we shall follow NVM3 key format.
 //Each object in the NVM3 is addressed by a 20-bit key.
-//Phase-1 override keys keep a 12-bit key. Bits 19:16 of the NVM3 key are used to identify
-//the static tokens that are stored in NVM3 memory space. Bits 15:12 of the static token keys
-//are used to identify the token type.
+//Previous-allocation override keys keep a 12-bit key. Bits 19:16 of the NVM3 key are used to
+//identify the static tokens that are stored in NVM3 memory space. Bits 15:12 of the static
+//token keys are used to identify the token type.
 //NVM3 key select the range: 0x8E000 for static device, 0x8F000 for static secure.
 //New 16-bit override keys use one NVM3 domain each (bits 19:16), with the
 //NVM3 domain 0xE0000 for static device, 0xF0000 for static secure.
 #define SL_TOKEN_STATIC_TOKEN_KEY_MASK                      (0x0FFFU)
 #define SL_TOKEN_STATIC_TOKEN_16BIT_KEY_MASK                (0xFFFFU)
 #define SL_TOKEN_STATIC_TOKEN_RANGE_MASK                    (0xFF000U)
-// Bits 15:12 of the static key. Phase-1 device is 0x1, Phase-1 secure is 0x3.
+// Bits 15:12 of the static key. Previous-allocation for static device is 0x1000, for static secure is 0x3000.
 #define SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK            (0xF000U)
 #define SL_TOKEN_NVM3_REGION_STATIC_TOKEN_RANGE_OFFSET      (0xC)
 #define SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_RANGE_ID   (0x8E)
@@ -519,7 +606,7 @@
  *
  *    - type              : Static Token.
  *    - static token type : 0 - Static device token region (secure memory region)
- *    - key               : 16-bit key. Phase-1: type nibble plus 12-bit id.
+ *    - key               : 16-bit key. Previous allocation: type nibble plus 12-bit id.
  *                          New token id ranges for Series 3 onwards: 16-bit id.
  *
  */
@@ -543,7 +630,7 @@
  *
  *    - type              : Static Token.
  *    - static token type : 1 - Static secure token region (dedicated flash region)
- *    - key               : 16-bit key. Phase-1: type nibble plus 12-bit id.
+ *    - key               : 16-bit key. Previous allocation: type nibble plus 12-bit id.
  *                          New token id ranges for Series 3 onwards: 16-bit id.
  *
  */
@@ -612,19 +699,26 @@
  *
  * Range selection (first match wins):
  *
- * 1. **Phase-1 key** — bits 15:12 are `SL_TOKEN_STATIC_DEVICE_TOKENS` (`0x1000`) or
- *    `SL_TOKEN_STATIC_SECURE_DATA_TOKENS` (`0x3000`). Applies to a bare Phase-1 16-bit
- *    value or to a 32-bit token that still carries that nibble in bits 15:12.
+ * 1. **Upgradable token** — bits 31:29 match `SL_TOKEN_TYPE_UPGRADABLE` (`0xA0000000`),
+ *    as created by `SL_TOKEN_GET_UPGRADABLE_TOKEN()`. Upgradable tokens have no NVM3
+ *    override, so this returns @ref SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID. This is
+ *    checked first because the upgradable user range (`0x3600`-`0x3FFF`) overlaps the
+ *    previous-allocation static secure nibble (`0x3000`) in bits 15:12.
+ *
+ * 2. **Previous-allocation key** — bits 15:12 are `SL_TOKEN_STATIC_DEVICE_TOKENS`
+ *    (`0x1000`) or `SL_TOKEN_STATIC_SECURE_DATA_TOKENS` (`0x3000`). Applies to a bare
+ *    previous-allocation 16-bit value or to a 32-bit token that still carries that
+ *    nibble in bits 15:12.
  *    - Static device: NVM3 key `0x8E000 | (token & 0xFFF)`
  *    - Static secure: NVM3 key `0x8F000 | (token & 0xFFF)`
  *
- * 2. **New 16-bit key** — bits 15:12 are not a Phase-1 type nibble, and bits 31:29
- *    (`@ref SL_TOKEN_STATIC_MASK`) select static device (`0xC0000000`) or static secure
- *    (`0xE0000000`).
+ * 3. **New 16-bit key** — bits 15:12 are not a previous-allocation type nibble, and
+ *    bits 31:29 (`@ref SL_TOKEN_STATIC_MASK`) select static device (`0xC0000000`) or
+ *    static secure (`0xE0000000`).
  *    - Static device: NVM3 key `0xE0000 | (token & 0xFFFF)`
  *    - Static secure: NVM3 key `0xF0000 | (token & 0xFFFF)`
  *
- * 3. **Invalid** — neither bits 15:12 nor bits 31:29 identify the token type. Returns
+ * 4. **Invalid** — neither bits 15:12 nor bits 31:29 identify the token type. Returns
  *    @ref SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID.
  *
  * @note Bits 28:27 hold the top of the embedded static-token size, so type detection
@@ -632,34 +726,36 @@
  *       bits 31:27.
  *
  * @note The MACRO expands to an integer constant expression, so it can be used in
- *       static initializers. The Phase-1 comparison uses `SL_TOKEN_STATIC_DEVICE_TOKENS`
+ *       static initializers. The Previous-allocation comparison uses `SL_TOKEN_STATIC_DEVICE_TOKENS`
  *       and `SL_TOKEN_STATIC_SECURE_DATA_TOKENS`, which are defined in
  *       `sl_token_manager_manufacturing.h`. Include that header before using this MACRO.
  *       @p token may be evaluated more than once, so do not pass an expression with side effects.
  */
 #ifndef SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN
-#define SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN(token)                                                                  \
-  ((((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK) == (uint32_t)SL_TOKEN_STATIC_DEVICE_TOKENS)       \
-   ? (SL_TOKEN_TYPE_NVM3                                                                                             \
-      | SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_RANGE                                                               \
-      | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_KEY_MASK))                                                        \
-   : ((((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK) == (uint32_t)SL_TOKEN_STATIC_SECURE_DATA_TOKENS) \
+#define SL_TOKEN_GET_DYNAMIC_OVER_RIDE_TOKEN(token)                                                                    \
+  ((((uint32_t)(token) & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_UPGRADABLE)                                            \
+   ? SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID                                                                      \
+   : ((((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK) == (uint32_t)SL_TOKEN_STATIC_DEVICE_TOKENS)      \
       ? (SL_TOKEN_TYPE_NVM3                                                                                          \
-         | SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_RANGE                                                            \
+         | SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_RANGE                                                            \
          | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_KEY_MASK))                                                     \
-      : ((((uint32_t)(token) & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_STATIC_DEVICE)                                 \
+      : ((((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_BASE_TYPE_KEY_MASK) == (uint32_t)SL_TOKEN_STATIC_SECURE_DATA_TOKENS) \
          ? (SL_TOKEN_TYPE_NVM3                                                                                       \
-            | SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_16BIT_RANGE                                                   \
-            | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_16BIT_KEY_MASK))                                            \
-         : ((((uint32_t)(token) & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_STATIC_SECURE)                              \
+            | SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_RANGE                                                         \
+            | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_KEY_MASK))                                                  \
+         : ((((uint32_t)(token) & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_STATIC_DEVICE)                              \
             ? (SL_TOKEN_TYPE_NVM3                                                                                    \
-               | SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_16BIT_RANGE                                                \
+               | SL_TOKEN_NVM3_REGION_STATIC_DEVICE_TOKEN_16BIT_RANGE                                                \
                | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_16BIT_KEY_MASK))                                         \
-            : SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID))))
+            : ((((uint32_t)(token) & SL_TOKEN_STATIC_MASK) == SL_TOKEN_TYPE_STATIC_SECURE)                           \
+               ? (SL_TOKEN_TYPE_NVM3                                                                                 \
+                  | SL_TOKEN_NVM3_REGION_STATIC_SECURE_TOKEN_16BIT_RANGE                                             \
+                  | ((uint32_t)(token) & SL_TOKEN_STATIC_TOKEN_16BIT_KEY_MASK))                                      \
+               : SL_TOKEN_NVM3_DYNAMIC_OVERRIDE_TOKEN_INVALID)))))
 #endif
 
 /**
- * @brief Helper MACRO to create a new upgradable token in 32-bit identifier format.
+ * @brief Helper MACRO to create an upgradable token in 32-bit identifier format.
  *        Tokens created using this macro are stored in the upgradable NVM region and
  *        can be updated (overwritten) at runtime. This dedicated NVM region is reserved
  *        exclusively for upgradable tokens.

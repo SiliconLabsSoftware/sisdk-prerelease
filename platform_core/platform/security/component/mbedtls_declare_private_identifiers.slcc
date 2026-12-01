@@ -24,6 +24,9 @@ requires:
 template_contribution:
 - name: psa_crypto_builtin_config
   value: MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
+documentation:
+  # Private builtin declarations are not in the v4.1.1 generated API
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/docs/1.0-migration-guide.md#understanding-private-declarations-in-public-headers
 metadata:
   sbom:
     reference: mbedtls_sbom

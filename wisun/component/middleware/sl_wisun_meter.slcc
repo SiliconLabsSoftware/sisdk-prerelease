@@ -6,7 +6,7 @@ description: >
   For Wi-SUN - SoC CoAP Meter, alongside the common meter sources, the CoAP
   sources are also included.
   The corresponding configuration files are also provided.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

@@ -15,8 +15,8 @@ requires:
 - name: mbedtls_pem_parse
 - name: mbedtls_pem_write
 documentation:
-  # No dedicated PEM page; Mbed TLS hub for related docs
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/
+  # PEM reading and writing (pem.h)
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/pem_8h/
 metadata:
   sbom:
     reference: mbedtls_sbom

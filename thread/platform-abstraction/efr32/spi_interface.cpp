@@ -426,20 +426,23 @@ static void spi_transaction_end_interrupt(uint8_t intNo, void *ctx)
 {
     OT_UNUSED_VARIABLE(ctx);
 
-    // Handle falling edge (transaction start) - no action needed
-    if (intNo == SPI_CS_FALLING_EDGE_INT)
+    if (intNo != SPI_CS_RISING_EDGE_INT)
     {
         return;
     }
 
-    // Handle rising edge (transaction end)
-    if (intNo == SPI_CS_RISING_EDGE_INT)
+    // RTOS (and nested IRQs) can delay this GPIO ISR until the host has already
+    // asserted CS for the next frame. Aborting DMA in that case clocks garbage headers.
+    // Leave DMA running and let the next CS rise complete the live transfer.
+    if (!gpio_is_cs_high())
     {
-        // Must be done before calling the "complete_callback" since
-        // this callback will use otPlatSpiSlavePrepareTransaction who
-        // would not setup the buffers if a transaction is ongoing.
-        gpio_deassert_host_request();
+        return;
     }
+
+    // Must be done before calling the "complete_callback" since
+    // this callback will use otPlatSpiSlavePrepareTransaction who
+    // would not setup the buffers if a transaction is ongoing.
+    gpio_deassert_host_request();
 
     uint32_t tx_transaction_size = dma_compute_tx_transaction_size();
 

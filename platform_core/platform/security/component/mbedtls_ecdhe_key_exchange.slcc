@@ -40,8 +40,8 @@ template_contribution:
   value: MBEDTLS_KEY_EXCHANGE_ECDHE_ECDSA_ENABLED
   condition: [psa_crypto_ecdsa]
 documentation:
-  # Key Exchange — ECDH (basis for ECDHE TLS key exchange)
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-psa-crypto/psa-crypto-plugins
+  # MBEDTLS_KEY_EXCHANGE_ECDHE_PSK_ENABLED
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/mbedtls__config_8h/#c.MBEDTLS_KEY_EXCHANGE_ECDHE_PSK_ENABLED
 metadata:
   sbom:
     reference: mbedtls_sbom

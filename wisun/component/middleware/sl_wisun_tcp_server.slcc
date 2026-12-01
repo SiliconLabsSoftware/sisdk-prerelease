@@ -4,7 +4,7 @@ package: "wisun"
 description: >
   This component contains functions of Wi-SUN TCP Server apps and the TCP Server configuration.
   The listener port and the receive buffer size can be configured.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

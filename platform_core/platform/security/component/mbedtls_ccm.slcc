@@ -22,9 +22,8 @@ template_contribution:
 - name: psa_crypto_builtin_config
   value: MBEDTLS_CCM_C
 documentation:
-  docset: gecko-platform
-  document:
-  - page: platform-security/sl-crypto-ccm
+  # Builtin primitive (mbedtls/private/ccm.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/ccm.h
 metadata:
   sbom:
     reference: mbedtls_sbom

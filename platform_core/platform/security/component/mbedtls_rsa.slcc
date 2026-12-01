@@ -26,6 +26,9 @@ template_contribution:
 recommends:
 - id: mbedtls_rsa_2048
   vendor: silabs
+documentation:
+  # Builtin primitive (mbedtls/private/rsa.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/rsa.h
 metadata:
   sbom:
     reference: mbedtls_sbom

@@ -26,7 +26,8 @@ template_contribution:
 - name: mbedtls_mpi_max
   value: 32
 documentation:
-  url: https://arm-software.github.io/psa-api/crypto/1.2/api/keys/types.html#c.PSA_ECC_FAMILY_SECP_K1
+  # PSA_WANT_ECC_SECP_K1_256
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/#c.PSA_WANT_ECC_SECP_K1_256
 metadata:
   sbom:
     reference: mbedtls_sbom

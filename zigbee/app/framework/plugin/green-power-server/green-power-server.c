@@ -4102,7 +4102,7 @@ static void sendSinkTableNotFoundResponse(uint8_t validEntriesCount, uint8_t sta
   sli_zigbee_af_gp_send_response_unicast();
 }
 
-static void handleSinkTableRequestByGpdId(const sl_zcl_green_power_cluster_gp_sink_table_request_command_t *cmd_data,
+static void handleSinkTableRequestByGpdId(sl_zcl_green_power_cluster_gp_sink_table_request_command_t *cmd_data,
                                           uint8_t appId,
                                           uint8_t validEntriesCount)
 {

@@ -15,7 +15,7 @@ description: >
   The device type can be changed in the Wi-SUN configurator interface.
   sl_wisun_app_core_get_lfn_profile() and sl_wisun_app_core_get_lfn_params() provide an interface to access the selected LFN profile and its parameters.
   This component also includes SoC Border Router specific functions, which are compiled only if the Border Router stack is selected.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "production"
 metadata:
   sbom:

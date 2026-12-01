@@ -3,7 +3,7 @@ label: "Wi-SUN BLE DMP Advertise Controller"
 package: "wisun"
 description: >
   Enables BLE (Bluetooth Low Energy) advertising functionality for DMP (Dynamic Multiprotocol) applications, utilizing button presses for control and LED for status indication.
-category: "Wi-SUN|Wi-SUN Services"
+category: "Wi-SUN|Services"
 quality: "evaluation"
 metadata:
   sbom:

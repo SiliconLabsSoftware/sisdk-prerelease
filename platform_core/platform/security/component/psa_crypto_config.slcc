@@ -184,8 +184,8 @@ template_contribution:
   value: PSA_WANT_ECC_MONTGOMERY_255 1
   condition: [mbedtls_ecc_curve25519]
 documentation:
-  # No dedicated PSA Crypto Configuration page; PSA Crypto hub for related docs
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-psa-crypto/
+  # PSA crypto configuration (crypto_config.h). MBEDTLS_PSA_CRYPTO_CONFIG has no anchor in v4.1.1.
+  url: https://mbed-tls.readthedocs.io/projects/api/en/v4.1.1/api/file/crypto__config_8h/
 metadata:
   sbom:
     license: Zlib

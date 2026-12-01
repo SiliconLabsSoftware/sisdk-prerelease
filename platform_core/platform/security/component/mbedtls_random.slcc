@@ -28,7 +28,8 @@ template_contribution:
 - name: psa_crypto_builtin_config
   value: MBEDTLS_CTR_DRBG_C
 documentation:
-  url: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/
+  # Builtin primitive (mbedtls/private/ctr_drbg.h)
+  url: https://github.com/Mbed-TLS/TF-PSA-Crypto/blob/v1.1.1/drivers/builtin/include/mbedtls/private/ctr_drbg.h
 metadata:
   sbom:
     reference: mbedtls_sbom
