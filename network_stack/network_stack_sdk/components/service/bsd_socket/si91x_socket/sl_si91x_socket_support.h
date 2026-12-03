@@ -39,6 +39,9 @@
 #include <sys/socket.h>
 #endif
 #include "sl_status.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @addtogroup SI91X_SOCKET_FUNCTIONS
@@ -99,4 +102,7 @@ typedef struct {
 sl_status_t sl_si91x_get_socket_info(sl_si91x_socket_info_response_t *socket_info_response);
 /** @} */
 
+#ifdef __cplusplus
+}
+#endif
 #endif //SL_SI91X_SOCKET_SUPPORT_INCLUDED_H

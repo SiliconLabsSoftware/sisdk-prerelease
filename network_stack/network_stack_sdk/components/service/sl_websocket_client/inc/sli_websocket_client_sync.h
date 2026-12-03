@@ -40,6 +40,10 @@
 #include "sl_si91x_socket_types.h"
 #include "sl_websocket_client_types.h"
 #include "sl_websocket_client.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /******************************************************
  *               Function Declarations
  ******************************************************/
@@ -94,4 +98,7 @@ sl_websocket_error_t sli_websocket_set_origin(sl_websocket_client_t *client, con
 
 /***************************************************************************/
 
+#ifdef __cplusplus
+}
+#endif
 #endif // SLI_WEBSOCKET_CLIENT_SYNC_H

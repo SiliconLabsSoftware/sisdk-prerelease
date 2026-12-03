@@ -75,7 +75,7 @@
 typedef enum {
   /// FFN Router
   SL_WISUN_ROUTER = 0,
-  /// LFN Router (experimental, for evaluation purposes only)
+  /// LFN
   SL_WISUN_LFN = 1,
   /// Border Router
   SL_WISUN_BORDER_ROUTER = 2

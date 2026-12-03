@@ -421,12 +421,20 @@ int sl_si91x_listen(int socket, int max_number_of_clients);
  * @details 
  * The function blocks until a client attempts to connect to the server socket. After receiving a connection request, it proceeds.
  *
+ * Receive-callback inheritance:
+ * - The accepted child socket inherits the listening socket's receive-data callback.
+ * - If the listener was created with @ref sl_si91x_socket() (no receive callback), the child uses synchronous receive
+ *   (@ref sl_si91x_recv() / @ref sl_si91x_select()).
+ * - If the listener was created with @ref sl_si91x_socket_async(), the child inherits that receive-data callback and
+ *   delivers RX data asynchronously.
+ *
  * @pre Pre-conditions:
  * - @p socket must be a listening TCP socket placed in passive mode via @ref sl_si91x_listen().
  *
  * @post Post-conditions:
  * - On success a new connected socket descriptor is returned. @p addr is populated with the peer's address when non-NULL.
  * - The original listening descriptor remains open and usable for further @ref sl_si91x_accept() calls.
+ * - The accepted child inherits the listener receive-data callback as described above.
  *
  * @param[in] socket The socket ID or file descriptor for the specified socket.
  * @param[in] addr The address of type @ref sockaddr to which datagrams are to be sent. Its value can be NULL.
@@ -448,7 +456,7 @@ int sl_si91x_listen(int socket, int max_number_of_clients);
  * @note Side effects:
  * - Blocks the calling thread until a client connects. Allocates a new socket slot for the accepted connection.
  *
- * @see sl_si91x_socket(), sl_si91x_bind(), sl_si91x_listen(), sl_si91x_accept_async()
+ * @see sl_si91x_socket(), sl_si91x_socket_async(), sl_si91x_bind(), sl_si91x_listen(), sl_si91x_accept_async(), sl_si91x_recv()
  *
  * @par Example
  * Synchronously accept an incoming TCP client on a listening server socket:
@@ -472,8 +480,18 @@ int sl_si91x_accept(int socket, const struct sockaddr *addr, socklen_t addr_len)
  *  Accepts a connection request from the remote peer and registers a callback.
  * 
  * @details
- *  The function sets up the server socket to listen for incoming connections,
- *  and immediately returns without blocking the main program's execution. 
+ *  The function registers an asynchronous accept handler on a listening TCP server socket and returns immediately
+ *  without blocking the caller. Later, when a remote client connects, the Wi-Fi/socket stack thread invokes
+ *  @p callback (not the thread that called this API). The callback's first argument is the new connected child
+ *  socket descriptor; use that descriptor for subsequent send/receive on the accepted connection.
+ *
+ * Receive-callback inheritance:
+ * - The accept callback registered here only reports new connections. It does not set the child's receive-data path.
+ * - Accepted child sockets inherit the listening socket's receive-data callback.
+ * - Listener created with @ref sl_si91x_socket() (NULL receive callback): children use synchronous receive
+ *   (@ref sl_si91x_recv() / @ref sl_si91x_select()). Asynchronous ACCEPT may be combined with synchronous child receive.
+ * - Listener created with @ref sl_si91x_socket_async(): children inherit that receive-data callback and deliver RX
+ *   data asynchronously.
  *
  * @pre Pre-conditions:
  * - @p socket must be a listening TCP socket placed in passive mode via @ref sl_si91x_listen().
@@ -482,6 +500,7 @@ int sl_si91x_accept(int socket, const struct sockaddr *addr, socklen_t addr_len)
  * @post Post-conditions:
  * - On success, the registration is complete and @p callback is invoked from the stack context whenever a new client connects.
  * - The original descriptor remains open.
+ * - Each accepted child inherits the listener receive-data callback as described above.
  * 
  * @param[in] socket 
  *  The socket ID or file descriptor for the specified socket.
@@ -503,27 +522,41 @@ int sl_si91x_accept(int socket, const struct sockaddr *addr, socklen_t addr_len)
  * @note Side effects:
  * - Registers the async-accept handler in the SiWx91x stack.
  *
- * @see sl_si91x_listen(), sl_si91x_accept(), sl_si91x_socket_async(), sl_si91x_set_remote_termination_callback()
+ * @see sl_si91x_listen(), sl_si91x_accept(), sl_si91x_socket(), sl_si91x_socket_async(), sl_si91x_recv(), sl_si91x_select(), sl_si91x_set_remote_termination_callback()
  *
  * @par Example
  * Define a callback that the stack invokes when a new client connects:
  * @code{.c}
+ * static volatile int g_client_sock = -1;
+ *
  * static void on_client_connected(int32_t sock_id,
  *                                 struct sockaddr *addr,
  *                                 uint8_t ip_version)
  * {
  *   (void)addr;
  *   (void)ip_version;
- *   printf("New client on socket %ld\r\n", (long)sock_id);
+ *   g_client_sock = (int)sock_id;
  * }
  * @endcode
  *
- * Non-blocking accept: returns immediately and the callback is invoked later:
+ * Asynchronous ACCEPT with synchronous child receive (listener has no receive-data callback):
  * @code{.c}
- * if (sl_si91x_accept_async(sock, on_client_connected) < 0) {
+ * int listener = sl_si91x_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+ * // bind()/listen() omitted for brevity
+ * if (sl_si91x_accept_async(listener, on_client_connected) < 0) {
  *   printf("sl_si91x_accept_async() failed, errno = %d\r\n", errno);
- *   close(sock);
+ *   (void)sl_si91x_shutdown(listener, 0);
  *   return -1;
+ * }
+ *
+ * // Wait until on_client_connected stores the child fd (callback runs from stack context).
+ * while (g_client_sock < 0) {
+ * }
+ *
+ * uint8_t buf[128];
+ * int32_t n = sl_si91x_recv(g_client_sock, buf, sizeof(buf), 0);
+ * if (n < 0) {
+ *   printf("sl_si91x_recv() failed, errno = %d\r\n", errno);
  * }
  * @endcode
  */

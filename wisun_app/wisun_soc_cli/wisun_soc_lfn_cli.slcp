@@ -5,7 +5,7 @@ The Wi-SUN command line interface provides a serial interface to a number of the
 For example, it can be used to connect the Wi-SUN device to a Wi-SUN border router and exchange IP packets."
 package: "wisun"
 category: "Wi-SUN Examples"
-quality: "evaluation"
+quality: "production"
 
 component:
   - id: "wisun_stack_debug"

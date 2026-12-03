@@ -155,6 +155,10 @@ int sl_ddp_cmd_psa_its_set(const uint8_t *input,
   }
 
   const sl_ddp_cmd_psa_its_set_t *req = (const sl_ddp_cmd_psa_its_set_t *)input;
+  if (req->data_len > (uint16_t)(input_len - sizeof(*req))) {
+    return SL_DDP_ERROR_LENGTH;
+  }
+
   psa_status_t status;
   status = psa_its_set((psa_storage_uid_t)(req->psa_storage_uid),
                        req->data_len,
@@ -233,6 +237,13 @@ int sl_ddp_cmd_psa_key_gen(const uint8_t *input,
   psa_key_attributes_t key_attr;
   const sl_ddp_cmd_psa_key_gen_req_t *req = (const sl_ddp_cmd_psa_key_gen_req_t *)input;
   sl_ddp_cmd_psa_key_gen_rsp_t *rsp = (sl_ddp_cmd_psa_key_gen_rsp_t *)output;
+
+  // output_size is the whole command reply (key_len + key). PSA export writes
+  // into rsp->key and zeros the unused tail of the buffer it is given.
+  if (output_size < sizeof(rsp->key_len)) {
+    return SL_DDP_ERROR_LENGTH;
+  }
+
   rsp->key_len = 0;
 
   // Destroy key if exists
@@ -267,13 +278,14 @@ int sl_ddp_cmd_psa_key_gen(const uint8_t *input,
   }
 
   size_t key_len;
+  const size_t key_buf_size = (size_t)output_size - sizeof(rsp->key_len);
 
   if (((psa_key_usage_t)(req->usage_flags) & PSA_KEY_USAGE_EXPORT) != 0) {
     // Export usage flag was requested.
     // Export the whole key and send back in response.
     status = psa_export_key((psa_key_id_t)(req->key_id),
                             rsp->key,
-                            output_size,
+                            key_buf_size,
                             &key_len);
     if (status != PSA_SUCCESS) {
       LOG_ERROR("[psa_export_key] %ld" LOG_NL, status);
@@ -284,7 +296,7 @@ int sl_ddp_cmd_psa_key_gen(const uint8_t *input,
     // Only export the public part, and send it back in response.
     status = psa_export_public_key((psa_key_id_t)(req->key_id),
                                    rsp->key,
-                                   output_size,
+                                   key_buf_size,
                                    &key_len);
     if (status != PSA_SUCCESS) {
       LOG_ERROR("[psa_export_public_key] %ld" LOG_NL, status);
@@ -324,6 +336,9 @@ int sl_ddp_cmd_psa_key_inj(const uint8_t *input,
   psa_key_id_t gen_key_id;
   psa_key_attributes_t key_attr;
   const sl_ddp_cmd_psa_key_inj_t *req = (const sl_ddp_cmd_psa_key_inj_t *)input;
+  if ((size_t)req->key_len > ((size_t)input_len - sizeof(*req))) {
+    return SL_DDP_ERROR_LENGTH;
+  }
 
   // Destroy key if exists
   key_attr = psa_key_attributes_init();

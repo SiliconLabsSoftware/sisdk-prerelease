@@ -724,12 +724,12 @@ static int sli_handle_so_max_retransmission_timeout_value(sli_si91x_socket_t *si
                                                           const void *option_value,
                                                           socklen_t option_length)
 {
-  // Set max retransmission timeout value with bounds check
-  if (IS_POWER_OF_TWO(*(const uint8_t *)option_value)
-      && ((*(const uint8_t *)option_value) < SLI_MAX_RETRANSMISSION_TIME_VALUE)) {
-    memcpy(&si91x_socket->max_retransmission_timeout_value,
-           (const uint8_t *)option_value,
-           SLI_GET_SAFE_MEMCPY_LENGTH(sizeof(si91x_socket->max_retransmission_timeout_value), option_length));
+  // Documented option type is uint8_t. Reject undersized option_length before dereference.
+  SLI_SET_ERRNO_AND_RETURN_IF_TRUE(option_length < sizeof(uint8_t), EINVAL);
+  const uint8_t max_retransmission_timeout_value = *(const uint8_t *)option_value;
+  if (IS_POWER_OF_TWO(max_retransmission_timeout_value)
+      && (max_retransmission_timeout_value < SLI_MAX_RETRANSMISSION_TIME_VALUE)) {
+    si91x_socket->max_retransmission_timeout_value = max_retransmission_timeout_value;
   } else {
     SL_DEBUG_LOG_V2(INFO,
                     "[si91x_bsd_socket] Max retransmission timeout value in between 1 - 128 and "

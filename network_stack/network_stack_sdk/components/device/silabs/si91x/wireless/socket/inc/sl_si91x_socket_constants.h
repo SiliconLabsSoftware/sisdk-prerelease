@@ -32,6 +32,10 @@
 #include <stdint.h>
 #include "cmsis_os2.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef BIT
 #define BIT(a) ((uint32_t)1U << a)
 #endif
@@ -244,6 +248,10 @@
  */
 #ifndef SL_SI91X_ENABLE_TPUT_CLASSIFICATION
 #define SL_SI91X_ENABLE_TPUT_CLASSIFICATION 0
+#endif
+
+#ifdef __cplusplus
+}
 #endif
 
 #if SL_SI91X_ENABLE_TPUT_CLASSIFICATION

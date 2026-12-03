@@ -38,6 +38,9 @@
 #include "sl_si91x_protocol_types.h"
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /******************************************************
  *                    Constants
@@ -244,4 +247,7 @@ typedef struct {
 
 /** @} */
 
+#ifdef __cplusplus
+}
+#endif
 #endif //SL_WEBSOCKET_CLIENT_TYPES_H

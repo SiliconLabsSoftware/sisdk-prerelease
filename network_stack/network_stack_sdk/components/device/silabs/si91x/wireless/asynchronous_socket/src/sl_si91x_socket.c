@@ -253,11 +253,14 @@ int sl_si91x_setsockopt(int32_t sockID, int level, int option_name, const void *
 
 #if defined(SLI_SI917)
     case SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE: {
-      if (IS_POWER_OF_TWO((*(uint32_t *)option_value))
-          && ((*(const uint32_t *)option_value) < SLI_MAX_RETRANSMISSION_TIME_VALUE)) {
-        memcpy(&si91x_socket->max_retransmission_timeout_value,
-               (const uint32_t *)option_value,
-               SLI_GET_SAFE_MEMCPY_LENGTH(sizeof(si91x_socket->max_retransmission_timeout_value), option_len));
+      // Documented option type is uint8_t (power of 2, 1..128). Validate only the first
+      // declared byte so result does not depend on bytes beyond option_len.
+      // Compatible with callers that pass a wider buffer (e.g. uint32_t) when option_len >= 1.
+      SLI_SET_ERRNO_AND_RETURN_IF_TRUE(option_len < sizeof(uint8_t), EINVAL);
+      const uint8_t max_retransmission_timeout_value = *(const uint8_t *)option_value;
+      if (IS_POWER_OF_TWO(max_retransmission_timeout_value)
+          && (max_retransmission_timeout_value < SLI_MAX_RETRANSMISSION_TIME_VALUE)) {
+        si91x_socket->max_retransmission_timeout_value = max_retransmission_timeout_value;
       } else {
         SL_DEBUG_LOG_V2(DEBUG,
                         "[si91x_async_socket] Max retransmission timeout must be 1-128 and a power of two (e.g. "

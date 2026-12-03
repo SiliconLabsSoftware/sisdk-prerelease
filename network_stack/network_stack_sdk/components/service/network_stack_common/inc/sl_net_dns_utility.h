@@ -2,6 +2,9 @@
 #include "sl_ip_types.h"
 #include "sl_status.h"
 #include "sli_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief
@@ -84,3 +87,7 @@ typedef struct {
 
 sl_status_t sli_convert_si91x_dns_response(sl_ip_address_t *ip_address,
                                            const sli_si91x_dns_response_t *si91x_dns_response);
+
+#ifdef __cplusplus
+}
+#endif

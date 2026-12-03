@@ -90,6 +90,10 @@ int sl_ddp_cmd_nvm_set(const uint8_t *input,
   }
 
   const sl_ddp_cmd_nvm_set_t *req = (const sl_ddp_cmd_nvm_set_t *)input;
+  if (req->data_len > (uint16_t)(input_len - sizeof(*req))) {
+    return SL_DDP_ERROR_LENGTH;
+  }
+
   sl_status_t sc;
   sc = nvm3_writeData(NVM3_HANDLE,
                       (nvm3_ObjectKey_t)(req->object_key),
@@ -123,6 +127,7 @@ int sl_ddp_cmd_nvm_get(const uint8_t *input,
 {
   if ((input == NULL)
       || (input_len < sizeof(sl_ddp_cmd_nvm_get_t))
+      || (output == NULL)
       || (output_len == NULL)) {
     return SL_DDP_ERROR_ARG;
   }

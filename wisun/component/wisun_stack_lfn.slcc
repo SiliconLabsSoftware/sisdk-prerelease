@@ -5,10 +5,9 @@ description: >
   adds the necessary functionality and APIs for LFN, enabling low-power
   operation. The application is responsible for configuring <power_manager>
   and the peripherals appropriately for low energy mode operation.
-  For evaluation purposes only.
 package: "wisun"
 category: "Wi-SUN|Stack"
-quality: "evaluation"
+quality: "production"
 root_path: "wisun/./stack"
 
 requires:

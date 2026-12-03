@@ -32,6 +32,9 @@
 #include <stdbool.h>
 #include "sli_constants.h"
 #include "sl_net_ip_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Set whether TCP/IP bypass mode is enabled.
@@ -55,3 +58,7 @@ bool sli_is_bypass_mode_enabled(void);
  * @return Pointer to the stored @ref sl_net_ip_configuration_t for the interface.
  */
 sl_net_ip_configuration_t *sli_get_stored_ip_config(sli_si91x_interfaces_t interface);
+
+#ifdef __cplusplus
+}
+#endif

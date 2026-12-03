@@ -38,6 +38,9 @@
 #include "sl_net_constants.h"
 #include "sl_si91x_socket_types.h"
 #include "sl_websocket_client_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /******************************************************
  *               Function Declarations
@@ -227,4 +230,7 @@ sl_websocket_error_t sl_websocket_set_origin(sl_websocket_client_t *handle, cons
 sl_websocket_opcode_t sl_si91x_get_opcode_from_socket_id(uint16_t socket_id);
 /** @} */
 
+#ifdef __cplusplus
+}
+#endif
 #endif //SL_WEBSOCKET_CLIENT_H

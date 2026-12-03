@@ -43,6 +43,9 @@
 #include "errno.h"
 #endif
 #include <stdbool.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define SLI_SET_ERROR_AND_RETURN(error)     \
   do {                                      \
@@ -68,7 +71,7 @@
   do {                                                                                                    \
     if (status != expected_status) {                                                                      \
       /* Suppress ERROR logs for expected socket conditions (timeouts/no-data) and             \
-       * recoverable TX backpressure mapped to ENOBUFS ("try again later"). */         \
+       * recoverable TX backpressure mapped to ENOBUFS ("try again later"). */          \
       if (PRINT_ERROR_LOGS && !SLI_STATUS_IS_NON_ERROR_FOR_PRINT(status) && ((errno_value) != ENOBUFS)) { \
         PRINT_ERROR_STATUS(ERROR_TAG, status);                                                            \
       }                                                                                                   \
@@ -605,4 +608,8 @@ int sli_si91x_prepare_recv_wire_flags(int flags, uint8_t wire_flags[SLI_SI91X_4B
  * Request payload to NWP is the socket id only (1 byte).
  */
 sl_status_t sli_si91x_get_socket_bytes_available(uint8_t firmware_socket_id, uint32_t *available_bytes);
+
+#ifdef __cplusplus
+}
+#endif
 #endif // _SL_SI91X_SOCKET_UTILITY_H_

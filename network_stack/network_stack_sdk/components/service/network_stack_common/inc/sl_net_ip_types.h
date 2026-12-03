@@ -37,6 +37,9 @@
 #if defined(__CC_ARM)
 #pragma anon_unions
 #endif
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /** \addtogroup SL_NET_TYPES Types
   * @{ */
@@ -187,3 +190,7 @@ typedef struct {
 } sl_net_ip_address_t;
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

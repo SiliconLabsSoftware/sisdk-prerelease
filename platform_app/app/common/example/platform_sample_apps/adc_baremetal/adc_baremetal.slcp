@@ -41,8 +41,6 @@ define:
     condition: [brd4408a]
   - name: SIMG301_BRD4407A
     condition: [brd4407a]
-  - name: EFR32MG2B_BRD2612A
-    condition: [brd2612a]
   - name: EFR32MG2B_BRD4418A
     condition: [brd4418a]
   - name: EFR32BG2B_BRD4419A
@@ -61,6 +59,8 @@ tag:
   - hwfilter:board:simple_led:led0
   # brd6360a: LED0 is not wired to the SoC (no GPIO/PWM board config); exclude LED-dependent examples.
   - hwfilter:!board:brd6360a
+  # brd2612a: no pinouts available to check ADC functionality.
+  - hwfilter:!board:brd2612a
 configuration:
   - name: SL_BOARD_ENABLE_VCOM
     value: 1

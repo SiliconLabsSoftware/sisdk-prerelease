@@ -50,6 +50,9 @@
 #include "sli_constants.h"
 #include "sli_command_engine.h"
 #include "sl_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // Websocket max url length
 #define SLI_WEBS_MAX_URL_LENGTH 51
@@ -579,3 +582,7 @@ typedef struct {
   uint32_t available_bytes;
 } sli_si91x_rsp_socket_bytes_available_t;
 #pragma pack()
+
+#ifdef __cplusplus
+}
+#endif
