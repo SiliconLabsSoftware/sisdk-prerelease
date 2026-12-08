@@ -209,10 +209,10 @@ void sl_hal_gpio_set_pin_mode(const sl_gpio_t *gpio,
     }
   }
 
-  SL_PRINT_STRING_DEBUG("port=%u pin=%u\r\n",
+  SL_PRINT_STRING_DEBUG("GPIO: port=%u pin=%u\r\n",
                         (unsigned int)gpio->port,
                         (unsigned int)gpio->pin);
-  SL_PRINT_STRING_DEBUG("mode=%d output_value=%d\r\n",
+  SL_PRINT_STRING_DEBUG("GPIO: mode=%d output_value=%d\r\n",
                         (int)mode,
                         (int)output_value);
 }
@@ -340,10 +340,10 @@ int32_t sl_hal_gpio_configure_external_interrupt(const sl_gpio_t *gpio,
     // Clear any pending interrupt.
     sl_hal_gpio_clear_interrupts(1 << int_no);
 
-    SL_PRINT_STRING_DEBUG("port=%u pin=%u\r\n",
+    SL_PRINT_STRING_DEBUG("GPIO: port=%u pin=%u\r\n",
                           (unsigned int)gpio->port,
                           (unsigned int)gpio->pin);
-    SL_PRINT_STRING_DEBUG("int_no=%ld flags=0x%02lx\r\n",
+    SL_PRINT_STRING_DEBUG("GPIO: int_no=%ld flags=0x%02lx\r\n",
                           (long)int_no,
                           (unsigned long)flags);
   }

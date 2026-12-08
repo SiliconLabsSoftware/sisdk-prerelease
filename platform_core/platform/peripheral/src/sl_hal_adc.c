@@ -205,10 +205,9 @@ void sl_hal_adc_init(ADC_TypeDef *adc,
     sl_hal_adc_update_scan_entry(adc, i, &init->entries[i]);
   }
 
-  SL_PRINT_STRING_DEBUG("branch_clock_freq=%lu, %d\r\n",
-                        (unsigned long)branch_clock_freq,
-                        (int)__LINE__);
-  SL_PRINT_STRING_DEBUG("hsclkrate=%d adcprescale=%d\r\n",
+  SL_PRINT_STRING_DEBUG("ADC: branch_clock_freq=%lu\r\n",
+                        (unsigned long)branch_clock_freq);
+  SL_PRINT_STRING_DEBUG("ADC: hsclkrate=%d adcprescale=%d\r\n",
                         (int)hsclkrate,
                         (int)adcprescale);
 }
@@ -257,9 +256,8 @@ void sl_hal_adc_set_scan_mask(ADC_TypeDef *adc,
 
   adc->MASKREQ = (mask << _ADC_MASKREQ_MASKREQ_SHIFT) & _ADC_MASKREQ_MASKREQ_MASK;
 
-  SL_PRINT_STRING_DEBUG("mask=0x%08lx, %d\r\n",
-                        (unsigned long)mask,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("ADC: mask=0x%08lx\r\n",
+                        (unsigned long)mask);
 }
 
 /***************************************************************************//**
@@ -390,9 +388,8 @@ void sl_hal_adc_set_timer_period(ADC_TypeDef *adc,
   SL_LOG_DEBUG_ASSERT(SL_HAL_ADC_REF_VALID(adc));
   adc->TIMER = timer_period;
 
-  SL_PRINT_STRING_DEBUG("timer_period=%u, %d\r\n",
-                        (unsigned int)timer_period,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("ADC: timer_period=%u\r\n",
+                        (unsigned int)timer_period);
 }
 
 /***************************************************************************//**
@@ -430,10 +427,9 @@ void sl_hal_adc_set_clock_prescalers(ADC_TypeDef *adc,
   uint32_t ns_per_tick = (1000000000UL / clock_prescaled);
   adc->CTRL_SET = (((1000U /* ns */ / ns_per_tick) << _ADC_CTRL_TIMEBASE_SHIFT) & _ADC_CTRL_TIMEBASE_MASK);
 
-  SL_PRINT_STRING_DEBUG("branch_clock_freq=%lu, %d\r\n",
-                        (unsigned long)branch_clock_freq,
-                        (int)__LINE__);
-  SL_PRINT_STRING_DEBUG("hsclkrate=%d adcprescale=%d\r\n",
+  SL_PRINT_STRING_DEBUG("ADC: branch_clock_freq=%lu\r\n",
+                        (unsigned long)branch_clock_freq);
+  SL_PRINT_STRING_DEBUG("ADC: hsclkrate=%d adcprescale=%d\r\n",
                         (int)hsclkrate,
                         (int)adcprescale);
 }
@@ -774,7 +770,7 @@ static sl_status_t adc_calculate_prescalers(uint32_t branch_clock_freq,
   }
 
   if ( *hsclkrate == 127 || *adcprescale == 127 ) {
-    SL_PRINT_STRING_ERROR("prescalers failed, %d\r\n", (int)__LINE__);
+    SL_PRINT_STRING_ERROR("ADC: no valid prescaler for requested clock\r\n");
     return SL_STATUS_FAIL;
   }
 

@@ -194,7 +194,7 @@ sl_status_t sl_hal_i3c_set_controller_mode(I3C_TypeDef *i3c)
   i3c->DEVICE_CTRL_EXTENDED &= ~_I3C_DEVICE_CTRL_EXTENDED_DEV_OPERATION_MODE_MASK;
   i3c->DEVICE_CTRL_EXTENDED |= (0x0 << _I3C_DEVICE_CTRL_EXTENDED_DEV_OPERATION_MODE_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("i3c controller mode set\r\n");
+  SL_PRINT_STRING_DEBUG("I3C: controller mode set\r\n");
 
   return SL_STATUS_OK;
 }
@@ -214,7 +214,7 @@ sl_status_t sl_hal_i3c_set_target_mode(I3C_TypeDef *i3c)
   i3c->DEVICE_CTRL_EXTENDED &= ~_I3C_DEVICE_CTRL_EXTENDED_DEV_OPERATION_MODE_MASK;
   i3c->DEVICE_CTRL_EXTENDED |= (0x1 << _I3C_DEVICE_CTRL_EXTENDED_DEV_OPERATION_MODE_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("i3c target mode set\r\n");
+  SL_PRINT_STRING_DEBUG("I3C: target mode set\r\n");
 
   return SL_STATUS_OK;
 }
@@ -334,7 +334,7 @@ sl_status_t sl_hal_i3c_set_dynamic_address(I3C_TypeDef *i3c,
   // Mark the Dynamic Address as valid.
   i3c->DEVICE_ADDR |= I3C_DEVICE_ADDR_DYNAMIC_ADDR_VALID;
 
-  SL_PRINT_STRING_DEBUG("i3c dynamic addr set\r\n");
+  SL_PRINT_STRING_DEBUG("I3C: dynamic address set\r\n");
 
   return SL_STATUS_OK;
 }
@@ -356,7 +356,7 @@ sl_status_t sl_hal_i3c_get_dynamic_address(I3C_TypeDef *i3c,
 
   // Check if the dynamic address is valid.
   if (!(i3c->DEVICE_ADDR & I3C_DEVICE_ADDR_DYNAMIC_ADDR_VALID)) {
-    SL_PRINT_STRING_WARN("i3c dynamic addr not valid\r\n");
+    SL_PRINT_STRING_WARN("I3C: dynamic address not valid\r\n");
     return SL_STATUS_FAIL;
   }
 
@@ -388,7 +388,7 @@ sl_status_t sl_hal_i3c_set_static_address(I3C_TypeDef *i3c,
   // Mark the Static Address as valid.
   i3c->DEVICE_ADDR |= I3C_DEVICE_ADDR_STATIC_ADDR_VALID;
 
-  SL_PRINT_STRING_DEBUG("i3c static addr set\r\n");
+  SL_PRINT_STRING_DEBUG("I3C: static address set\r\n");
 
   return SL_STATUS_OK;
 }
@@ -410,7 +410,7 @@ sl_status_t sl_hal_i3c_get_static_address(I3C_TypeDef *i3c,
 
   // Check if the Static Address is valid.
   if (!(i3c->DEVICE_ADDR & I3C_DEVICE_ADDR_STATIC_ADDR_VALID)) {
-    SL_PRINT_STRING_WARN("i3c static addr not valid\r\n");
+    SL_PRINT_STRING_WARN("I3C: static address not valid\r\n");
     return SL_STATUS_FAIL;
   }
 
@@ -708,7 +708,7 @@ sl_status_t sl_hal_i3c_configure_target(I3C_TypeDef *i3c,
   // Resolve the target's DAT register (also validates target_index).
   status = sl_hal_i3c_get_device_addr_register(i3c, target_index, &device_addr_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("i3c invalid target index\r\n");
+    SL_PRINT_STRING_ERROR("I3C: invalid target index\r\n");
     return status;
   }
 
@@ -752,7 +752,7 @@ sl_status_t sl_hal_i3c_configure_target(I3C_TypeDef *i3c,
 
   *device_addr_reg = reg_value;
 
-  SL_PRINT_STRING_DEBUG("i3c configure target\r\n");
+  SL_PRINT_STRING_DEBUG("I3C: target configured\r\n");
 
   return SL_STATUS_OK;
 }
@@ -1621,7 +1621,7 @@ sl_status_t sl_hal_i3c_virtual_target_enable(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_virtual_target_get_ctrl_register(i3c, virt_tgt_index, &ctrl_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get virtual target\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get virtual target, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -1648,7 +1648,7 @@ sl_status_t sl_hal_i3c_virtual_target_disable(I3C_TypeDef *i3c,
   }
   status = sl_hal_i3c_virtual_target_get_ctrl_register(i3c, virt_tgt_index, &ctrl_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get virtual target\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get virtual target, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -1678,7 +1678,7 @@ sl_status_t sl_hal_i3c_virtual_target_set_static_addr(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_virtual_target_get_ctrl_register(i3c, virt_tgt_index, &ctrl_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get virtual target\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get virtual target, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -1709,7 +1709,7 @@ sl_status_t sl_hal_i3c_virtual_target_get_dynamic_addr(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_virtual_target_get_ctrl_register(i3c, virt_tgt_index, &ctrl_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get virtual target\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get virtual target, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -1817,7 +1817,7 @@ sl_status_t sl_hal_i3c_virtual_target_set_dcr(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_virtual_target_get_char_ctrl_register(i3c, virt_tgt_index, &char_ctrl_reg);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get virtual target\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get virtual target, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -1983,7 +1983,7 @@ sl_status_t sl_hal_i3c_set_group_address(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_get_group_address_stat_register(i3c, grp_addr_index, &reg_ptr);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get group address\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get group address, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -2015,7 +2015,7 @@ sl_status_t sl_hal_i3c_get_group_address(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_get_group_address_stat_register(i3c, grp_addr_index, &reg_ptr);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get group address\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get group address, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -2052,7 +2052,7 @@ sl_status_t sl_hal_i3c_group_address_enable_target(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_get_group_address_stat_register(i3c, grp_addr_index, &reg_ptr);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get group address\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get group address, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 
@@ -2081,7 +2081,7 @@ sl_status_t sl_hal_i3c_group_address_disable_target(I3C_TypeDef *i3c,
 
   status = sl_hal_i3c_get_group_address_stat_register(i3c, grp_addr_index, &reg_ptr);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("Failed to get group address\r\n");
+    SL_PRINT_STRING_ERROR("I3C: failed to get group address, status=0x%lx\r\n", (unsigned long)status);
     return status;
   }
 

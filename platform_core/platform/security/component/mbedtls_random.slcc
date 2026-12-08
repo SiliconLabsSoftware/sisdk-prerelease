@@ -6,6 +6,8 @@ description: >-
   using the CTR-DRBG construction in Mbed TLS.
 category: Platform|Security|Mbed TLS|Randomness
 quality: production
+ui_hints:
+  visibility: never
 provides:
 - name: mbedtls_random
 requires:
@@ -15,16 +17,6 @@ requires:
   condition: [device_cortexm]
 
 template_contribution:
-- name: psa_crypto_builtin_config
-  value: MBEDTLS_ENTROPY_C
-#  MBEDTLS_ENTROPY_MAX_SOURCES gets redefined in drivers/builtin/include/mbedtls/private/entropy.h
-#  and currently we cannot change directly from here.
-#  - name: psa_crypto_builtin_config
-#    value: "MBEDTLS_ENTROPY_MAX_SOURCES  2"
-- name: psa_crypto_builtin_config
-  value: MBEDTLS_NO_PLATFORM_ENTROPY
-  condition:
-  - device_cortexm
 - name: psa_crypto_builtin_config
   value: MBEDTLS_CTR_DRBG_C
 documentation:

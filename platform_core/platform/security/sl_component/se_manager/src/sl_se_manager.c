@@ -40,6 +40,7 @@
 #include "sli_psec_osal.h"
 #endif
 
+#include "sl_core.h"
 #include <string.h>
 
 /// @addtogroup sl_se_managers

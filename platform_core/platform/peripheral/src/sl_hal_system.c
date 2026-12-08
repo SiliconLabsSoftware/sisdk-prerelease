@@ -337,7 +337,6 @@ void sl_hal_system_init(void)
 
   CMU->CLKEN0_CLR = _CMU_CLKEN0_HFRCO0_MASK;
 #endif
-  SL_PRINT_STRING_INFO("system init\r\n");
 }
 /***************************************************************************//**
  * Get the chip revision.
@@ -445,20 +444,19 @@ uint32_t sl_hal_system_get_hfrcodpll_band_calibration(uint32_t frequency)
 
   offset = HFRCO_DPLL_FREQUENCY_TABLE[band_index].otp_offset;
 
-
   // Initialize command context.
   status = sl_se_init_command_context(&se_command_ctx);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("se init 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: SE init failed (HFRCODPLL calibration), status=0x%08lx\r\n",
+                          (unsigned long)status);
     return 0;
   }
 
   // Send the SE command to retrieve the HFRCODPLL calibration for a given band from the DEVINFO OTP section.
   status = sli_se_device_data_read_word(&se_command_ctx, otp_section_id, offset, &calibration_value);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("otp read 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: OTP read failed (HFRCODPLL calibration), status=0x%08lx\r\n",
+                          (unsigned long)status);
     return 0;
   }
 
@@ -475,7 +473,7 @@ uint32_t sl_hal_system_get_hfrcodpll_band_calibration(uint32_t frequency)
 
   #if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2) || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_4)     \
       || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) \
-      || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) \
+      || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11)                                                 \
       || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_14)
     case SL_HAL_SYSTEM_HFRCODPLL_FREQ_5M0Hz:
       calibration_value = DEVINFO->HFRCODPLLCAL[1].HFRCODPLLCAL;
@@ -633,16 +631,16 @@ uint32_t sl_hal_system_get_hfrcoem23_calibration(uint32_t frequency)
   // Initialize command context.
   status = sl_se_init_command_context(&se_command_ctx);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("se init 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: SE init failed (HFRCOEM23 calibration), status=0x%08lx\r\n",
+                          (unsigned long)status);
     return 0;
   }
 
   // Send the SE command to retrieve the HFRCOEM23 calibration from the DEVINFO OTP section.
   status = sli_se_device_data_read_word(&se_command_ctx, otp_section_id, offset, &calibration_value);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("otp read 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: OTP read failed (HFRCOEM23 calibration), status=0x%08lx\r\n",
+                          (unsigned long)status);
     return 0;
   }
 
@@ -1264,8 +1262,8 @@ void sl_hal_system_get_temperature_info(sl_hal_system_devinfo_temperature_t *inf
   // Initialize command context.
   status = sl_se_init_command_context(&se_command_ctx);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("se init 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: SE init failed (temperature info), status=0x%08lx\r\n",
+                          (unsigned long)status);
     *info = SL_HAL_SYSTEM_DEVINFO_TEMPERATURE_RESET_VALUES;
     return;
   }
@@ -1273,8 +1271,8 @@ void sl_hal_system_get_temperature_info(sl_hal_system_devinfo_temperature_t *inf
   // Send the SE command to retrieve the temperature information from the DEVINFO OTP section.
   status = sli_se_device_data_read_word(&se_command_ctx, otp_section_id, offset, (uint32_t*)info);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("otp read 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: OTP read failed (temperature info), status=0x%08lx\r\n",
+                          (unsigned long)status);
     *info = SL_HAL_SYSTEM_DEVINFO_TEMPERATURE_RESET_VALUES;
     return;
   }
@@ -1316,8 +1314,8 @@ void sl_hal_system_get_adc_calibration_info(sl_hal_system_devinfo_adc_t *info)
   // Initialize command context.
   status = sl_se_init_command_context(&se_command_ctx);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("se init 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: SE init failed (ADC info), status=0x%08lx\r\n",
+                          (unsigned long)status);
     *info = SL_HAL_SYSTEM_DEVINFO_ADC_RESET_VALUES;
     return;
   }
@@ -1329,8 +1327,8 @@ void sl_hal_system_get_adc_calibration_info(sl_hal_system_devinfo_adc_t *info)
                                          sizeof(sl_hal_system_devinfo_adc_t),
                                          info);
   if (status != SL_STATUS_OK) {
-    SL_PRINT_STRING_ERROR("otp read 0x%08lx, %d\r\n",
-      (unsigned long)status, (int)__LINE__);
+    SL_PRINT_STRING_ERROR("SYSTEM: OTP read failed (ADC info), status=0x%08lx\r\n",
+                          (unsigned long)status);
     *info = SL_HAL_SYSTEM_DEVINFO_ADC_RESET_VALUES;
     return;
   }
@@ -1351,7 +1349,7 @@ void sl_hal_system_get_opa_calibration_info(sl_hal_system_devinfo_opa_block_t *i
   sli_se_device_data_t otp_section_id = (sli_se_device_data_t)(SLI_SE_DEVICE_DATA_DI0 + DEVINFO_GP_FRAGMENT_INDEX);
 
   SL_LOG_DEBUG_ASSERT(info != NULL);
-  
+
   // Initialize command context.
   status = sl_se_init_command_context(&se_command_ctx);
   if (status != SL_STATUS_OK) {

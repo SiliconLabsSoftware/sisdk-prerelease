@@ -111,6 +111,85 @@ typedef void (*sl_watchdog_manager_starve_callback_t)(
 /// UID reserved for the platform default watchdog (do not use for application watchdogs).
 #define SL_WATCHDOG_MANAGER_PLATFORM_DEFAULT_UID  0xFFFFFFFFu
 
+/**
+ * @name Deprecated timeout period names
+ * SiSDK 2026.6 names for @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD, deprecated as
+ * of SiSDK 2026.12. These names described the timeout in CPU cycles (for
+ * example, @c _256M was 256M CPU cycles, ~6.8 s at 38.4 MHz). The current
+ * names give the number of WDOG clock periods before timeout (for example,
+ * @c _256K is 262145 periods, ~8 s at 32.768 kHz). Each deprecated name maps
+ * to the current name with the same PERSEL value, so the timeout does not
+ * change. Projects generated with SiSDK 2026.6 keep building without changes.
+ * @{
+ */
+// Each name is guarded because an old sl_watchdog_manager_config.h defines it
+// with a numeric value.
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_9K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_9.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_9K    SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_9
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_17K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_17.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_17K   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_17
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_33K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_33.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_33K   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_33
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_65K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_65.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_65K   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_65
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_129K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_129.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_129K  SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_129
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_257K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_257.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_257K  SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_257
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_513K
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_513.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_513K  SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_513
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_1M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_1K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_1M    SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_1K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_2M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_2K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_2M    SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_2K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_4M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_4K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_4M    SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_4K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_8M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_8K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_8M    SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_8K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_16M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_16K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_16M   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_16K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_32M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_32K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_32M   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_32K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_64M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_64K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_64M   SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_64K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_128M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_128K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_128M  SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_128K
+#endif
+#ifndef SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_256M
+/// @deprecated As of SiSDK 2026.12. Use @c SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_256K.
+#define SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_256M  SL_WATCHDOG_MANAGER_TIMEOUT_PERIOD_256K
+#endif
+/** @} */
+
 /***************************************************************************//**
  * @brief Initializes watchdog manager.
  *
@@ -455,9 +534,9 @@ sl_status_t sl_watchdog_manager_set_clock_source(
  *       retrieve information from the previous reset.
  *
  * @note This function reads but does not clear the EMU reset-cause register.
- *       The application (or another service) is responsible for calling 
+ *       The application (or another service) is responsible for calling
  *       sl_hal_emu_clear_reset_cause() when the reset cause has been consumed.
- *       
+ *
  * @note Due to dynamic handle allocation, false positives may occur if handles
  *       are reused across resets. This is acceptable for debugging purposes.
  ******************************************************************************/
@@ -576,7 +655,7 @@ void sl_watchdog_manager_user_idle_hook(void);
  *
  * @details
  * Enables the reset on timeout feature of the hardware watchdog. This function
- * will disable the watchdog, enable the reset on timeout, and then re-enable 
+ * will disable the watchdog, enable the reset on timeout, and then re-enable
  * the watchdog.
  *
  * @return SL_STATUS_OK if successful.
@@ -588,7 +667,7 @@ sl_status_t sl_watchdog_manager_enable_reset(void);
  *
  * @details
  * Disables the reset on timeout feature of the hardware watchdog. This function
- * will disable the watchdog, disable the reset on timeout, and then re-enable 
+ * will disable the watchdog, disable the reset on timeout, and then re-enable
  * the watchdog.
  *
  * @return SL_STATUS_OK if successful.

@@ -36,12 +36,6 @@
 #include "sli_se_manager_mailbox.h"
 #include "sli_se_manager_mailbox_internal.h"
 
-// -----------------------------------------------------------------------------
-// Internal-only API implementations
-// -----------------------------------------------------------------------------
-// These functions are not available in public releases. When a function is
-// ready to be made public, move its implementation to sl_se_manager_util.c.
-
 #if defined(_SILICON_LABS_32B_SERIES_3) && defined(_SYSCFG_ITCMNUMSRAMBLK_MASK)
 
 /***************************************************************************//**

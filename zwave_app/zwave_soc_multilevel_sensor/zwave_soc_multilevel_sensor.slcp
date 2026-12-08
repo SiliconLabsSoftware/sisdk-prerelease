@@ -192,7 +192,7 @@ configuration:
     value: 46 # Average time for Sleep Timer to start after a reset when built in ocelot
     condition: [device_sdid_210]
   - name: APP_BUTTON_PRESS_WAKEUP_DELAY_MS
-    value: 285 # Average time for Sleep Timer to start after a reset when built in margay
+    value: 46 # Experimentally validated value for current Margay startup
     condition: [device_sdid_235]
   - name: SL_CLOCK_MANAGER_EUSART0CLK_SOURCE
     value: CMU_EUSART0CLKCTRL_CLKSEL_LFRCO

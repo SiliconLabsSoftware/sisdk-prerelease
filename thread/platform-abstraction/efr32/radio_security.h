@@ -63,6 +63,17 @@ void sli_ot_radio_security_deinit(void);
 otError sli_ot_radio_security_process_transmit(otRadioFrame *aFrame, otInstance *aInstance);
 
 /**
+ * @brief Process transmit security for an Enhanced ACK
+ *
+ * @param[in] aFrame     The Enhanced ACK frame to process
+ * @param[in] aInstance  The OpenThread instance
+ * @param[in] aKeyIndex  The Key Index of the received frame being acknowledged
+ *
+ * @returns otError  OT_ERROR_NONE on success, error code otherwise
+ */
+otError sli_ot_radio_security_process_enh_ack(otRadioFrame *aFrame, otInstance *aInstance, uint8_t aKeyIndex);
+
+/**
  * @brief Set MAC key for an instance
  *
  * @param[in] aInstance  The OpenThread instance

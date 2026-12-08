@@ -52,8 +52,8 @@
 #define ECC_RAM0_SYNDROMES_INIT (SYSCFG_DMEM0ECCCTRL_RAMECCEWEN)
 #define ECC_RAM0_CORRECTION_EN  (SYSCFG_DMEM0ECCCTRL_RAMECCCHKEN)
 
-#elif (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)   \
+#elif (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)                                  \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)                                    \
   || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) && !defined(_MPAHBRAM_CTRL_MASK)) \
   || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) && !defined(_MPAHBRAM_CTRL_MASK)))
 
@@ -120,10 +120,10 @@
 #define ECC_RAM0_MEM_BASE  (SRAM_BASE)
 #define ECC_RAM0_MEM_SIZE  (SRAM_SIZE)
 
-#if (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_1) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7) \
-  || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) && !defined(_MPAHBRAM_CTRL_MASK))\
+#if (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_1)                                    \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)                                    \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)                                    \
+  || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) && !defined(_MPAHBRAM_CTRL_MASK)) \
   || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) && !defined(_MPAHBRAM_CTRL_MASK)))
 #define ECC_CTRL_REG       (SYSCFG->DMEM0ECCCTRL)
 #define ECC_IFC_REG        (SYSCFG->IF_CLR)
@@ -199,9 +199,9 @@ static const sli_hal_syscfg_ecc_bank_t ecc_bank_tbl[SL_HAL_SYSCFG_ECC_BANKS] =
  ******************************************************************************/
 
 #if defined(_SYSCFG_DMEM0ECCCTRL_MASK) || defined(_MPAHBRAM_CTRL_MASK)
-#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)  \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) \
+#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)   \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)  \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9)  \
   || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) \
   || defined(_MPAHBRAM_CTRL_MASK)
 
@@ -251,9 +251,9 @@ extern __INLINE void sl_hal_syscfg_zero_dmem0retnctrl(void);
 #if defined(_SYSCFG_DMEM0ECCCTRL_MASK) \
   || defined(_MPAHBRAM_CTRL_MASK)
 
-#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)  \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) \
+#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)   \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)  \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9)  \
   || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) \
   || defined(_MPAHBRAM_CTRL_MASK)
 
@@ -289,8 +289,8 @@ static void sli_hal_syscfg_ecc_read_write_existing_pio(const sli_hal_syscfg_ecc_
   ctrl_reg = &ECC_CTRL_REG;
 #endif /* defined(DMEM_COUNT) && (DMEM_COUNT == 2) */
 
-#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)  \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7) \
+#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)                                     \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)                                    \
   || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) && !defined(_MPAHBRAM_CTRL_MASK)) \
   || (defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) && !defined(_MPAHBRAM_CTRL_MASK))
   enable_ecc = ecc_bank->init_syndrome_enable;
@@ -481,9 +481,9 @@ static void sli_hal_syscfg_ecc_init_bank(const sli_hal_syscfg_ecc_bank_t *ecc_ba
 
   CORE_DECLARE_IRQ_STATE;
   CORE_ENTER_CRITICAL();
-#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)  \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) \
+#if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_2)   \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_7)  \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9)  \
   || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) \
   || defined(_MPAHBRAM_CTRL_MASK)
 
@@ -568,7 +568,7 @@ void sl_hal_syscfg_ecc_set_config(const sl_hal_syscfg_ecc_config_t *ecc_config)
     }
   }
 
-  SL_PRINT_STRING_DEBUG("dma0=%d dma1=%d\r\n",
+  SL_PRINT_STRING_DEBUG("SYSCFG: dma0=%d dma1=%d\r\n",
                         (int)ecc_config->dma_channels[0],
                         (int)ecc_config->dma_channels[1]);
 }
@@ -600,7 +600,7 @@ void sl_hal_syscfg_set_dmem_port_map(sl_hal_syscfg_dmem_master_t master,
                             bit_field_mask << master,
                             (uint32_t)port << master);
 
-  SL_PRINT_STRING_DEBUG("master=%d port=%d\r\n",
+  SL_PRINT_STRING_DEBUG("SYSCFG: master=%d port=%d\r\n",
                         (int)master,
                         (int)port);
 }
@@ -630,9 +630,8 @@ void sl_hal_syscfg_set_port_priority(sl_hal_syscfg_port_priority_t port_priority
                             (uint32_t)port_priority << _MPAHBRAM_CTRL_AHBPORTPRIORITY_SHIFT);
 #endif
 
-  SL_PRINT_STRING_DEBUG("priority=%d, %d\r\n",
-                        (int)port_priority,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("SYSCFG: priority=%d\r\n",
+                        (int)port_priority);
 }
 
 /***************************************************************************//**

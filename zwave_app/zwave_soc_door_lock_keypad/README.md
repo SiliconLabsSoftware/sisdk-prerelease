@@ -122,6 +122,13 @@ The table below shows the available association groups, including supported comm
 X: For Z-Wave node count is equal to 5 and for Z-Wave Long Range it is 1.\
 \*: The User Credential Command Class is only available on specific boards. See the section [User Credential Command Class](#user-credential-command-class).
 
+## Battery Report behavior
+
+After inclusion, the application checks the battery level every five minutes.
+The first unsolicited Battery Report is sent within the first five minutes
+after inclusion. Subsequent unsolicited reports are sent when the battery level
+changes by the configured reporting threshold.
+
 
 ## Usage of Buttons and LED Status
 

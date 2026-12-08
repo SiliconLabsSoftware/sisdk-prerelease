@@ -82,9 +82,9 @@ void cli_ieee802154_configure(sl_cli_command_arg_t *arguments)
   ieee802154_settings.ack_enabled = (ieee802154_settings.ack_timeout_us != 0U);
 
   uint16_t min_frame_length = (uint16_t)(get_ieee802154_mhr_length() + 4U); // (max CRC length: 4)
-  uint16_t max_frame_length = (uint16_t)(get_ieee802154_max_frame_length() 
-                                          - get_ieee802154_mhr_length() 
-                                          - 4U); // (max CRC length: 4)
+  uint16_t max_frame_length = (uint16_t)(get_ieee802154_max_frame_length()
+                                         - get_ieee802154_mhr_length()
+                                         - 4U);  // (max CRC length: 4)
 
   if ((ieee802154_settings.frame_length < min_frame_length)
       || (ieee802154_settings.frame_length > max_frame_length)) {
@@ -98,22 +98,21 @@ void cli_ieee802154_configure(sl_cli_command_arg_t *arguments)
   }
   app_log_info("IEEE 802.15.4 configured\n");
   app_log_info("PanId: 0x%04" PRIX16 "\n"
-                "TxAddress: 0x%04" PRIX16 "\n"
-                "RxAddress: 0x%04" PRIX16 "\n"
-                "FrameLength: %" PRIu16 "\n"
-                "SourceAddressing: %" PRIu8 "\n"
-                "PanIdCompression: %" PRIu8 "\n"
-                "AckEnabled: %s\n"
-                "AckTimeout: %" PRIu16 "\n",
-                ieee802154_settings.pan_id,
-                ieee802154_settings.tx_address,
-                ieee802154_settings.rx_address,
-                ieee802154_settings.frame_length,
-                ieee802154_settings.source_addressing,
-                ieee802154_settings.pan_id_compression,
-                ieee802154_settings.ack_enabled ? "true": "false",
-                ieee802154_settings.ack_timeout_us);
-
+               "TxAddress: 0x%04" PRIX16 "\n"
+               "RxAddress: 0x%04" PRIX16 "\n"
+               "FrameLength: %" PRIu16 "\n"
+               "SourceAddressing: %" PRIu8 "\n"
+               "PanIdCompression: %" PRIu8 "\n"
+               "AckEnabled: %s\n"
+               "AckTimeout: %" PRIu16 "\n",
+               ieee802154_settings.pan_id,
+               ieee802154_settings.tx_address,
+               ieee802154_settings.rx_address,
+               ieee802154_settings.frame_length,
+               ieee802154_settings.source_addressing,
+               ieee802154_settings.pan_id_compression,
+               ieee802154_settings.ack_enabled ? "true" : "false",
+               ieee802154_settings.ack_timeout_us);
 }
 
 /******************************************************************************
@@ -174,19 +173,19 @@ void cli_csma_configure(sl_cli_command_arg_t *arguments)
   csma_settings.config.csma_timeout_us = csma_timeout_us;
 
   app_log_info("MinBo:%" PRIu8 ","
-                "MaxBo:%" PRIu8 ","
-                "Tries:%" PRIu8 ","
-                "Threshold:%" PRId8 ","
-                "Backoff:%" PRIu16 ","
-                "Duration:%" PRIu16 ","
-                "Timeout:%" PRIu32 "\n",
-                csma_settings.config.csma_min_bo_exp,
-                csma_settings.config.csma_max_bo_exp,
-                csma_settings.config.csma_tries,
-                csma_settings.config.cca_threshold_dbm,
-                csma_settings.config.cca_backoff_us,
-                csma_settings.config.cca_duration_us,
-                csma_settings.config.csma_timeout_us);
+               "MaxBo:%" PRIu8 ","
+               "Tries:%" PRIu8 ","
+               "Threshold:%" PRId8 ","
+               "Backoff:%" PRIu16 ","
+               "Duration:%" PRIu16 ","
+               "Timeout:%" PRIu32 "\n",
+               csma_settings.config.csma_min_bo_exp,
+               csma_settings.config.csma_max_bo_exp,
+               csma_settings.config.csma_tries,
+               csma_settings.config.cca_threshold_dbm,
+               csma_settings.config.cca_backoff_us,
+               csma_settings.config.cca_duration_us,
+               csma_settings.config.csma_timeout_us);
 }
 
 /******************************************************************************

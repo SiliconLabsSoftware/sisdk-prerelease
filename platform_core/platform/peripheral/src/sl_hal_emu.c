@@ -71,7 +71,7 @@
 #define RAM0_BLOCKS           32U
 #define RAM0_BLOCK_SIZE   0x4000U // 16 kB blocks
 #elif defined(_SILICON_LABS_32B_SERIES_2_CONFIG_8) \
-  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9) \
+  || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_9)  \
   || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_11) \
   || defined(_SILICON_LABS_32B_SERIES_2_CONFIG_14)
 #define RAM0_BLOCKS           16U
@@ -319,11 +319,11 @@ uint32_t sl_hal_emu_get_soft_reset_cause(void)
  ******************************************************************************/
 bool sl_hal_emu_is_reset_cause_em4(void)
 {
-#if defined(_EMU_RSTCTRL_MASK) \
+#if defined(_EMU_RSTCTRL_MASK)   \
   && defined(_EMU_RSTCAUSE_MASK) \
   && defined(_EMU_RSTCAUSE_EM4_MASK)
   return (sl_hal_emu_get_reset_cause() & EMU_RSTCAUSE_EM4) != 0U;
-#elif defined(_EMU_SOFTRSTCTRL_MASK) \
+#elif defined(_EMU_SOFTRSTCTRL_MASK)  \
   && defined(_EMU_SOFTRST_CAUSE_MASK) \
   && defined(_EMU_SOFTRST_CAUSE_EM4)
   return (sl_hal_emu_get_soft_reset_cause() & EMU_SOFTRST_CAUSE_EM4) != 0U;
@@ -357,16 +357,16 @@ sl_status_t sl_hal_emu_set_dcdc_mode(sl_hal_emu_dcdc_mode_t dcdc_mode)
     if (current_dcdc_mode != SL_HAL_EMU_DCDC_MODE_BYPASS) {
 #if defined(DCDC_DOCTRL_REGULATIONTYPE_BYPDVDDDEC)
 #if defined(LEDSINK_PRESENT)
-    bool is_ledvdd_enabled = ((DCDC->STATUS & DCDC_STATUS_LEDVDDON) == 0) ? false : true;
-    if (!is_ledvdd_enabled) {
-      DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1;
-      DCDC->OUTEN_SET = DCDC_OUTEN_LEDVDDOUTEN;
-      DCDC->LEDVDDBCTRL_SET = DCDC_LEDVDDBCTRL_LEDVDDEN;
-      DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE2
-                          | DCDC_LEDVDDBCTRL_LEDVDDEN;
-      DCDC->IF_CLR = DCDC_IF_BOOSTPOSEDG ;
-      while((DCDC->IF & DCDC_IF_BOOSTPOSEDG) == 0U);
-    }
+      bool is_ledvdd_enabled = ((DCDC->STATUS & DCDC_STATUS_LEDVDDON) == 0) ? false : true;
+      if (!is_ledvdd_enabled) {
+        DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1;
+        DCDC->OUTEN_SET = DCDC_OUTEN_LEDVDDOUTEN;
+        DCDC->LEDVDDBCTRL_SET = DCDC_LEDVDDBCTRL_LEDVDDEN;
+        DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE2
+                            | DCDC_LEDVDDBCTRL_LEDVDDEN;
+        DCDC->IF_CLR = DCDC_IF_BOOSTPOSEDG;
+        while ((DCDC->IF & DCDC_IF_BOOSTPOSEDG) == 0U) ;
+      }
 #endif
 #if defined(_DCDC_OUTEN_MASK)
       DCDC->OUTEN_CLR = DCDC_OUTEN_DVDDOUTEN | DCDC_OUTEN_DECOUTEN;
@@ -388,17 +388,17 @@ sl_status_t sl_hal_emu_set_dcdc_mode(sl_hal_emu_dcdc_mode_t dcdc_mode)
       }
 #endif
       if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-        SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+        SL_PRINT_STRING_ERROR("EMU: DCDC bypass switch timeout\r\n");
         error = SL_STATUS_TIMEOUT;
       }
 #if defined(LEDSINK_PRESENT)
-    if (!is_ledvdd_enabled) {
-      DCDC->OUTEN_CLR = DCDC_OUTEN_LEDVDDOUTEN;
-      DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1
-                          | DCDC_LEDVDDBCTRL_LEDVDDEN;
-      DCDC->LEDVDDBCTRL_CLR = DCDC_LEDVDDBCTRL_LEDVDDEN;
-      DCDC->LEDVDDBCTRL_CLR = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1;
-    }
+      if (!is_ledvdd_enabled) {
+        DCDC->OUTEN_CLR = DCDC_OUTEN_LEDVDDOUTEN;
+        DCDC->LEDVDDBCTRL = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1
+                            | DCDC_LEDVDDBCTRL_LEDVDDEN;
+        DCDC->LEDVDDBCTRL_CLR = DCDC_LEDVDDBCTRL_LEDVDDEN;
+        DCDC->LEDVDDBCTRL_CLR = DCDC_LEDVDDBCTRL_CMDLEDVSCALE_LEDVDDVSCALE1;
+      }
 #endif
     }
 #if defined(_DCDC_EN_EN_MASK)
@@ -412,7 +412,7 @@ sl_status_t sl_hal_emu_set_dcdc_mode(sl_hal_emu_dcdc_mode_t dcdc_mode)
     }
 #endif
     if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-      SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+      SL_PRINT_STRING_ERROR("EMU: DCDC VREGIN timeout\r\n");
       error = SL_STATUS_TIMEOUT;
     } else {
       DCDC->IF_CLR = DCDC_IF_REGULATION;
@@ -423,7 +423,7 @@ sl_status_t sl_hal_emu_set_dcdc_mode(sl_hal_emu_dcdc_mode_t dcdc_mode)
         timeout++;
       }
       if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-        SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+        SL_PRINT_STRING_ERROR("EMU: DCDC startup timeout\r\n");
         error = SL_STATUS_TIMEOUT;
       }
     }
@@ -431,9 +431,8 @@ sl_status_t sl_hal_emu_set_dcdc_mode(sl_hal_emu_dcdc_mode_t dcdc_mode)
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_INFO("dcdc_mode=%d, %d\r\n",
-                       (int)dcdc_mode,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: dcdc_mode=%d\r\n",
+                        (int)dcdc_mode);
 
   return error;
 }
@@ -471,7 +470,7 @@ sl_status_t sl_hal_emu_dcdc_power_off(void)
 void sl_hal_emu_init_dcdc_boost(const sl_hal_emu_dcdc_boost_init_t *init)
 {
   SL_LOG_DEBUG_ASSERT(init != NULL);
-  
+
 #if defined(_DCDC_SYNCBUSY_MASK)
   sl_hal_emu_dcdc_sync(_DCDC_SYNCBUSY_MASK);
 #endif
@@ -499,9 +498,8 @@ void sl_hal_emu_init_dcdc_boost(const sl_hal_emu_dcdc_boost_init_t *init)
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("external_shutdown_enable=%d, %d\r\n",
-                        (int)init->external_shutdown_enable,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: external_shutdown_enable=%d\r\n",
+                        (int)init->external_shutdown_enable);
 }
 
 /***************************************************************************//**
@@ -520,9 +518,8 @@ void sl_hal_emu_set_em01_boost_peak_current(const sl_hal_emu_dcdc_boost_em01_pea
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("boost_peak_current_em01=%d, %d\r\n",
-                        (int)boost_peak_current_em01,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: boost_peak_current_em01=%d\r\n",
+                        (int)boost_peak_current_em01);
 }
 
 #if defined(_DCDC_CTRL_DVDDBSTPRG_MASK)
@@ -647,7 +644,7 @@ void sl_hal_emu_init_dcdc(const sl_hal_emu_dcdc_init_t *init)
           timeout++;
         }
         if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-          SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+          SL_PRINT_STRING_ERROR("EMU: DCDC DVDD regulation timeout\r\n");
         }
         break;
       case SL_HAL_EMU_DCDC_REGULATION_TYPE_REGDEC:
@@ -655,7 +652,7 @@ void sl_hal_emu_init_dcdc(const sl_hal_emu_dcdc_init_t *init)
           timeout++;
         }
         if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-          SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+          SL_PRINT_STRING_ERROR("EMU: DCDC DEC regulation timeout\r\n");
         }
         break;
       case SL_HAL_EMU_DCDC_REGULATION_TYPE_REGDVDDDEC:
@@ -665,7 +662,7 @@ void sl_hal_emu_init_dcdc(const sl_hal_emu_dcdc_init_t *init)
           timeout++;
         }
         if (timeout >= EMU_DCDC_MODE_SET_TIMEOUT) {
-          SL_PRINT_STRING_ERROR("timeout, %d\r\n", (int)__LINE__);
+          SL_PRINT_STRING_ERROR("EMU: DCDC DVDD/DEC regulation timeout\r\n");
         }
         break;
       default:
@@ -685,9 +682,8 @@ void sl_hal_emu_init_dcdc(const sl_hal_emu_dcdc_init_t *init)
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("mode=%d, %d\r\n",
-                        (int)init->mode,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: dcdc_init mode=%d\r\n",
+                        (int)init->mode);
 }
 
 /***************************************************************************//**
@@ -706,9 +702,8 @@ void sl_hal_emu_set_em01_peak_current(const sl_hal_emu_dcdc_peak_current_t peak_
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("peak_current_em01=%d, %d\r\n",
-                        (int)peak_current_em01,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: peak_current_em01=%d\r\n",
+                        (int)peak_current_em01);
 }
 
 #if defined(_DCDC_PFMXCTRL_IPKVAL_MASK)
@@ -734,9 +729,8 @@ void sl_hal_emu_set_dcdc_pfmx_mode_peak_current(uint32_t value)
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("value=%lu, %d\r\n",
-                        (unsigned long)value,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: dcdc_pfmx_peak_current=%lu\r\n",
+                        (unsigned long)value);
 }
 #endif
 
@@ -756,9 +750,8 @@ SL_WEAK void sl_hal_emu_set_dcdc_pfmx_timeout_max_control(sl_hal_emu_dcdc_ton_ma
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_DEBUG("value=%d, %d\r\n",
-                        (int)value,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: dcdc_pfmx_ton_max_timeout=%d\r\n",
+                        (int)value);
 }
 #endif /* defined(_DCDC_PFMXCTRL_IPKTMAXCTRL_MASK) */
 #endif /* defined(SL_HAL_EMU_DCDC_BUCK_PRESENT) */
@@ -802,9 +795,8 @@ void sl_hal_emu_dcdc_set_regulation_type(sl_hal_emu_dcdc_regulation_type_t regul
 
   sl_hal_emu_dcdc_updated_hook();
 
-  SL_PRINT_STRING_INFO("regulation_type=%d, %d\r\n",
-                       (int)regulation_type,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("EMU: regulation_type=%d\r\n",
+                        (int)regulation_type);
 }
 
 /***************************************************************************//**

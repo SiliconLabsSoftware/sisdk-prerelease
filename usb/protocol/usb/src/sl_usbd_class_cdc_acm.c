@@ -376,7 +376,7 @@ sl_status_t sl_usbd_cdc_acm_create_instance(uint16_t                    line_sta
   p_ctrl->call_mgmt_capabilities = call_mgmt_capabilities;        // See Note #2.
   p_ctrl->callbacks = p_acm_callbacks;
   p_ctrl->nbr = class_nbr;
-  SL_PRINT_STRING_INFO("USB CDC ACM instance created\r\n");
+  SL_PRINT_STRING_DEBUG("USB CDC ACM instance created\r\n");
 
   *p_subclass_nbr = subclass_nbr;
   return SL_STATUS_OK;
@@ -492,7 +492,7 @@ sl_status_t sl_usbd_cdc_acm_read_async(uint8_t                      subclass_nbr
 
   if ((p_buf == NULL) && (buf_len != 0u)) {
     SL_LOG_DEBUG_ASSERT(false);
-     return SL_STATUS_NULL_POINTER;
+    return SL_STATUS_NULL_POINTER;
   }
 
   if (subclass_nbr >= SL_USBD_CDC_ACM_SUBCLASS_INSTANCE_QUANTITY) {
@@ -594,7 +594,7 @@ sl_status_t sl_usbd_cdc_acm_write_async(uint8_t                      subclass_nb
 
   if ((p_buf == NULL) && (buf_len != 0u)) {
     SL_LOG_DEBUG_ASSERT(false);
-     return SL_STATUS_NULL_POINTER;
+    return SL_STATUS_NULL_POINTER;
   }
 
   if (subclass_nbr >= SL_USBD_CDC_ACM_SUBCLASS_INSTANCE_QUANTITY) {
@@ -866,7 +866,6 @@ sl_status_t sl_usbd_cdc_acm_clear_line_state_event(uint8_t subclass_nbr,
  *                                       LOCAL FUNCTIONS
  ********************************************************************************************************
  *******************************************************************************************************/
-
 
 /****************************************************************************************************//**
  *                                           usbd_cdc_acm_read_async_complete()

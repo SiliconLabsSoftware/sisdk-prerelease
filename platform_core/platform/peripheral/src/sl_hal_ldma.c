@@ -120,12 +120,12 @@ void sl_hal_ldma_init(LDMA_TypeDef *ldma,
 {
   SL_LOG_DEBUG_ASSERT(init != NULL);
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)init->num_fixed_priority << _LDMA_CTRL_NUMFIXED_SHIFT)
-               & ~_LDMA_CTRL_NUMFIXED_MASK));
+                        & ~_LDMA_CTRL_NUMFIXED_MASK));
 
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)init->sync_prs_clr_en << _LDMA_SYNCHWEN_SYNCCLREN_SHIFT)
-               & ~_LDMA_SYNCHWEN_SYNCCLREN_MASK));
+                        & ~_LDMA_SYNCHWEN_SYNCCLREN_MASK));
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)init->sync_prs_set_en << _LDMA_SYNCHWEN_SYNCSETEN_SHIFT)
-               & ~_LDMA_SYNCHWEN_SYNCSETEN_MASK));
+                        & ~_LDMA_SYNCHWEN_SYNCSETEN_MASK));
 
   ldma->CTRL = (uint32_t)init->num_fixed_priority << _LDMA_CTRL_NUMFIXED_SHIFT;
 
@@ -137,12 +137,11 @@ void sl_hal_ldma_init(LDMA_TypeDef *ldma,
   ldma->REQDIS  = 0;
   ldma->IF_CLR = 0xFFFFFFFFU;
 
-  SL_PRINT_STRING_DEBUG("fixed=%d clr=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LDMA: fixed=%d clr=%d\r\n",
                         (int)init->num_fixed_priority,
                         (int)init->sync_prs_clr_en);
-  SL_PRINT_STRING_DEBUG("set=%d, %d\r\n",
-                        (int)init->sync_prs_set_en,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LDMA: set=%d\r\n",
+                        (int)init->sync_prs_set_en);
 }
 
 /***************************************************************************//**
@@ -164,13 +163,13 @@ void sl_hal_ldma_init_transfer(LDMA_TypeDef *ldma,
   SL_LOG_DEBUG_ASSERT(!(transfer_init->request_sel & ~_LDMAXBAR_CH_REQSEL_MASK));
 
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)transfer_init->arb_slots << _LDMA_CH_CFG_ARBSLOTS_SHIFT)
-               & ~_LDMA_CH_CFG_ARBSLOTS_MASK));
+                        & ~_LDMA_CH_CFG_ARBSLOTS_MASK));
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)transfer_init->src_inc_sign << _LDMA_CH_CFG_SRCINCSIGN_SHIFT)
-               & ~_LDMA_CH_CFG_SRCINCSIGN_MASK));
+                        & ~_LDMA_CH_CFG_SRCINCSIGN_MASK));
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)transfer_init->dst_inc_sign << _LDMA_CH_CFG_DSTINCSIGN_SHIFT)
-               & ~_LDMA_CH_CFG_DSTINCSIGN_MASK));
+                        & ~_LDMA_CH_CFG_DSTINCSIGN_MASK));
   SL_LOG_DEBUG_ASSERT(!(((uint32_t)transfer_init->loop_count << _LDMA_CH_LOOP_LOOPCNT_SHIFT)
-               & ~_LDMA_CH_LOOP_LOOPCNT_MASK));
+                        & ~_LDMA_CH_LOOP_LOOPCNT_MASK));
 
   CORE_ENTER_ATOMIC();
 

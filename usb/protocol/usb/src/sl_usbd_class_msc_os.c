@@ -133,7 +133,7 @@ sl_status_t sli_usbd_msc_os_init(void)
     }
   }
 
-  SL_PRINT_STRING_INFO("USB MSC OS initialized\r\n");
+  SL_PRINT_STRING_DEBUG("USB MSC OS initialized\r\n");
 
   return SL_STATUS_OK;
 }

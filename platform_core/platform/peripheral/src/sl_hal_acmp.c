@@ -89,7 +89,7 @@ void sl_hal_acmp_init(ACMP_TypeDef *acmp,
   SL_LOG_DEBUG_ASSERT(SL_HAL_ACMP_REF_VALID(acmp));
 
   SL_LOG_DEBUG_ASSERT(init->bias_prog
-             <= (_ACMP_CFG_BIAS_MASK >> _ACMP_CFG_BIAS_SHIFT));
+                      <= (_ACMP_CFG_BIAS_MASK >> _ACMP_CFG_BIAS_SHIFT));
 
 // PM-5507: enforce that biasProg is a functional value
 #if defined(_SILICON_LABS_32B_SERIES_2_CONFIG_1)
@@ -143,9 +143,9 @@ void sl_hal_acmp_init(ACMP_TypeDef *acmp,
   sl_hal_acmp_disable(acmp);
   sl_hal_acmp_wait_ready(acmp);
 
-  SL_PRINT_STRING_DEBUG("bias_prog=%d\r\n",
+  SL_PRINT_STRING_DEBUG("ACMP init: bias program: %d\r\n",
                         (int)init->bias_prog);
-  SL_PRINT_STRING_DEBUG("vref_div=%d\r\n",
+  SL_PRINT_STRING_DEBUG("ACMP init: VREF divider: %d\r\n",
                         (int)init->vref_div);
 }
 
@@ -187,9 +187,8 @@ void sl_hal_acmp_setup_gpio_inversion(ACMP_TypeDef *acmp,
   acmp->CTRL = (acmp->CTRL & ~_ACMP_CTRL_GPIOINV_MASK)
                | ((uint32_t)invert << _ACMP_CTRL_GPIOINV_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("invert=%d, %d\r\n",
-                        (int)invert,
-                        (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("ACMP: GPIO output inversion: %d\r\n",
+                        (int)invert);
 }
 
 /***************************************************************************//**
@@ -209,15 +208,15 @@ void sl_hal_acmp_set_input(ACMP_TypeDef *acmp,
   // Make sure that positive_input and negative_input channel selectors don't both use odd or even pins.
 #if defined(_ACMP_INPUTCTRL_POSSEL_EXTPA)
   SL_LOG_DEBUG_ASSERT(!((((positive_input >= _ACMP_INPUTCTRL_POSSEL_EXTPA)
-                 && (positive_input <= _ACMP_INPUTCTRL_POSSEL_EXTPD))
-                || (positive_input >= _ACMP_INPUTCTRL_POSSEL_PA0))
-               && (negative_input >= _ACMP_INPUTCTRL_NEGSEL_PA0)
-               && (positive_input % 2 == negative_input % 2)));
+                          && (positive_input <= _ACMP_INPUTCTRL_POSSEL_EXTPD))
+                         || (positive_input >= _ACMP_INPUTCTRL_POSSEL_PA0))
+                        && (negative_input >= _ACMP_INPUTCTRL_NEGSEL_PA0)
+                        && (positive_input % 2 == negative_input % 2)));
 
 #else
   SL_LOG_DEBUG_ASSERT(!((positive_input >= _ACMP_INPUTCTRL_POSSEL_PA0)
-               && (negative_input >= _ACMP_INPUTCTRL_NEGSEL_PA0)
-               && (positive_input % 2 == negative_input % 2)));
+                        && (negative_input >= _ACMP_INPUTCTRL_NEGSEL_PA0)
+                        && (positive_input % 2 == negative_input % 2)));
 
 #endif
 
@@ -233,7 +232,7 @@ void sl_hal_acmp_set_input(ACMP_TypeDef *acmp,
   // Wait for sync of INPUTCTRL to complete.
   sl_hal_acmp_wait_sync(ACMP0);
 
-  SL_PRINT_STRING_DEBUG("negative_input=%d positive_input=%d\r\n",
+  SL_PRINT_STRING_DEBUG("ACMP: negative input=%d positive input=%d\r\n",
                         (int)negative_input,
                         (int)positive_input);
 }

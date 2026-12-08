@@ -33,36 +33,36 @@
 
 #include "tf-psa-crypto/build_info.h"
 
-#if defined(MBEDTLS_ENTROPY_HARDWARE_ALT)
+#if defined(MBEDTLS_PSA_DRIVER_GET_ENTROPY)
 #include "entropy_poll.h"
 #include "psa/crypto.h"
+#include "psa/crypto_driver_random.h"
 
 psa_status_t mbedtls_psa_external_get_random(
   mbedtls_psa_external_random_context_t *context,
   uint8_t *output, size_t output_size, size_t *output_length);
 
-#if !defined(MBEDTLS_ERR_ENTROPY_SOURCE_FAILED)
-/* Repeat declaration of MBEDTLS_ERR_ENTROPY_SOURCE_FAILED since the full entropy.h
- * header is not always a clean include. I.e. when mbedtls_hardware_poll is used
- * without having the full entropy module (with collector) present, the header will
- * potentially complain about missing a SHA256/SHA512 context structure definition. */
-#define MBEDTLS_ERR_ENTROPY_SOURCE_FAILED -0x003C
-#endif
-
 // -------------------------------------
 // Global function definitions
 
-int mbedtls_hardware_poll(void *data,
-                          unsigned char *output,
-                          size_t len,
-                          size_t *olen)
+int mbedtls_platform_get_entropy(psa_driver_get_entropy_flags_t flags,
+  size_t *estimate_bits,
+  unsigned char *output, size_t output_size)
 {
-  psa_status_t status = mbedtls_psa_external_get_random((mbedtls_psa_external_random_context_t *)data, output, len, olen);
-  if (status == PSA_SUCCESS) {
+  psa_status_t psa_status;
+  size_t output_length;
+  (void)flags;
+  if ((estimate_bits == NULL) || (output == NULL)) {
+    return PSA_ERROR_INVALID_ARGUMENT;
+  }
+
+  psa_status = mbedtls_psa_external_get_random( NULL, output, output_size, &output_length);
+
+  if ((psa_status == PSA_SUCCESS) && (output_length == output_size)) {
+    *estimate_bits = 8 * output_size;
     return 0;
   } else {
-    return MBEDTLS_ERR_ENTROPY_SOURCE_FAILED;
+    return PSA_ERROR_INSUFFICIENT_ENTROPY;
   }
 }
-
-#endif // MBEDTLS_ENTROPY_HARDWARE_ALT
+#endif // MBEDTLS_PSA_DRIVER_GET_ENTROPY

@@ -92,9 +92,9 @@ void rail_app_init(void)
 
   app_log_info("\n");
   app_log_info("Throughput Measurement App\n");
-  
+
   rail_handle = sl_rail_util_get_handle(SL_RAIL_UTIL_HANDLE_INST0);
-  
+
   if ((channelConfigs[0] == NULL)
       || (channelConfigs[0]->configs == NULL)
       || (channelConfigs[0]->configs[0].stackInfo == NULL)) {
@@ -124,16 +124,16 @@ void rail_app_init(void)
   if (in_range) {
     log_valid_channel_range(range_start, (uint16_t)(CHANNEL_SCAN_COUNT - 1U));
   }
-  
+
   app_assert(valid_channel_found, "No valid channels found for PHY\n");
 
   sl_packet_assistant_select_phy(0);
 
   uint16_t cmd_payload_length = get_cmd_payload_length();
   app_assert(cmd_payload_length >= CMD_PACKET_LENGTH,
-            "Frame length (%" PRIu16 " bytes) has to be at least %" PRIu16 " bytes\n",
-            cmd_payload_length,
-            (uint16_t)CMD_PACKET_LENGTH);
+             "Frame length (%" PRIu16 " bytes) has to be at least %" PRIu16 " bytes\n",
+             cmd_payload_length,
+             (uint16_t)CMD_PACKET_LENGTH);
 
   rx_cmd_frame_buffer = (uint8_t *)sl_calloc(cmd_payload_length + sl_packet_assistant_get_phr_length(), sizeof(uint8_t));
   tx_cmd_buffer = (uint8_t *)sl_calloc(cmd_payload_length, sizeof(uint8_t));

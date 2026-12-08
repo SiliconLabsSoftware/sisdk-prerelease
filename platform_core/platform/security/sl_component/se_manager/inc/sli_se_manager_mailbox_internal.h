@@ -30,12 +30,6 @@
 #ifndef SLI_SE_MANAGER_MAILBOX_INTERNAL_H
 #define SLI_SE_MANAGER_MAILBOX_INTERNAL_H
 
-// -----------------------------------------------------------------------------
-// Internal-only SE command definitions
-// -----------------------------------------------------------------------------
-// These commands are not available in public releases. When a command is
-// ready to be made public, move its definition to sli_se_manager_mailbox.h.
-
 #if defined(SLI_SE_MAILBOX_HOST_SYSTEM) || defined(SEMAILBOX_PRESENT) || defined(CRYPTOACC_PRESENT)
 
 #ifdef __cplusplus
@@ -55,11 +49,6 @@ extern "C" {
   #define SLI_SE_COMMAND_APPLY_PSRAM_REGION_CONFIG        0xFF0A0000UL
   #define SLI_SE_COMMAND_CONFIGURE_DEEP_POWER_DOWN_MODE   0xFF430000UL
   #define SLI_SE_COMMAND_CONFIGURE_CACHE                  0xFF180000UL
-#endif
-
-#if defined(_SILICON_LABS_32B_SERIES_3_CONFIG_381)
-  #define SLI_SE_COMMAND_CONFIGURE_INITIAL_VTOR         0x43510000UL
-  #define SLI_SE_COMMAND_RELEASE_CPU1                   0x43520000UL
 #endif
 
 #ifdef __cplusplus

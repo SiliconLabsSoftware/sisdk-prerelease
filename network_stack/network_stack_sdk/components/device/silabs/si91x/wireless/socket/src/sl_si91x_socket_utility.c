@@ -284,7 +284,7 @@ void sli_si91x_set_accept_callback(sli_si91x_socket_t *server_socket,
  * Accept stores the placeholder child in server_socket->client_id before the
  * command is sent so an async LTCP response can find it. If submission fails,
  * that latch must be cleared and the INITIALIZED child freed; otherwise the
- * next accept is rejected with EINVAL and the listener appears stuck (SI91X-22627).
+ * next accept is rejected with EINVAL and the listener appears stuck.
  */
 static void sli_si91x_rollback_accept_arm(sli_si91x_socket_t *server_socket, int32_t client_socket_id)
 {

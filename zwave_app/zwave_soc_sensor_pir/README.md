@@ -86,6 +86,13 @@ Application Association Group configuration
 X: For Z-Wave node count is equal to 5 and for Z-Wave Long Range it is 1.
 Y: For Z-Wave node count is equal to 5 and for Z-Wave Long Range it is 0.
 
+## Battery Report behavior
+
+After inclusion, the application sends an unsolicited Battery Report together
+with the first Wake Up Notification. This startup report is expected behavior
+and does not violate the requirements, although the timing is not fully
+specified by the Z-Wave Alliance specification.
+
 ## Usage of Buttons and LED Status
 
 We are differentiating four different types of button presses. The following types are the same for the BTN0 and BTN1 on the WSTK board. The duration values can be configured under the config directory in app_button_press_config.h file in each generated application/project.

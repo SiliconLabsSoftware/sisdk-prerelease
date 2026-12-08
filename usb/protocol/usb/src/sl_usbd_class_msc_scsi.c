@@ -627,7 +627,7 @@ sl_status_t sl_usbd_msc_scsi_init(void)
   for (ix = 0u; ix < (SL_USBD_MSC_CONFIGURATION_QUANTITY * SL_USBD_MSC_LUN_QUANTITY); ix++) {
     memset((void *)&usbd_msc_scsi_obj.lun_table[ix], 0u, sizeof(sl_usbd_msc_scsi_lun_t));
   }
-  SL_PRINT_STRING_INFO("USB MSC SCSI initialized\r\n");
+  SL_PRINT_STRING_DEBUG("USB MSC SCSI initialized\r\n");
 
   return SL_STATUS_OK;
 }

@@ -458,11 +458,11 @@ static uint16_t write_phr_and_payload_to_fifo(sl_rail_handle_t rail_handle,
                                               uint16_t length)
 {
   uint16_t bytes_written_in_fifo = 0;
-  uint16_t expected_bytes = (uint16_t)phr_size + length;
-
+  
   bytes_written_in_fifo = sl_rail_write_tx_fifo(rail_handle, phr, phr_size, true);
   bytes_written_in_fifo += sl_rail_write_tx_fifo(rail_handle, payload, length, false);
   #if defined(SL_CATALOG_APP_ASSERT_PRESENT)
+  uint16_t expected_bytes = (uint16_t)phr_size + length;
   app_assert(bytes_written_in_fifo == expected_bytes,
              "sl_rail_write_tx_fifo() failed to write in fifo (%" PRIu16 " bytes instead of %" PRIu16 " bytes)\n",
              bytes_written_in_fifo,

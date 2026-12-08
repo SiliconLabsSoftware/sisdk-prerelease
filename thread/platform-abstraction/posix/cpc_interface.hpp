@@ -35,6 +35,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <new>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <sys/resource.h>
@@ -47,7 +48,6 @@
 
 #include "common/code_utils.hpp"
 #include "common/logging.hpp"
-#include "common/new.hpp"
 #include "lib/spinel/spinel.h"
 
 #if OPENTHREAD_POSIX_CONFIG_SPINEL_VENDOR_INTERFACE_ENABLE

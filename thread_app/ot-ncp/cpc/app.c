@@ -137,8 +137,17 @@ void app_init(void)
  *****************************************************************************/
 void app_process_action(void)
 {
+#if OPENTHREAD_CONFIG_MULTIPAN_RCP_ENABLE
+    // The host can be bound to any instance, and platform processing is per instance
+    for (uint8_t i = 0; i < OPENTHREAD_CONFIG_MULTIPLE_INSTANCE_NUM; i++)
+    {
+        otTaskletsProcess(sInstances[i]);
+        otSysProcessDrivers(sInstances[i]);
+    }
+#else
     otTaskletsProcess(sInstance);
     otSysProcessDrivers(sInstance);
+#endif
 }
 
 /******************************************************************************

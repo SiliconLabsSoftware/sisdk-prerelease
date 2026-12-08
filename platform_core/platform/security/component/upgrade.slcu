@@ -22,8 +22,8 @@ upgrade:
         add:
           - libcryptosoc
   - sdk:
-      id: platform_core
-      version: "1.2.0"
+      id: simplicity_sdk
+      version: "2026.12.0"
     component:
       # Deleted IDs must be removed declaratively so upgrades are not cancelled
       # when the target SDK no longer ships these components.
@@ -33,9 +33,7 @@ upgrade:
           Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
         status: user_verification
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ecc_secp192r1
+          - id: mbedtls_ecc_secp192r1
       - trigger: mbedtls_ecc_secp224r1
         description: >
           Removed mbedtls_ecc_secp224r1. secp224r1 is no longer supported as a
@@ -43,18 +41,14 @@ upgrade:
           curve if needed.
         status: user_verification
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_ecc_secp224r1
+          - id: mbedtls_ecc_secp224r1
       - trigger: psa_crypto_ecc_secp192r1
         description: >
           Removed psa_crypto_ecc_secp192r1. secp192r1 is no longer supported in
           Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
         status: user_verification
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: psa_crypto_ecc_secp192r1
+          - id: psa_crypto_ecc_secp192r1
       - trigger: psa_crypto_ecc_secp224r1
         description: >
           Removed psa_crypto_ecc_secp224r1. secp224r1 is no longer supported as a
@@ -62,31 +56,38 @@ upgrade:
           supported curve if needed.
         status: user_verification
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: psa_crypto_ecc_secp224r1
+          - id: psa_crypto_ecc_secp224r1
       - trigger: mbedtls_slcrypto
         description: >
           Removed obsolete mbedtls_slcrypto. Silicon Labs Mbed TLS support is
           provided through current mbedtls_* / psa_crypto_* components.
         status: automatic
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_slcrypto
+          - id: mbedtls_slcrypto
+      - trigger: mbedtls_oid
+        description: >
+          Removed mbedtls_oid. OID tables are internal to X.509 in Mbed TLS 4.
+          Numeric OID conversion remains via mbedtls/oid.h when
+          mbedtls_x509_use or mbedtls_x509_create is selected.
+        status: automatic
+        remove:
+          - id: mbedtls_oid
+      - trigger: mbedtls_pkcs12
+        description: >
+          Removed mbedtls_pkcs12. DES and PKCS#12 PBE are no longer supported
+          in Mbed TLS 4 / TF-PSA-Crypto.
+        status: automatic
+        remove:
+          - id: mbedtls_pkcs12
       - trigger: mbedtls_hkdf
         description: >
           Replaced deleted mbedtls_hkdf with psa_crypto_hkdf. Port classic
           mbedtls_hkdf_* API calls to PSA key derivation if still used.
         status: automatic
         remove:
-          - vendor: silabs
-            package: platform_core
-            id: mbedtls_hkdf
+          - id: mbedtls_hkdf
         add:
-          - vendor: silabs
-            package: platform_core
-            id: psa_crypto_hkdf
+          - id: psa_crypto_hkdf
       # ECDHE + TLS/DTLS/server share one script so ECDHE selection is captured
       # before mbedtls_tls is removed (ecdhe requires tls).
       - script: platform_core/platform/security/component/scripts/upgrade_mbedtls4_ecdhe.lua

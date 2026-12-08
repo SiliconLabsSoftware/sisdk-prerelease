@@ -52,6 +52,7 @@
 #include "common/code_utils.hpp"
 #include "common/debug.hpp"
 #include "common/logging.hpp"
+#include "mac/mac_frame.hpp"
 #include "utils/code_utils.h"
 #include "utils/link_metrics.h"
 #include "utils/mac_frame.h"
@@ -170,9 +171,13 @@ using radioFrame = struct
 static Queue_t          sRxPacketQueue;
 static sl_memory_pool_t sRxPacketMemPoolHandle = {};
 static uint8_t          sReceiveAckPsdu[IEEE802154_MAX_LENGTH];
-static radioFrame       sReceive;
-static radioFrame       sReceiveAck;
-static otError          sReceiveError;
+static uint8_t          sDataRequestReceivedPsdu[IEEE802154_MAX_LENGTH];
+#if (OPENTHREAD_CONFIG_THREAD_VERSION >= OT_THREAD_VERSION_1_2)
+static uint8_t sEnhAckPsdu[IEEE802154_MAX_LENGTH];
+#endif
+static radioFrame sReceive;
+static radioFrame sReceiveAck;
+static otError    sReceiveError;
 
 static radioFrame  sTransmitBuffer[RADIO_REQUEST_BUFFER_COUNT];
 static uint8_t     sTransmitPsdu[RADIO_REQUEST_BUFFER_COUNT][IEEE802154_MAX_LENGTH];
@@ -2258,6 +2263,108 @@ void otPlatRadioSetMacFrameCounterIfLarger(otInstance *aInstance, uint32_t aMacF
 #if (OPENTHREAD_CONFIG_THREAD_VERSION >= OT_THREAD_VERSION_1_2)
 //------------------------------------------------------------------------------
 // Radio implementation: Enhanced ACKs, CSL
+//
+// An Enhanced ACK is generated in the early frame pending callback, while the received
+// frame is still arriving, and so must be written to RAIL within a short deadline.
+//
+// To keep this path lean, we parse the received frame once and read the FCF directly.
+
+SL_CODE_CLASSIFY(SL_CODE_COMPONENT_OT_PLATFORM_ABSTRACTION, SL_CODE_CLASS_TIME_CRITICAL)
+static bool isVersion2015Frame(const uint8_t *aPsdu)
+{
+    uint16_t fcf = (uint16_t)aPsdu[IEEE802154_FCF_OFFSET] | (uint16_t)(aPsdu[IEEE802154_FCF_OFFSET + 1] << 8);
+
+    // OpenThread does not parse frame types above MAC Command
+    return ((fcf & IEEE802154_FRAME_TYPE_MASK) <= IEEE802154_FRAME_TYPE_COMMAND)
+           && ((fcf & IEEE802154_FRAME_VERSION_MASK) == IEEE802154_FRAME_VERSION_2015);
+}
+
+SL_CODE_CLASSIFY(SL_CODE_COMPONENT_OT_PLATFORM_ABSTRACTION, SL_CODE_CLASS_TIME_CRITICAL)
+static void toOtMacAddress(const ot::Mac::Address &aAddress, otMacAddress &aOtMacAddress)
+{
+    if (aAddress.IsShort())
+    {
+        aOtMacAddress.mType                  = OT_MAC_ADDRESS_TYPE_SHORT;
+        aOtMacAddress.mAddress.mShortAddress = aAddress.GetShort();
+    }
+    else if (aAddress.IsExtended())
+    {
+        aOtMacAddress.mType                = OT_MAC_ADDRESS_TYPE_EXTENDED;
+        aOtMacAddress.mAddress.mExtAddress = aAddress.GetExtended();
+    }
+    else
+    {
+        aOtMacAddress.mType = OT_MAC_ADDRESS_TYPE_NONE;
+    }
+}
+
+// Generate the Enhanced ACK for the received frame described by aRxInfo without parsing
+// the received frame or the ACK again. The Key Index is set when the ACK is secured.
+//
+// Return OT_ERROR_NONE if an Enhanced ACK was generated.
+SL_CODE_CLASSIFY(SL_CODE_COMPONENT_OT_PLATFORM_ABSTRACTION, SL_CODE_CLASS_TIME_CRITICAL)
+static otError generateEnhAck(const ot::Mac::RxFrame::ParseInfo &aRxInfo,
+                              bool                               aIsFramePending,
+                              const uint8_t                     *aIeData,
+                              uint8_t                            aIeLength,
+                              otRadioFrame                      &aAckFrame)
+{
+    otError                     error    = OT_ERROR_PARSE;
+    ot::Mac::TxFrame           &ackFrame = static_cast<ot::Mac::TxFrame &>(aAckFrame);
+    ot::Mac::TxFrame::BuildInfo buildInfo;
+    uint16_t                    headerLength;
+
+    buildInfo.mType    = ot::Mac::Frame::kTypeAck;
+    buildInfo.mVersion = ot::Mac::Frame::kVersion2015;
+
+    VerifyOrExit(aRxInfo.mVersion == ot::Mac::Frame::kVersion2015);
+    VerifyOrExit(aRxInfo.mIsAckRequest);
+    VerifyOrExit(aRxInfo.mIsSeqNumPresent);
+    VerifyOrExit(!aRxInfo.mAddrs.mDestination.IsNone() && !aRxInfo.mAddrs.mDestination.IsBroadcast());
+
+    buildInfo.mAddrs.mDestination = aRxInfo.mAddrs.mSource;
+    VerifyOrExit(!buildInfo.mAddrs.mDestination.IsNone());
+
+    if (aRxInfo.mIsSecurityEnabled)
+    {
+        VerifyOrExit(aRxInfo.mSecurityLevel == ot::Mac::Frame::kSecurityEncMic32);
+        VerifyOrExit(aRxInfo.mKeyIdMode == ot::Mac::Frame::kKeyIdMode1);
+
+        buildInfo.mSecurityLevel = ot::Mac::Frame::kSecurityEncMic32;
+        buildInfo.mKeyIdMode     = ot::Mac::Frame::kKeyIdMode1;
+    }
+
+    if (aRxInfo.mPanIds.IsSourcePresent())
+    {
+        buildInfo.mPanIds.SetDestination(aRxInfo.mPanIds.GetSource());
+    }
+    else if (aRxInfo.mPanIds.IsDestinationPresent())
+    {
+        buildInfo.mPanIds.SetDestination(aRxInfo.mPanIds.GetDestination());
+    }
+
+    aAckFrame.mChannel = 0;
+    memset(&aAckFrame.mInfo.mTxInfo, 0, sizeof(aAckFrame.mInfo.mTxInfo));
+
+    ackFrame.PrepareHeadersWithEmptyPayload(buildInfo);
+
+    headerLength = static_cast<uint16_t>(aAckFrame.mLength - ackFrame.GetFcsSize() - aRxInfo.mMicSize);
+
+    ackFrame.SetFramePending(aIsFramePending);
+    aAckFrame.mPsdu[IEEE802154_DSN_OFFSET] = aRxInfo.mSequenceNum;
+
+    if (aIeLength > 0)
+    {
+        ackFrame.SetIePresent(true);
+        memcpy(&aAckFrame.mPsdu[headerLength], aIeData, aIeLength);
+        aAckFrame.mLength = static_cast<uint8_t>(aAckFrame.mLength + aIeLength);
+    }
+
+    error = OT_ERROR_NONE;
+
+exit:
+    return error;
+}
 
 // Return false if we should generate an immediate ACK
 // Return true otherwise
@@ -2279,8 +2386,8 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     // is triggered after receiving through the SrcAdr field of Version 0/1 packets,
     // and after receiving through the SecHdr for Version 2 packets.
 
-    otRadioFrame receivedFrame, enhAckFrame;
-    uint8_t      enhAckPsdu[IEEE802154_MAX_LENGTH];
+    otRadioFrame receivedFrame;
+    otRadioFrame enhAckFrame = {};
 
 #define EARLY_FRAME_PENDING_EXPECTED_BYTES (2U + 2U + 1U + 2U + 8U + 2U + 8U + 14U)
 #define FINAL_PACKET_LENGTH_WITH_IE (EARLY_FRAME_PENDING_EXPECTED_BYTES + OT_ACK_IE_MAX_SIZE)
@@ -2292,6 +2399,9 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     uint8_t         *macFcfPointer;
     otInstance      *instance = nullptr;
     sl_rail_status_t enhAckStatus;
+
+    ot::Mac::RxFrame::ParseInfo rxInfo;
+    otError                     error;
 
     otEXPECT((packetInfoForEnhAck != nullptr) && (initialPktReadBytes != nullptr) && (receivedPsdu != nullptr));
 
@@ -2310,9 +2420,9 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     // This should be set to the expected length of the packet is being received.
     // We consider this while calculating the phase value below.
     receivedFrame.mLength = packetInfoForEnhAck->p_first_portion_data[0];
-    enhAckFrame.mPsdu     = enhAckPsdu + PHY_HEADER_SIZE;
+    enhAckFrame.mPsdu     = sEnhAckPsdu + PHY_HEADER_SIZE;
 
-    if (!otMacFrameIsVersion2015(&receivedFrame))
+    if (!isVersion2015Frame(receivedFrame.mPsdu))
     {
         return false;
     }
@@ -2323,7 +2433,12 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
 
     instance = sli_ot_radio_instance_from_filter_mask(packetInfoForEnhAck->filter_mask);
 
-    (void)otMacFrameGetSrcAddr(&receivedFrame, &aSrcAddress);
+    // Only the header is received at this point. OT_ERROR_NOT_FOUND means the frame is not secured.
+    error =
+        rxInfo.ParseFrom(static_cast<const ot::Mac::RxFrame &>(receivedFrame), ot::Mac::Frame::kParseSecurityHeader);
+    otEXPECT((error == OT_ERROR_NONE) || (error == OT_ERROR_NOT_FOUND));
+
+    toOtMacAddress(rxInfo.mAddrs.mSource, aSrcAddress);
 
 #if RADIO_CONFIG_SRC_MATCH_SHORT_ENTRY_NUM || RADIO_CONFIG_SRC_MATCH_EXT_ENTRY_NUM
     if (instance != nullptr && sli_ot_radio_interface_is_src_match_enabled()
@@ -2353,8 +2468,7 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
 
     // Set the radioType to 0 to let mac know that this frame is intended for a 802.15.4 radio
     enhAckFrame.mRadioType = 0;
-    otEXPECT(otMacFrameGenerateEnhAck(&receivedFrame, setFramePending, sAckIeData, sAckIeDataLength, &enhAckFrame)
-             == OT_ERROR_NONE);
+    otEXPECT(generateEnhAck(rxInfo, setFramePending, sAckIeData, sAckIeDataLength, enhAckFrame) == OT_ERROR_NONE);
 
 #if OPENTHREAD_CONFIG_MAC_CSL_RECEIVER_ENABLE
     sli_ot_radio_csl_update_enh_ack_ie(instance,
@@ -2366,9 +2480,9 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     OT_UNUSED_VARIABLE(rxTimestamp);
 #endif
 
-    if (otMacFrameIsSecurityEnabled(&enhAckFrame))
+    if (rxInfo.mIsSecurityEnabled)
     {
-        otEXPECT(sli_ot_radio_security_process_transmit(&enhAckFrame, instance) == OT_ERROR_NONE);
+        otEXPECT(sli_ot_radio_security_process_enh_ack(&enhAckFrame, instance, rxInfo.mKeyIndex) == OT_ERROR_NONE);
     }
 
     // Before we're done, store some important info in reserved bits in the
@@ -2379,7 +2493,7 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     macFcfPointer = ((packetInfoForEnhAck->first_portion_bytes == 0) ? packetInfoForEnhAck->p_last_portion_data
                                                                      : packetInfoForEnhAck->p_first_portion_data);
 
-    if (otMacFrameIsSecurityEnabled(&enhAckFrame))
+    if (rxInfo.mIsSecurityEnabled)
     {
         *macFcfPointer |= IEEE802154_SECURED_OUTGOING_ENHANCED_ACK;
     }
@@ -2390,9 +2504,9 @@ static bool writeIeee802154EnhancedAck(sl_rail_handle_t          aRailHandle,
     }
 
     // Fill in PHR now that we know Enh-ACK's length
-    enhAckPsdu[0] = enhAckFrame.mLength;
+    sEnhAckPsdu[0] = enhAckFrame.mLength;
 
-    enhAckStatus = sl_rail_ieee802154_write_enh_ack(aRailHandle, enhAckPsdu, enhAckFrame.mLength);
+    enhAckStatus = sl_rail_ieee802154_write_enh_ack(aRailHandle, sEnhAckPsdu, enhAckFrame.mLength);
 #if RADIO_CONFIG_DEBUG_COUNTERS_SUPPORT
     otEXPECT_ACTION(enhAckStatus == SL_RAIL_STATUS_NO_ERROR, railDebugCounters.mRailEventsEnhAckTxFailed++);
 #else
@@ -2415,12 +2529,14 @@ exit:
 //------------------------------------------------------------------------------
 // RAIL callbacks
 
+// noinline: LLVM LTO previously folded this (and its large PSDU locals) into
+// sli_ot_radio_events_process_callback, allocating ~620 B on every RAIL event
+// including high-rate BLE CONFIG_SCHEDULED/UNSCHEDULED — MSP STKOF under DMP.
 SL_CODE_CLASSIFY(SL_CODE_COMPONENT_OT_PLATFORM_ABSTRACTION, SL_CODE_CLASS_TIME_CRITICAL)
-void dataRequestCommandCallback(sl_rail_handle_t aRailHandle)
+__attribute__((noinline)) void dataRequestCommandCallback(sl_rail_handle_t aRailHandle)
 {
 #define MAX_EXPECTED_BYTES (2U + 2U + 1U) // PHR + FCF + DSN
 
-    uint8_t receivedPsdu[IEEE802154_MAX_LENGTH];
 #if RADIO_CONFIG_SRC_MATCH_SHORT_ENTRY_NUM || RADIO_CONFIG_SRC_MATCH_EXT_ENTRY_NUM
     uint8_t pktOffset = PHY_HEADER_SIZE;
 #endif
@@ -2435,7 +2551,11 @@ void dataRequestCommandCallback(sl_rail_handle_t aRailHandle)
     // Frame pending lookup is not needed in MTD.
 
 #if (OPENTHREAD_CONFIG_THREAD_VERSION >= OT_THREAD_VERSION_1_2)
-    if (writeIeee802154EnhancedAck(aRailHandle, &packetInfo, rxCallbackTimestamp, &initialPktReadBytes, receivedPsdu))
+    if (writeIeee802154EnhancedAck(aRailHandle,
+                                   &packetInfo,
+                                   rxCallbackTimestamp,
+                                   &initialPktReadBytes,
+                                   sDataRequestReceivedPsdu))
     {
         // We also return true above if there were failures in
         // generating an enhanced ACK.
@@ -2443,8 +2563,11 @@ void dataRequestCommandCallback(sl_rail_handle_t aRailHandle)
     }
 #elif RADIO_CONFIG_SRC_MATCH_SHORT_ENTRY_NUM || RADIO_CONFIG_SRC_MATCH_EXT_ENTRY_NUM
     OT_UNUSED_VARIABLE(rxCallbackTimestamp);
-    initialPktReadBytes =
-        readInitialPacketData(&packetInfo, MAX_EXPECTED_BYTES, pktOffset + 2, receivedPsdu, MAX_EXPECTED_BYTES);
+    initialPktReadBytes = readInitialPacketData(&packetInfo,
+                                                MAX_EXPECTED_BYTES,
+                                                pktOffset + 2,
+                                                sDataRequestReceivedPsdu,
+                                                MAX_EXPECTED_BYTES);
 #endif
 
 #if RADIO_CONFIG_SRC_MATCH_SHORT_ENTRY_NUM || RADIO_CONFIG_SRC_MATCH_EXT_ENTRY_NUM
@@ -2453,7 +2576,7 @@ void dataRequestCommandCallback(sl_rail_handle_t aRailHandle)
     sl_rail_status_t status = SL_RAIL_STATUS_NO_ERROR;
 
     // Check if we read the FCF, if not, set macFcf to 0
-    uint16_t macFcf = (initialPktReadBytes <= pktOffset) ? 0U : receivedPsdu[pktOffset];
+    uint16_t macFcf = (initialPktReadBytes <= pktOffset) ? 0U : sDataRequestReceivedPsdu[pktOffset];
 
     bool framePendingSet = false;
 

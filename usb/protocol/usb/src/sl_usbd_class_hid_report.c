@@ -106,7 +106,7 @@ sl_status_t sli_usbd_hid_report_init(void)
 
   usbd_hid_ptr->report_id_table_index = SL_USBD_HID_REPORT_ID_QUANTITY;
   usbd_hid_ptr->report_id_timer_list = NULL;
-  SL_PRINT_STRING_INFO("USB HID report module initialized\r\n");
+  SL_PRINT_STRING_DEBUG("USB HID report module initialized\r\n");
 
   return SL_STATUS_OK;
 }

@@ -9,3 +9,7 @@ The host application can connect to the Zniffer through either:
 
 - a virtual COM port over a USB serial connection (or through port 4901 when an Ethernet connection is available)
 - or via the Packet Trace Interface (PTI) over TCP/IP on port 4905.
+
+> **Note:** SDK upgrades are not supported for this application.
+>
+> To migrate, please create a new project using the latest SDK and manually transfer any changes from the previous project to the new one.

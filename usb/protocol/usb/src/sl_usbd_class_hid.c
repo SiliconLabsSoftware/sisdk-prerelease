@@ -353,7 +353,7 @@ sl_status_t sl_usbd_hid_create_instance(uint8_t                     subclass,
   }
 
   *p_class_nbr = class_nbr;
-  SL_PRINT_STRING_INFO("USB HID instance created\r\n");
+  SL_PRINT_STRING_DEBUG("USB HID instance created\r\n");
   return SL_STATUS_OK;
 }
 

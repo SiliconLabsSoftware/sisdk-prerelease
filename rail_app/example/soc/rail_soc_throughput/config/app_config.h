@@ -67,4 +67,3 @@
 // <<< end of configuration section >>>
 
 #endif // APP_CONFIG_H
- 

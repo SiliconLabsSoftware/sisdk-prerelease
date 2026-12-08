@@ -100,7 +100,7 @@ sl_hal_msc_status_t sl_hal_msc_wait_status(uint32_t mask,
 
     // if INVADDR is asserted by MSC, BUSY will never go high, can be checked early.
     if ((status & MSC_STATUS_INVADDR) != 0) {
-      SL_PRINT_STRING_ERROR("invalid address, %d\r\n", (int)__LINE__);
+      SL_PRINT_STRING_ERROR("MSC: invalid address during wait\r\n");
       return SL_HAL_MSC_INVALID_ADDR;
     }
     // if requested operation fails because flash is locked, BUSY will be high
@@ -111,12 +111,12 @@ sl_hal_msc_status_t sl_hal_msc_wait_status(uint32_t mask,
     // bail out if necessary.
     if ((!(mask & MSC_STATUS_BUSY))
         && (status & (MSC_STATUS_LOCKED | MSC_STATUS_REGLOCK))) {
-      SL_PRINT_STRING_ERROR("flash is locked, %d\r\n", (int)__LINE__);
+      SL_PRINT_STRING_ERROR("MSC: flash locked while waiting for status\r\n");
       return SL_HAL_MSC_LOCKED;
     }
     if ((status & mask) == value) {
       if ((status & (MSC_STATUS_LOCKED | MSC_STATUS_REGLOCK)) != 0) {
-        SL_PRINT_STRING_ERROR("flash is locked, %d\r\n", (int)__LINE__);
+        SL_PRINT_STRING_ERROR("MSC: flash locked after operation\r\n");
         return SL_HAL_MSC_LOCKED;
       } else {
         return SL_HAL_MSC_OK;
@@ -125,7 +125,7 @@ sl_hal_msc_status_t sl_hal_msc_wait_status(uint32_t mask,
     timeout--;
   }
 
-  SL_PRINT_STRING_ERROR("operation timed out, %d\r\n", (int)__LINE__);
+  SL_PRINT_STRING_ERROR("MSC: operation timed out\r\n");
   return SL_HAL_MSC_TIMEOUT;
 }
 
@@ -148,7 +148,7 @@ sl_hal_msc_status_t sl_hal_msc_write_burst(uint32_t address,
   sl_hal_msc_status_t ret_val;
   MSC->ADDRB = address;
   if ((MSC->STATUS & MSC_STATUS_INVADDR) != 0) {
-    SL_PRINT_STRING_ERROR("invalid address, %d\r\n", (int)__LINE__);
+    SL_PRINT_STRING_ERROR("MSC: invalid address on write\r\n");
     return SL_HAL_MSC_INVALID_ADDR;
   }
 
@@ -160,7 +160,7 @@ sl_hal_msc_status_t sl_hal_msc_write_burst(uint32_t address,
     ret_val = sl_hal_msc_wait_status(MSC_STATUS_WDATAREADY, MSC_STATUS_WDATAREADY);
 
     if (ret_val != SL_HAL_MSC_OK) {
-      SL_PRINT_STRING_ERROR("write failed, %d\r\n", (int)__LINE__);
+      SL_PRINT_STRING_ERROR("MSC: write data not ready\r\n");
       return ret_val;
     }
 
@@ -303,7 +303,7 @@ sl_hal_msc_status_t sl_hal_msc_mass_erase(void)
   sl_hal_msc_status_t ret_val;
 
   if (MSC_IS_LOCKED()) {
-    SL_PRINT_STRING_ERROR("flash is locked, %d\r\n", (int)__LINE__);
+    SL_PRINT_STRING_ERROR("MSC: flash locked, mass erase refused\r\n");
     return SL_HAL_MSC_LOCKED;
   }
 
@@ -359,7 +359,7 @@ sl_hal_msc_status_t sl_hal_msc_write_word_dma(uint32_t channel,
     MSC->ADDRB = dst;
     // Check for an invalid address.
     if ((MSC->STATUS & MSC_STATUS_INVADDR) != 0) {
-      SL_PRINT_STRING_ERROR("invalid address, %d\r\n", (int)__LINE__);
+      SL_PRINT_STRING_ERROR("MSC: invalid address on DMA write\r\n");
       return SL_HAL_MSC_INVALID_ADDR;
     }
 

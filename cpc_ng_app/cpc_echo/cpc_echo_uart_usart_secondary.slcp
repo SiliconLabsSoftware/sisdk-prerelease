@@ -7,6 +7,7 @@ category: Examples|CPC-NG
 quality: experimental
 tag:
   - hwfilter:device:device_has_usart
+  - hwfilter:device:device_has_cpc_overrides_remove_me_when_provided
 component:
   # CPC
   - id: cpc_ng_drv_uart_usart_secondary

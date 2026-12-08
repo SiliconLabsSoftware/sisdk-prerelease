@@ -87,7 +87,7 @@ void sl_hal_letimer_init(LETIMER_TypeDef *letimer,
   // Make sure the module exists on the selected chip.
   SL_LOG_DEBUG_ASSERT(SL_HAL_LETIMER_REF_VALID(letimer));
   SL_LOG_DEBUG_ASSERT(init != NULL);
-  
+
   sl_hal_letimer_enable(letimer);
   sl_hal_letimer_wait_sync(letimer);
 
@@ -107,10 +107,10 @@ void sl_hal_letimer_init(LETIMER_TypeDef *letimer,
                   | (((uint32_t)init->output0_polarity) << _LETIMER_CTRL_OPOL0_SHIFT)
                   | (((uint32_t)init->output1_polarity) << _LETIMER_CTRL_OPOL1_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("prescaler=%d repeat=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LETIMER: prescaler=%d repeat=%d\r\n",
                         (int)init->prescaler,
                         (int)init->repeat_mode);
-  SL_PRINT_STRING_DEBUG("ufoa0=%d ufoa1=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LETIMER: ufoa0=%d ufoa1=%d\r\n",
                         (int)init->underflow_output0_action,
                         (int)init->underflow_output1_action);
 
@@ -152,8 +152,6 @@ void sl_hal_letimer_reset(LETIMER_TypeDef *letimer)
   sl_hal_letimer_wait_sync(letimer);
   sl_hal_letimer_disable(letimer);
 #endif
-
-  SL_PRINT_STRING_INFO("reset, %d\r\n", (int)__LINE__);
 }
 
 /***************************************************************************//**

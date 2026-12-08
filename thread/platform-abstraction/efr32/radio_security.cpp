@@ -118,7 +118,8 @@ void sli_ot_radio_security_deinit(void)
     memset(sMacKeys, 0, sizeof(sMacKeys));
 }
 
-otError sli_ot_radio_security_process_transmit(otRadioFrame *aFrame, otInstance *aInstance)
+// For an ACK, `aAckKeyIndex` is the Key Index to use, or nullptr to use the one already in the frame.
+static otError processTransmit(otRadioFrame *aFrame, otInstance *aInstance, const uint8_t *aAckKeyIndex)
 {
     otError                 error = OT_ERROR_NONE;
     uint8_t                 keyId;
@@ -141,7 +142,7 @@ otError sli_ot_radio_security_process_transmit(otRadioFrame *aFrame, otInstance 
 
     if (info.mType == Mac::Frame::kTypeAck)
     {
-        keyId = info.mKeyIndex;
+        keyId = (aAckKeyIndex != nullptr) ? *aAckKeyIndex : info.mKeyIndex;
 
         otEXPECT_ACTION(keyId != 0, error = OT_ERROR_FAILED);
 
@@ -203,6 +204,16 @@ otError sli_ot_radio_security_process_transmit(otRadioFrame *aFrame, otInstance 
 
 exit:
     return error;
+}
+
+otError sli_ot_radio_security_process_transmit(otRadioFrame *aFrame, otInstance *aInstance)
+{
+    return processTransmit(aFrame, aInstance, nullptr);
+}
+
+otError sli_ot_radio_security_process_enh_ack(otRadioFrame *aFrame, otInstance *aInstance, uint8_t aKeyIndex)
+{
+    return processTransmit(aFrame, aInstance, &aKeyIndex);
 }
 
 void sli_ot_radio_security_set_mac_key(otInstance             *aInstance,

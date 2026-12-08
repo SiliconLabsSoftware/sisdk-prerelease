@@ -120,10 +120,10 @@ void sl_hal_pcnt_init(PCNT_TypeDef *pcnt,
                   | (((uint32_t)init->flutter_remove) << _PCNT_OVSCTRL_FLUTTERRM_SHIFT)
                   | (((uint32_t)init->filter_lenght) << _PCNT_OVSCTRL_FILTLEN_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("mode=%d debug=%d\r\n",
+  SL_PRINT_STRING_DEBUG("PCNT: mode=%d debug=%d\r\n",
                         (int)init->mode,
                         (int)init->debug_halt);
-  SL_PRINT_STRING_DEBUG("m_event=%d aux=%d\r\n",
+  SL_PRINT_STRING_DEBUG("PCNT: m_event=%d aux=%d\r\n",
                         (int)init->main_count_event,
                         (int)init->aux_count_event);
 
@@ -163,11 +163,11 @@ void sl_hal_pcnt_reset(PCNT_TypeDef *pcnt)
 
   // Recommended to switch to internal clock before reset.
 #if defined(CMU_PCNT0CLKCTRL_CLKSEL_EM23GRPACLK)
-    CMU->PCNT0CLKCTRL = (CMU->PCNT0CLKCTRL & ~_CMU_PCNT0CLKCTRL_CLKSEL_MASK)
-                        | CMU_PCNT0CLKCTRL_CLKSEL_EM23GRPACLK;
+  CMU->PCNT0CLKCTRL = (CMU->PCNT0CLKCTRL & ~_CMU_PCNT0CLKCTRL_CLKSEL_MASK)
+                      | CMU_PCNT0CLKCTRL_CLKSEL_EM23GRPACLK;
 #else
-    CMU->PCNT0CLKCTRL = (CMU->PCNT0CLKCTRL & ~_CMU_PCNT0CLKCTRL_CLKSEL_MASK)
-                        | CMU_PCNT0CLKCTRL_CLKSEL_LFRCO;
+  CMU->PCNT0CLKCTRL = (CMU->PCNT0CLKCTRL & ~_CMU_PCNT0CLKCTRL_CLKSEL_MASK)
+                      | CMU_PCNT0CLKCTRL_CLKSEL_LFRCO;
 #endif
 
   sl_hal_pcnt_wait_ready(pcnt);

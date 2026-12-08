@@ -102,7 +102,7 @@ void sl_hal_rtcc_init(const sl_hal_rtcc_init_t *init)
               | (((uint32_t)init->prescaler) << _RTCC_CFG_CNTPRESC_SHIFT)
               | (((uint32_t)init->prescaler_mode) << _RTCC_CFG_CNTTICK_SHIFT);
 
-  SL_PRINT_STRING_DEBUG("debug=%d presc=%d\r\n",
+  SL_PRINT_STRING_DEBUG("RTCC: debug=%d presc=%d\r\n",
                         (int)init->debug_run,
                         (int)init->prescaler);
 }
@@ -126,7 +126,7 @@ void sl_hal_rtcc_channel_init(uint32_t channel,
     reg[channel] = init->prs_select;
   }
 
-  SL_PRINT_STRING_DEBUG("channel=%d mode=%d\r\n",
+  SL_PRINT_STRING_DEBUG("RTCC: channel=%d mode=%d\r\n",
                         (int)channel,
                         (int)init->channel_mode);
 }

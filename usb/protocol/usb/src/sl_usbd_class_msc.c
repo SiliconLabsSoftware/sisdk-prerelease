@@ -280,6 +280,7 @@ sl_status_t sl_usbd_msc_init(void)
     p_comm->wr_buffer_length = 0u;
   }
 
+  SL_PRINT_STRING_INFO("USB MSC class initialized\r\n");
   return SL_STATUS_OK;
 }
 

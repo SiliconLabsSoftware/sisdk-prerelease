@@ -15,7 +15,6 @@ local map = {
     mbedtls_cipher_cfb = 'psa_crypto_cipher_cfb',
     mbedtls_cipher_ctr = 'psa_crypto_cipher_ctr',
     mbedtls_cipher_ofb = 'psa_crypto_cipher_ofb',
-    mbedtls_cipher_xts = 'psa_crypto_cipher_xts',
     mbedtls_cipher_padding_pkcs7 = 'psa_crypto_cipher_cbc_pkcs7',
     mbedtls_cmac = 'psa_crypto_cmac',
     mbedtls_hash = 'psa_crypto_hash',

@@ -109,6 +109,19 @@ upgrade:
       id: simplicity_sdk
       version: "2026.12.0"
     component:
+      - trigger: wisun_rcp_app
+        description: RCP components were re-organized.
+        remove:
+          - wisun_rcp_app
+        add:
+          - wisun_rcp
+          - device_init
+          - sl_main
+          - memory_manager
+          - freertos
+          # FIXME: Migration cannot add source files to the project. A dummy
+          # component is used to work around this limitation.
+          - wisun_rcp_legacy
       - trigger: wisun_ncp_recommended_interface
         description: >
           Custom assert function has been removed from the stack library and moved to the crash handler.

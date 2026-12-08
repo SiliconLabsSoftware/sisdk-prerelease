@@ -29,7 +29,7 @@
  ******************************************************************************/
 
 #include "sl_hal_ledsink.h"
-#if defined(LEDSINK_PRESENT) 
+#if defined(LEDSINK_PRESENT)
 
 #include "sl_common.h"
 #include <stddef.h>
@@ -101,7 +101,7 @@ sl_status_t sl_hal_ledsink_configure_auto_failsafe(LEDSINK_TypeDef *ledsink,
     ledsink->CFG0 &= ~LEDSINK_CFG0_AUTOFAILSAFE;
   }
 
-  SL_PRINT_STRING_DEBUG("auto_failsafe=%d, %d\r\n", (int)auto_failsafe, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: auto_failsafe=%d\r\n", (int)auto_failsafe);
 
   return SL_STATUS_OK;
 }
@@ -126,7 +126,7 @@ sl_status_t sl_hal_ledsink_set_drive_mode(LEDSINK_TypeDef *ledsink,
   cfg = ledsink->CFG0;
   cfg = (cfg & ~LEDSINK_CFG0_DRIVEMODE) | ((uint32_t)drive_mode << _LEDSINK_CFG0_DRIVEMODE_SHIFT);
   ledsink->CFG0 = cfg & _LEDSINK_CFG0_MASK;
-  SL_PRINT_STRING_DEBUG("drive_mode=%d, %d\r\n", (int)drive_mode, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: drive_mode=%d\r\n", (int)drive_mode);
   return SL_STATUS_OK;
 }
 
@@ -155,7 +155,7 @@ sl_status_t sl_hal_ledsink_set_trigger_source(LEDSINK_TypeDef *ledsink,
           | ((uint32_t)stop_trigger << _LEDSINK_CFG1_STOPTRIGSOURCESEL_SHIFT);
   ledsink->CFG1 = cfg1 & _LEDSINK_CFG1_MASK;
 
-  SL_PRINT_STRING_DEBUG("start_trigger=%d stop_trigger=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: start_trigger=%d stop_trigger=%d\r\n",
                         (int)start_trigger,
                         (int)stop_trigger);
 
@@ -185,7 +185,7 @@ sl_status_t sl_hal_ledsink_set_cycles_per_bit(LEDSINK_TypeDef *ledsink,
                    | ((uint32_t)cycles_per_bit << _LEDSINK_CFG1_CYCLESPERBIT_SHIFT))
                   & _LEDSINK_CFG1_MASK;
 
-  SL_PRINT_STRING_DEBUG("cycles_per_bit=%d, %d\r\n", (int)cycles_per_bit, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: cycles_per_bit=%d\r\n", (int)cycles_per_bit);
 
   return SL_STATUS_OK;
 }
@@ -210,7 +210,7 @@ sl_status_t sl_hal_ledsink_set_cycles_per_sec(LEDSINK_TypeDef *ledsink,
                    | ((uint32_t)cycles_per_sec << _LEDSINK_CFG2_CYCLESPERSEC_SHIFT))
                   & _LEDSINK_CFG2_MASK;
 
-  SL_PRINT_STRING_DEBUG("cycles_per_sec=%lu, %d\r\n", (unsigned long)cycles_per_sec, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: cycles_per_sec=%lu\r\n", (unsigned long)cycles_per_sec);
 
   return SL_STATUS_OK;
 }
@@ -237,7 +237,7 @@ sl_status_t sl_hal_ledsink_set_analog_bias_to_led_delay(LEDSINK_TypeDef *ledsink
                    | ((uint32_t)delay << _LEDSINK_CFG2_ANABIASTOLEDDELAY_SHIFT))
                   & _LEDSINK_CFG2_MASK;
 
-  SL_PRINT_STRING_DEBUG("bias_to_led_delay=%d, %d\r\n", (int)delay, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: bias_to_led_delay=%d\r\n", (int)delay);
 
   return SL_STATUS_OK;
 }
@@ -267,7 +267,7 @@ sl_status_t sl_hal_ledsink_set_prs_edge(LEDSINK_TypeDef *ledsink,
   }
   ledsink->CFG3 = cfg3;
 
-  SL_PRINT_STRING_DEBUG("prs_start_edge=%d prs_stop_edge=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: prs_start_edge=%d prs_stop_edge=%d\r\n",
                         (int)prs_start_edge,
                         (int)prs_stop_edge);
 
@@ -296,9 +296,8 @@ sl_status_t sl_hal_ledsink_start_pattern_mask(LEDSINK_TypeDef *ledsink,
   // channel_mask bits 0-3 map directly to CMD bits 0-3 (LED0-3 STARTTRIG).
   ledsink->CMD_SET = ((channel_mask & SL_HAL_LEDSINK_CHANNEL_MASK)
                       << _LEDSINK_CMD_LED0STARTTRIG_SHIFT);
-  SL_PRINT_STRING_INFO("channel_mask=0x%02x, %d\r\n",
-                       (unsigned int)channel_mask,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: start_trigger channel_mask=0x%02x\r\n",
+                        (unsigned int)channel_mask);
   return SL_STATUS_OK;
 }
 
@@ -324,9 +323,8 @@ sl_status_t sl_hal_ledsink_stop_pattern_mask(LEDSINK_TypeDef *ledsink,
   // channel_mask bits 0-3 map to CMD bits 4-7 (LED0-3 STOPTRIG).
   ledsink->CMD_SET = ((channel_mask & SL_HAL_LEDSINK_CHANNEL_MASK)
                       << _LEDSINK_CMD_LED0STOPTRIG_SHIFT);
-  SL_PRINT_STRING_INFO("channel_mask=0x%02x, %d\r\n",
-                       (unsigned int)channel_mask,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: stop_trigger channel_mask=0x%02x\r\n",
+                        (unsigned int)channel_mask);
   return SL_STATUS_OK;
 }
 
@@ -351,9 +349,8 @@ sl_status_t sl_hal_ledsink_enable_led_channels(LEDSINK_TypeDef *ledsink,
   // Enable the specified channels.
   ledsink->CTRL_SET = (channel_mask & SL_HAL_LEDSINK_CHANNEL_MASK);
 
-  SL_PRINT_STRING_INFO("channel_mask=0x%02x, %d\r\n",
-                       (unsigned int)channel_mask,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: enabled channel_mask=0x%02x\r\n",
+                        (unsigned int)channel_mask);
 
   return SL_STATUS_OK;
 }
@@ -378,9 +375,8 @@ sl_status_t sl_hal_ledsink_disable_led_channels(LEDSINK_TypeDef *ledsink,
 
   // Disable the specified channels.
   ledsink->CTRL_CLR = (channel_mask & SL_HAL_LEDSINK_CHANNEL_MASK);
-  SL_PRINT_STRING_INFO("channel_mask=0x%02x, %d\r\n",
-                       (unsigned int)channel_mask,
-                       (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: disabled channel_mask=0x%02x\r\n",
+                        (unsigned int)channel_mask);
   return SL_STATUS_OK;
 }
 
@@ -409,7 +405,7 @@ sl_status_t sl_hal_ledsink_set_pattern(LEDSINK_TypeDef *ledsink,
   ledsink->CFGSEQ[led_channel].FLSHPTRNLSB = pattern_lsb & _LEDSINK_FLSHPTRNLSB_FLASHINGPATTERNLSB_MASK;
   ledsink->CFGSEQ[led_channel].FLSHPTRNMSB = pattern_msb & _LEDSINK_FLSHPTRNMSB_FLASHINGPATTERNMSB_MASK;
   ledsink->CFGSEQ[led_channel].PTRNVLDLEN = pattern_length & _LEDSINK_PTRNVLDLEN_PATTERNVALIDLENGTH_MASK;
-  SL_PRINT_STRING_DEBUG("led_channel=%d pattern_length=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: led_channel=%d pattern_length=%d\r\n",
                         (int)led_channel,
                         (int)pattern_length);
   return SL_STATUS_OK;
@@ -439,10 +435,10 @@ sl_status_t sl_hal_ledsink_set_bit_period(LEDSINK_TypeDef *ledsink,
   cfg |= ((uint32_t)bit_on_period << _LEDSINK_BITONOFFRPTCFG_BITONPERIOD_SHIFT)
          | ((uint32_t)bit_off_period << _LEDSINK_BITONOFFRPTCFG_BITOFFPERIOD_SHIFT);
   ledsink->CFGSEQ[led_channel].BITONOFFRPTCFG = cfg;
-  SL_PRINT_STRING_DEBUG("led_channel=%d bit_on_period=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: led_channel=%d bit_on_period=%d bit_off_period=%d\r\n",
                         (int)led_channel,
-                        (int)bit_on_period);
-  SL_PRINT_STRING_DEBUG("bit_off_period=%d, %d\r\n", (int)bit_off_period, (int)__LINE__);
+                        (int)bit_on_period,
+                        (int)bit_off_period);
   return SL_STATUS_OK;
 }
 
@@ -481,10 +477,10 @@ sl_status_t sl_hal_ledsink_set_repeat(LEDSINK_TypeDef *ledsink,
           & _LEDSINK_BITONOFFRPTCFG_REPEATDURATION_MASK)
          | ((uint32_t)repeat_type << _LEDSINK_BITONOFFRPTCFG_REPEATTYPE_SHIFT);
   ledsink->CFGSEQ[led_channel].BITONOFFRPTCFG = cfg;
-  SL_PRINT_STRING_DEBUG("led_channel=%d repeat_duration=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: led_channel=%d repeat_duration=%d\r\n",
                         (int)led_channel,
                         (int)repeat_duration);
-  SL_PRINT_STRING_DEBUG("repeat_type=%d, %d\r\n", (int)repeat_type, (int)__LINE__);
+  SL_PRINT_STRING_DEBUG("LEDSINK: repeat_type=%d\r\n", (int)repeat_type);
   return SL_STATUS_OK;
 }
 
@@ -526,10 +522,10 @@ sl_status_t sl_hal_ledsink_configure_pwm(LEDSINK_TypeDef *ledsink,
     cfg |= LEDSINK_PWMCYCLECFG_PWMEN;
   }
   ledsink->CFGSEQ[led_channel].PWMCYCLECFG = cfg & _LEDSINK_PWMCYCLECFG_MASK;
-  SL_PRINT_STRING_DEBUG("led_channel=%d pwm_enable=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: led_channel=%d pwm_enable=%d\r\n",
                         (int)led_channel,
                         (int)pwm_config->enable);
-  SL_PRINT_STRING_DEBUG("duty_cycle=%d cycle_offset=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: duty_cycle=%d cycle_offset=%d\r\n",
                         (int)pwm_config->duty_cycle,
                         (int)pwm_config->cycle_offset);
   return SL_STATUS_OK;
@@ -559,16 +555,17 @@ sl_status_t sl_hal_ledsink_set_channel_current(LEDSINK_TypeDef *ledsink,
 
   total_current_uA = ledsink_calculate_total_current_uA(ledsink, led_channel, current_step);
   if (total_current_uA > SL_HAL_LEDSINK_MAX_CURRENT_LIMIT_UA) {
-    SL_PRINT_STRING_ERROR("current limit exceeded, %d\r\n", (int)__LINE__);
+    SL_PRINT_STRING_ERROR("LEDSINK: current limit exceeded, total_current_uA=%lu\r\n",
+                          (unsigned long)total_current_uA);
     return SL_STATUS_INVALID_PARAMETER;
   }
 
   ledsink->CFGSEQ[led_channel].CURRCTRL = (ledsink->CFGSEQ[led_channel].CURRCTRL & ~_LEDSINK_CURRCTRL_CURRSET_MASK)
                                           | ((uint32_t)current_step << _LEDSINK_CURRCTRL_CURRSET_SHIFT);
-  SL_PRINT_STRING_DEBUG("led_channel=%d current_step=%d\r\n",
+  SL_PRINT_STRING_DEBUG("LEDSINK: led_channel=%d current_step=%d total_current_uA=%lu\r\n",
                         (int)led_channel,
-                        (int)current_step);
-  SL_PRINT_STRING_DEBUG("total_current_uA=%lu, %d\r\n", (unsigned long)total_current_uA, (int)__LINE__);
+                        (int)current_step,
+                        (unsigned long)total_current_uA);
   return SL_STATUS_OK;
 }
 

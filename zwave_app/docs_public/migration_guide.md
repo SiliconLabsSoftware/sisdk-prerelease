@@ -1,6 +1,10 @@
 # Migration Guide {#migration-guide}
 
-This guide shows how to migrate projects from previous SDKs to a newer one.
+This guide shows how to migrate SoC sample application projects from previous SDKs to a newer one.
+
+> **Note:** SDK upgrades are not supported for NCP Serial API Controller, NCP Serial API End Device and NCP Zniffer.
+>
+> To migrate these applications, please create a new project using the latest SDK and manually transfer any changes from the previous project to the new one.
 
 # 8.2.0 {#migrate-section-8-2-0}
 
@@ -176,7 +180,7 @@ Formatted output remains the default; select
 
 # 8.1.0 {#migrate-section-8-1-0}
 
-## Sleeptimer peripheral configuration 
+## Sleeptimer peripheral configuration
 
 In 8.1.0, Z-Wave applications on Series 2 must use SL_SLEEPTIMER_PERIPHERAL_DEFAULT (SYSRTC) for the platform sleeptimer. BURTC is reserved for Z-Wave power management (zw_shutdown_manager).
 
@@ -250,9 +254,9 @@ Timers used by the PWM component in Led Bulb and Power Strip applications only w
 
 ## Hardware Configuration
 
-A new hardware configuration API has been introduced, allowing to control the Energy Management Unit (EMU).  
+A new hardware configuration API has been introduced, allowing to control the Energy Management Unit (EMU).
 The following configuration values, previously defined in the SLC project files (.slcp)
-had been hard-coded to specific values in prior releases, regardless of the user-configured values.  
+had been hard-coded to specific values in prior releases, regardless of the user-configured values.
 These values can now be set via the Z-Wave Core Component (if using the GUI) or via the configuration header `zw_hardware_config.h`:
 
 | Old configuration name                      | New configuration name        |
@@ -379,7 +383,7 @@ configuration:
     value: 46 # Average time for Sleep Timer to start after a reset when built in ocelot
     condition: [device_sdid_210]
   - name: APP_BUTTON_PRESS_WAKEUP_DELAY
-    value: 285 # Average time for Sleep Timer to start after a reset when built in margay
+    value: 46 # Experimentally validated value for current Margay startup
     condition: [device_sdid_235]
 ```
 

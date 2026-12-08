@@ -31,7 +31,6 @@
 #ifndef SLI_PSA_ACCELERATION_H
 #define SLI_PSA_ACCELERATION_H
 
-#include "sli_mbedtls_omnipresent.h"
 #if !defined(SLI_MBEDTLS_DEVICE_SI91X)
 #include "sli_se_manager_features.h"
 #endif

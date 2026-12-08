@@ -112,6 +112,38 @@
     <properties key="stockConfigCompatibility" value="com.silabs.ss.framework.project.toolchain.core.default"/>
     <properties key="filters" value="Capability|Multiprotocol Device\ Type|NCP Project\ Difficulty|Advanced Wireless\ Technology|Bluetooth Wireless\ Technology|Thread"/>
   </descriptors>
+  <descriptors name="mp-ot-rcp-ble-cs-ncp" label="OpenThread RCP + BLE CS NCP - UART (DMP)" description="Demonstrates a Multiprotocol OpenThread RCP and Channel Sounding capable Bluetooth NCP application using CPC over UART/EUSART.
+">
+    <properties key="namespace" value="template.uc"/>
+    <properties key="keywords" value="universal\ configurator"/>
+    <properties key="solutionReferenceId" value="multiprotocol_app.ot-ble.ncp-rcp.mp-ot-rcp-ble-cs-ncp.mp-ot-rcp-ble-cs-ncp.slcp"/>
+    <properties key="projectFilePaths" value="ot-ble/ncp-rcp/mp-ot-rcp-ble-cs-ncp/mp-ot-rcp-ble-cs-ncp.slcp"/>
+    <properties key="readmeFiles" value="ot-ble/ncp-rcp/mp-ot-rcp-ble-cs-ncp/readme-ot-rcp-ble-cs-ncp.md"/>
+    <properties key="boardCompatibility" value="brd2606a brd4198a brd4198b brd4199b brd4406a brd4411a com.silabs.board.none"/>
+    <properties key="partCompatibility" value=".*efr32mg24a010f1024im40.* .*efr32mg24a010f1024im48.* .*efr32mg24a010f1536gm40.* .*efr32mg24a010f1536gm48.* .*efr32mg24a010f1536im40.* .*efr32mg24a010f1536im48.* .*efr32mg24a020f1024im40.* .*efr32mg24a020f1024im48.* .*efr32mg24a020f1536gm40.* .*efr32mg24a020f1536gm48.* .*efr32mg24a020f1536im40.* .*efr32mg24a020f1536im48.* .*efr32mg24a021f1024im40.* .*efr32mg24a110f1024im48.* .*efr32mg24a110f1536gm48.* .*efr32mg24a111f1536gm48.* .*efr32mg24a120f1536gm48.* .*efr32mg24a121f1536gm48.* .*efr32mg24a410f1536im40.* .*efr32mg24a410f1536im48.* .*efr32mg24a420f1536im40.* .*efr32mg24a420f1536im48.* .*efr32mg24a610f1536im40.* .*efr32mg24a620f1536im40.* .*efr32mg24b010f1024im48.* .*efr32mg24b010f1536im40.* .*efr32mg24b010f1536im48.* .*efr32mg24b020f1024im48.* .*efr32mg24b020f1536im40.* .*efr32mg24b020f1536im48.* .*efr32mg24b110f1536gm48.* .*efr32mg24b110f1536im48.* .*efr32mg24b120f1536im48.* .*efr32mg24b210f1536im40.* .*efr32mg24b210f1536im48.* .*efr32mg24b220f1536im48.* .*efr32mg24b310f1536im48.* .*efr32mg24b610f1536im40.* .*mgm240l022rnf.* .*mgm240l022vif.* .*mgm240l022vnf.* .*mgm240la22uif.* .*mgm240la22vif.* .*mgm240ld22vif.* .*mgm240pa22vna.* .*mgm240pa32vna.* .*mgm240pa32vnn.* .*mgm240pb22vna.* .*mgm240pb32vna.* .*mgm240pb32vnn.* .*mgm240sa22vna.* .*mgm240sb22vna.* .*mgm240sd22vna.*"/>
+    <properties key="ideCompatibility" value="generic-template makefile-ide simplicity-ide visual-studio-code"/>
+    <properties key="toolchainCompatibility" value="gcc llvm"/>
+    <properties key="category" value="OpenThread Examples"/>
+    <properties key="quality" value="EXPERIMENTAL"/>
+    <properties key="stockConfigCompatibility" value="com.silabs.ss.framework.project.toolchain.core.default"/>
+    <properties key="filters" value="Capability|Multiprotocol Device\ Type|NCP Device\ Type|RCP Project\ Difficulty|Advanced Wireless\ Technology|Bluetooth Wireless\ Technology|Thread"/>
+  </descriptors>
+  <descriptors name="mp-ot-ble-soc-cs" label="OpenThread BLE CS DMP - SoC" description="Demonstrates Dynamic Multiprotocol (DMP) with OpenThread FTD and a Bluetooth Channel Sounding RREQ Initiator on FreeRTOS. Scans for peer name &#34;CS RFLCT&#34; and supports up to 4 reflector connections with one-shot CS (burst / -S).
+">
+    <properties key="namespace" value="template.uc"/>
+    <properties key="keywords" value="universal\ configurator"/>
+    <properties key="solutionReferenceId" value="multiprotocol_app.ot-ble.soc.mp-ot-ble-soc-cs.mp-ot-ble-soc-cs.slcp"/>
+    <properties key="projectFilePaths" value="ot-ble/soc/mp-ot-ble-soc-cs/mp-ot-ble-soc-cs.slcp"/>
+    <properties key="readmeFiles" value="ot-ble/soc/mp-ot-ble-soc-cs/README.md"/>
+    <properties key="boardCompatibility" value="brd2606a brd4198a brd4198b brd4411a com.silabs.board.none"/>
+    <properties key="partCompatibility" value=".*efr32mg24a010f1024im40.* .*efr32mg24a010f1024im48.* .*efr32mg24a010f1536gm40.* .*efr32mg24a010f1536gm48.* .*efr32mg24a010f1536im40.* .*efr32mg24a010f1536im48.* .*efr32mg24a010f768im40.* .*efr32mg24a010f768im48.* .*efr32mg24a020f1024im40.* .*efr32mg24a020f1024im48.* .*efr32mg24a020f1536gm40.* .*efr32mg24a020f1536gm48.* .*efr32mg24a020f1536im40.* .*efr32mg24a020f1536im48.* .*efr32mg24a020f768im40.* .*efr32mg24a021f1024im40.* .*efr32mg24a110f1024im48.* .*efr32mg24a110f1536gm48.* .*efr32mg24a111f1536gm48.* .*efr32mg24a120f1536gm48.* .*efr32mg24a121f1536gm48.* .*efr32mg24a410f1536im40.* .*efr32mg24a410f1536im48.* .*efr32mg24a420f1536im40.* .*efr32mg24a420f1536im48.* .*efr32mg24a610f1536im40.* .*efr32mg24a620f1536im40.* .*efr32mg24b010f1024im48.* .*efr32mg24b010f1536im40.* .*efr32mg24b010f1536im48.* .*efr32mg24b020f1024im48.* .*efr32mg24b020f1536im40.* .*efr32mg24b020f1536im48.* .*efr32mg24b110f1536gm48.* .*efr32mg24b110f1536im48.* .*efr32mg24b120f1536im48.* .*efr32mg24b210f1536im40.* .*efr32mg24b210f1536im48.* .*efr32mg24b220f1536im48.* .*efr32mg24b310f1536im48.* .*efr32mg24b610f1536im40.* .*efr32mg24l010f768gm40.* .*mgm240l022rnf.* .*mgm240l022vif.* .*mgm240l022vnf.* .*mgm240la22uif.* .*mgm240la22vif.* .*mgm240ld22vif.* .*mgm240pa22vna.* .*mgm240pa32vna.* .*mgm240pa32vnn.* .*mgm240pb22vna.* .*mgm240pb32vna.* .*mgm240pb32vnn.* .*mgm240sa22vna.* .*mgm240sb22vna.* .*mgm240sd22vna.*"/>
+    <properties key="ideCompatibility" value="generic-template makefile-ide simplicity-ide visual-studio-code"/>
+    <properties key="toolchainCompatibility" value="gcc llvm"/>
+    <properties key="category" value="OpenThread Examples"/>
+    <properties key="quality" value="EXPERIMENTAL"/>
+    <properties key="stockConfigCompatibility" value="com.silabs.ss.framework.project.toolchain.core.default"/>
+    <properties key="filters" value="Capability|Channel\ Sounding Capability|Multiprotocol Device\ Type|SoC Project\ Difficulty|Advanced Wireless\ Technology|Bluetooth Wireless\ Technology|Thread"/>
+  </descriptors>
   <descriptors name="mp-ot-ble-soc-multi-instance" label="OpenThread BLE DMP - SoC (Multi-instance)" description="Demonstrates DMP (Dynamic Multiprotocol) with OpenThread multi-instance and Bluetooth running on FreeRTOS.
 ">
     <properties key="namespace" value="template.uc"/>

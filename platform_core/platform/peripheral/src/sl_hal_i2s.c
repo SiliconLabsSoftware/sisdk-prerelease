@@ -48,7 +48,7 @@
  *       SL_CLOCK_BRANCH_I2S0CLK via sli_clock_manager_configure_branch_frequency().
  *       Delete together with i2s_configure_serial_clock_legacy().
  ******************************************************************************/
- // TODO BEGIN //
+// TODO BEGIN //
 #define I2S_PERPLL1_MAX_HZ                         50000000U
 #define I2S_PERPLL1_LOCK_STATUS_MASK               (PERPLL_STATUS_RDY | PERPLL_STATUS_PLLLOCK | PERPLL_STATUS_ENS)
 /* Interim legacy PERPLL poll: busy-loop iteration budget (not milliseconds). Chosen
@@ -65,8 +65,8 @@ typedef struct {
 } i2s_perpll_row_t;
 
 #if defined(PERPLL_PRESENT) && defined(PERPLL1) && defined(CMU) \
-  && defined(CMU_I2S0CLKCTRL_CLKSEL_PERPLL1) \
-  && defined(SL_BUS_CLOCK_PERPLL1) \
+  && defined(CMU_I2S0CLKCTRL_CLKSEL_PERPLL1)                    \
+  && defined(SL_BUS_CLOCK_PERPLL1)                              \
   && !defined(EVEREST_FPGA) && !defined(FPGA)
 #if (SL_CLOCK_MANAGER_HFXO_FREQ == 40000000UL)
 /* Minimal known-good rows for BRD1025C 48 kHz standard (1.536 MHz) and TDM (6.144 MHz). */
@@ -108,8 +108,8 @@ __STATIC_INLINE void i2s_set_operating_mode(I2S_TypeDef_t *i2s, sl_i2s_operating
 __STATIC_INLINE void i2s_set_data_format(I2S_TypeDef_t *i2s, sl_i2s_data_format_t format);
 __STATIC_INLINE void i2s_set_endianness(I2S_TypeDef_t *i2s, sl_i2s_endianness_t endianness);
 __STATIC_INLINE void i2s_set_rx_wlen(I2S_TypeDef_t *i2s,
-                                       sl_i2s_channel_id_t channel_id,
-                                       sl_i2s_word_length_t wlen);
+                                     sl_i2s_channel_id_t channel_id,
+                                     sl_i2s_word_length_t wlen);
 __STATIC_INLINE void i2s_set_tx_wlen(I2S_TypeDef_t *i2s,
                                      sl_i2s_channel_id_t channel_id,
                                      sl_i2s_word_length_t wlen);
@@ -155,8 +155,8 @@ static bool i2s_get_standard_wss_bits(I2S_TypeDef_t *i2s, uint32_t *wss_bits);
 
 static sl_status_t i2s_get_serial_clock_branch(I2S_TypeDef_t *i2s, sl_clock_branch_t *branch);
 static sl_status_t  i2s_get_sclk_for_sample_rate(I2S_TypeDef_t *i2s,
-                                                     uint32_t sample_rate_hz,
-                                                     uint32_t *sclk_hz);
+                                                 uint32_t sample_rate_hz,
+                                                 uint32_t *sclk_hz);
 static sl_status_t i2s_configure_serial_clock_legacy(I2S_TypeDef_t *i2s, uint32_t sclk_hz);
 static sl_status_t i2s_configure_serial_clock(I2S_TypeDef_t *i2s, uint32_t sclk_hz);
 static sl_status_t i2s_get_serial_clock_frequency(I2S_TypeDef_t *i2s, uint32_t *clock_frequency_hz);
@@ -166,9 +166,9 @@ static sl_status_t i2s_get_post_config_max_wlen(I2S_TypeDef_t *i2s,
 static sl_status_t i2s_word_length_to_ws_size(sl_i2s_word_length_t word_length, i2s_ws_size_t *ws_size);
 static sl_i2s_word_length_t i2s_ws_size_to_max_wlen(i2s_ws_size_t ws_size);
 static sl_status_t i2s_compute_ws_size_for_max_wlen(I2S_TypeDef_t *i2s,
-                                                      sl_i2s_word_length_t max_wlen,
-                                                      i2s_ws_size_t *ws_size,
-                                                      bool *ws_update_needed);
+                                                    sl_i2s_word_length_t max_wlen,
+                                                    i2s_ws_size_t *ws_size,
+                                                    bool *ws_update_needed);
 static sl_status_t i2s_validate_ws_size_for_channel_config(I2S_TypeDef_t *i2s,
                                                            const sl_hal_i2s_channel_config_t *config,
                                                            i2s_ws_size_t *ws_size,
@@ -235,8 +235,6 @@ sl_status_t sl_hal_i2s_init(I2S_TypeDef_t *i2s, const sl_hal_i2s_init_t *init)
   i2s_set_data_format(i2s, init->format);
   i2s_set_endianness(i2s, init->endianness);
 
-  SL_PRINT_STRING_INFO("I2S initialization completed");
-  
   return SL_STATUS_OK;
 }
 
@@ -312,8 +310,8 @@ sl_status_t sl_hal_i2s_configure_tdm(I2S_TypeDef_t *i2s, const sl_hal_i2s_tdm_co
 
   uint32_t max_tdm_slot_mask = ((1UL << SL_I2S_MAX_TDM_SLOTS) - 1UL);
   uint32_t valid_slot_mask = (config->num_of_slots >= SL_I2S_MAX_TDM_SLOTS)
-                                   ? max_tdm_slot_mask
-                                   : ((1UL << config->num_of_slots) - 1UL);
+                             ? max_tdm_slot_mask
+                             : ((1UL << config->num_of_slots) - 1UL);
 
   if ((((uint32_t)config->tx_slots) & ~valid_slot_mask) != 0U
       || (((uint32_t)config->rx_slots) & ~valid_slot_mask) != 0U) {
@@ -412,9 +410,9 @@ sl_status_t sl_hal_i2s_configure_channel(I2S_TypeDef_t *i2s, const sl_hal_i2s_ch
   sl_status_t ws_validate_status;
 
   ws_validate_status = i2s_validate_ws_size_for_channel_config(i2s,
-                                                             config,
-                                                             &ws_size,
-                                                             &ws_update_needed);
+                                                               config,
+                                                               &ws_size,
+                                                               &ws_update_needed);
   if (ws_validate_status != SL_STATUS_OK) {
     return ws_validate_status;
   }
@@ -568,7 +566,7 @@ void sl_hal_i2s_disable_tx_rx(I2S_TypeDef_t *i2s, sl_i2s_direction_t dir)
     i2s_enable_receiver(i2s, false);
   }
 
-  // ITER/IRER are TX/RX block enable registers. If both blocks are off, 
+  // ITER/IRER are TX/RX block enable registers. If both blocks are off,
   // disable the instance via sl_hal_i2s_disable.
   if (((i2s->ITER & (uint32_t)_I2S_ITER_TXEN_MASK) == 0U)
       && ((i2s->IRER & (uint32_t)_I2S_IRER_RXEN_MASK) == 0U)) {
@@ -754,8 +752,8 @@ __STATIC_INLINE void i2s_set_rx_fifo_trigger_level(I2S_TypeDef_t *i2s,
  * Set TFCRx TX FIFO trigger level.
  ******************************************************************************/
 __STATIC_INLINE void i2s_set_tx_fifo_trigger_level(I2S_TypeDef_t *i2s,
-                                                    sl_i2s_channel_id_t channel_id,
-                                                    sl_i2s_fifo_trigger_level_t level)
+                                                   sl_i2s_channel_id_t channel_id,
+                                                   sl_i2s_fifo_trigger_level_t level)
 {
   volatile uint32_t *tfcr = SL_HAL_I2S_CHANNEL_REG_PTR(i2s, TFCR0, channel_id);
 
@@ -911,16 +909,16 @@ static void i2s_reset_quiesce(I2S_TypeDef_t *i2s)
 
   if (SL_HAL_I2S_IS_INSTANCE(i2s)) {
     i2s->IMR1 = (_I2S_IMR1_RXDAM_MASK
-                  | _I2S_IMR1_RXFOM_MASK
-                  | _I2S_IMR1_TXFEM_MASK
-                  | _I2S_IMR1_TXFOM_MASK
-                  | _I2S_IMR1_TXFUM_MASK);
+                 | _I2S_IMR1_RXFOM_MASK
+                 | _I2S_IMR1_TXFEM_MASK
+                 | _I2S_IMR1_TXFOM_MASK
+                 | _I2S_IMR1_TXFUM_MASK);
 
     i2s->IMR2 = (_I2S_IMR2_RXDAM_MASK
-                  | _I2S_IMR2_RXFOM_MASK
-                  | _I2S_IMR2_TXFEM_MASK
-                  | _I2S_IMR2_TXFOM_MASK
-                  | _I2S_IMR2_TXFUM_MASK);
+                 | _I2S_IMR2_RXFOM_MASK
+                 | _I2S_IMR2_TXFEM_MASK
+                 | _I2S_IMR2_TXFOM_MASK
+                 | _I2S_IMR2_TXFUM_MASK);
   }
 
   // Flush FIFOs after channels are quiesced and sticky errors are cleared.
@@ -1093,8 +1091,8 @@ static sl_status_t i2s_get_serial_clock_branch(I2S_TypeDef_t *i2s, sl_clock_bran
  * Compute required SCLK from sample rate and the already-configured frame shape.
  ******************************************************************************/
 static sl_status_t  i2s_get_sclk_for_sample_rate(I2S_TypeDef_t *i2s,
-                                                     uint32_t sample_rate_hz,
-                                                     uint32_t *sclk_hz)
+                                                 uint32_t sample_rate_hz,
+                                                 uint32_t *sclk_hz)
 {
   uint32_t frame_bits;
   uint32_t format_reg;
@@ -1105,7 +1103,7 @@ static sl_status_t  i2s_get_sclk_for_sample_rate(I2S_TypeDef_t *i2s,
   }
 
   format_reg = (i2s->IER & (uint32_t)_I2S_IER_AUDIO_INTF_TYPE_MASK)
-              >> (uint32_t)_I2S_IER_AUDIO_INTF_TYPE_SHIFT;
+               >> (uint32_t)_I2S_IER_AUDIO_INTF_TYPE_SHIFT;
 
   if (format_reg > (uint32_t)SL_I2S_DATA_FORMAT_RJ) {
     return SL_STATUS_INVALID_CONFIGURATION;
@@ -1158,8 +1156,8 @@ static sl_status_t  i2s_get_sclk_for_sample_rate(I2S_TypeDef_t *i2s,
 static sl_status_t i2s_configure_serial_clock_legacy(I2S_TypeDef_t *i2s, uint32_t sclk_hz)
 {
 #if defined(PERPLL_PRESENT) && defined(PERPLL1) && defined(CMU) \
-  && defined(CMU_I2S0CLKCTRL_CLKSEL_PERPLL1) \
-  && defined(SL_BUS_CLOCK_PERPLL1) \
+  && defined(CMU_I2S0CLKCTRL_CLKSEL_PERPLL1)                    \
+  && defined(SL_BUS_CLOCK_PERPLL1)                              \
   && !defined(EVEREST_FPGA) && !defined(FPGA)
   static const uint8_t prescaler_dividers[] = { 8U, 4U, 2U, 1U };
   const i2s_perpll_row_t *selected_row = NULL;
@@ -1207,7 +1205,7 @@ static sl_status_t i2s_configure_serial_clock_legacy(I2S_TypeDef_t *i2s, uint32_
   }
 
   if (selected_row == NULL) {
-    SL_PRINT_STRING_ERROR("No PERPLL1 configuration found");
+    SL_PRINT_STRING_ERROR("I2S: no PERPLL1 configuration found\r\n");
     return SL_STATUS_INVALID_PARAMETER;
   }
 
@@ -1480,9 +1478,9 @@ static sl_status_t i2s_get_post_config_max_wlen(I2S_TypeDef_t *i2s,
  * Map the largest enabled word length to a CCR.WSS encoding (standard/LJ/RJ).
  ******************************************************************************/
 static sl_status_t i2s_compute_ws_size_for_max_wlen(I2S_TypeDef_t *i2s,
-                                                      sl_i2s_word_length_t max_wlen,
-                                                      i2s_ws_size_t *ws_size,
-                                                      bool *ws_update_needed)
+                                                    sl_i2s_word_length_t max_wlen,
+                                                    i2s_ws_size_t *ws_size,
+                                                    bool *ws_update_needed)
 {
   uint32_t format_reg;
   uint32_t op_mode_reg;
@@ -1494,7 +1492,7 @@ static sl_status_t i2s_compute_ws_size_for_max_wlen(I2S_TypeDef_t *i2s,
 
   if ((format_reg == (uint32_t)SL_I2S_DATA_FORMAT_TDM)
       && ((ws_size == NULL) || (ws_update_needed == NULL))) {
-      return SL_STATUS_NULL_POINTER;
+    return SL_STATUS_NULL_POINTER;
   }
 
   if (format_reg == (uint32_t)SL_I2S_DATA_FORMAT_TDM) {

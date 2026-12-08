@@ -167,9 +167,9 @@ static uint8_t last_received_seq_num = 0xFF;
 static uint32_t n_packets_received = 0U;
 /// Number of measurement packets send
 static uint32_t n_packets_sent = 0U;
-/// Number of retries due to no ACK received 
+/// Number of retries due to no ACK received
 static uint32_t n_ack_resends = 0U;
-/// Number of retries due to busy channel detected by CSMA 
+/// Number of retries due to busy channel detected by CSMA
 static volatile uint32_t n_csma_retries = 0U;
 /// Sequence number of last sent message
 static uint8_t sequence_number = 0U;
@@ -196,7 +196,7 @@ uint16_t get_cmd_payload_length(void)
   return frame_length;
 }
 
- /******************************************************************************
+/******************************************************************************
  * RAIL callback, called if a RAIL event occurs
  *****************************************************************************/
 SL_CODE_RAM void sl_rail_util_on_event(sl_rail_handle_t source_rail_handle, sl_rail_events_t events)
@@ -208,7 +208,7 @@ SL_CODE_RAM void sl_rail_util_on_event(sl_rail_handle_t source_rail_handle, sl_r
       // Keep the packet in the radio buffer, download it later at the state machine
       sl_rail_hold_rx_packet(source_rail_handle);
       packet_received = true;
-    } else { 
+    } else {
       rx_error = true;
       if (events & SL_RAIL_EVENT_RX_FRAME_ERROR) {
         n_frame_errors++;
@@ -237,8 +237,8 @@ SL_CODE_RAM void sl_rail_util_on_event(sl_rail_handle_t source_rail_handle, sl_r
   }
 
   // Handle Tx ACK events (IEEE 802.15.4 ACK)
-  if ((events & SL_RAIL_EVENTS_TXACK_COMPLETION) && 
-      !(events & SL_RAIL_EVENT_TXACK_PACKET_SENT)) {
+  if ((events & SL_RAIL_EVENTS_TXACK_COMPLETION)
+      && !(events & SL_RAIL_EVENT_TXACK_PACKET_SENT)) {
     (void)events; // placeholder
   }
 
@@ -263,8 +263,8 @@ void app_process_action(void)
   if (cal_error) {
     cal_error = false;
     app_log_error("RAIL calibration error, status: 0x%08" PRIX32 "\n",
-      (uint32_t)calibration_status);
-    }
+                  (uint32_t)calibration_status);
+  }
 
   switch (app_role) {
     case APP_ROLE_UNASSIGNED:
@@ -335,7 +335,7 @@ static void app_process_action_transmitter(void)
     case TRANSMITTER_STATE_SYNC: // --------------------------------------------
       sl_free(tx_measurement_buffer);
       tx_measurement_buffer = (uint8_t *)sl_calloc(get_measurement_payload_length(),
-                                                  sizeof(uint8_t));
+                                                   sizeof(uint8_t));
       if (tx_measurement_buffer == NULL) {
         app_log_error("Failed to allocate measurement TX buffer\n");
         transmitter_state = TRANSMITTER_STATE_TEARDOWN;
@@ -360,7 +360,7 @@ static void app_process_action_transmitter(void)
         app_log_error("send_command() failed: 0x%08" PRIX32 "\n", status);
         break;
       }
- 
+
       status = start_cmd_timer(THROUGHPUT_CMD_ACK_TIMEOUT_MS);
       if (status != SL_STATUS_OK) {
         app_log_error("start_cmd_timer() failed: 0x%08" PRIX32 "\n", status);
@@ -398,11 +398,11 @@ static void app_process_action_transmitter(void)
           app_log_error("sl_rail_start_rx() failed\n");
           transmitter_state = TRANSMITTER_STATE_TEARDOWN;
           break;
-        } 
+        }
         transmitter_state = TRANSMITTER_STATE_WAIT_FOR_ACK;
       } else if (tx_error) {
         tx_error = false;
-        app_log_error("command sending failed, events: 0x%08" PRIx64"\n", last_rail_events);
+        app_log_error("command sending failed, events: 0x%08" PRIx64 "\n", last_rail_events);
         transmitter_state = TRANSMITTER_STATE_TEARDOWN;
       }
       break;
@@ -501,7 +501,7 @@ static void app_process_action_transmitter(void)
           n_packets_sent++;
           tx_requested = true;
         }
-      } 
+      }
       if (tx_error && !packet_sent) {
         tx_requested = true;
         tx_error = false;
@@ -542,7 +542,7 @@ static void app_process_action_transmitter(void)
 
       if (packet_received) {
         packet_received = false;
-        
+
         status = copy_rx_cmd_packet_to_buffer();
         if (status != SL_STATUS_OK) {
           app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
@@ -553,14 +553,14 @@ static void app_process_action_transmitter(void)
             || (rx_cmd_buffer[1] != CMD_ID_RX_MEASUREMENT_REPORT)) {
           break;
         }
-  
+
         memcpy(&report, &rx_cmd_buffer[CMD_HEADER_LENGTH], sizeof(report));
 
-        // the last message got sent, but the ACK did not arrive 
+        // the last message got sent, but the ACK did not arrive
         if (report.packets_received == n_packets_sent + 1) {
           report.packets_received = n_packets_sent;
         }
-        
+
         app_log_info("********************************************\n");
         app_log_info("Packets sent: %" PRIu32 "\n", n_packets_sent);
         app_log_info("Packets received: %" PRIu32 "\n", report.packets_received);
@@ -578,12 +578,12 @@ static void app_process_action_transmitter(void)
         } else {
           app_log_info("Packet delivery rate: n/a\n");
         }
-          
+
         uint32_t offered_tx_bps = calculate_goodput(n_packets_sent);
         uint32_t rx_goodput_bps = calculate_goodput(report.packets_received);
         uint32_t goodput_loss_bps = (offered_tx_bps > rx_goodput_bps)
                                     ? (offered_tx_bps - rx_goodput_bps) : 0U;
-        app_log_info("\n");                                    
+        app_log_info("\n");
         app_log_info("TX goodput: %" PRIu32 ".%" PRIu32 " kbits/s\n",
                      (offered_tx_bps + 50) / 1000U,
                      ((offered_tx_bps + 50) / 100) % 10U);
@@ -594,12 +594,12 @@ static void app_process_action_transmitter(void)
                      (goodput_loss_bps + 50) / 1000U,
                      ((goodput_loss_bps + 50) / 100) % 10U);
 
-        uint16_t overhead_length = (uint16_t)sl_packet_assistant_get_phr_length() 
-                                  + get_ieee802154_mhr_length();
+        uint16_t overhead_length = (uint16_t)sl_packet_assistant_get_phr_length()
+                                   + get_ieee802154_mhr_length();
         uint16_t total_length = get_measurement_payload_length();
         app_log_info("Protocol overhead: %" PRIu16 ".%" PRIu16 "%%\n",
-                    (overhead_length * 100U) / total_length,
-                    (overhead_length * 10000U / total_length) % 100U);
+                     (overhead_length * 100U) / total_length,
+                     (overhead_length * 10000U / total_length) % 100U);
 
         app_log_info("********************************************\n");
         last_received_cmd_id = CMD_ID_RX_MEASUREMENT_REPORT;
@@ -662,270 +662,270 @@ static void app_process_action_transmitter(void)
       break;
   }
 }
- 
- /******************************************************************************
-  * Receiver state machine
-  *****************************************************************************/
- static void app_process_action_receiver(void)
- {
-    static receiver_state_t receiver_old_state = RECEIVER_STATE_IDLE;
-    sl_status_t status;
 
-    if (receiver_old_state != receiver_state) {
+/******************************************************************************
+ * Receiver state machine
+ *****************************************************************************/
+static void app_process_action_receiver(void)
+{
+  static receiver_state_t receiver_old_state = RECEIVER_STATE_IDLE;
+  sl_status_t status;
+
+  if (receiver_old_state != receiver_state) {
       #if THROUGHPUT_DEBUG_LOGS_ENABLED == 1
-      app_log_info("State transition: %s -> %s\n",
-                   receiver_state_name(receiver_old_state),
-                   receiver_state_name(receiver_state));
+    app_log_info("State transition: %s -> %s\n",
+                 receiver_state_name(receiver_old_state),
+                 receiver_state_name(receiver_state));
       #endif
-      receiver_old_state = receiver_state;
-    }
+    receiver_old_state = receiver_state;
+  }
 
-    switch (receiver_state) {
-      case RECEIVER_STATE_SYNC: // ---------------------------------------------
-        cmd_sync_t sync_cmd;
-        memcpy(&sync_cmd, &rx_cmd_buffer[CMD_HEADER_LENGTH], sizeof(sync_cmd));
-   
-        channel_measurement = sync_cmd.channel;
-        ieee802154_settings.enabled = sync_cmd.ieee802154.enabled;
-        ieee802154_settings.pan_id = sync_cmd.ieee802154.pan_id;
-        ieee802154_settings.rx_address = sync_cmd.ieee802154.rx_address;
-        ieee802154_settings.tx_address = sync_cmd.ieee802154.tx_address;
-        ieee802154_settings.ack_enabled = sync_cmd.ieee802154.ack_enabled;
+  switch (receiver_state) {
+    case RECEIVER_STATE_SYNC:   // ---------------------------------------------
+      cmd_sync_t sync_cmd;
+      memcpy(&sync_cmd, &rx_cmd_buffer[CMD_HEADER_LENGTH], sizeof(sync_cmd));
 
-        receiver_state = RECEIVER_STATE_SEND_ACK;
+      channel_measurement = sync_cmd.channel;
+      ieee802154_settings.enabled = sync_cmd.ieee802154.enabled;
+      ieee802154_settings.pan_id = sync_cmd.ieee802154.pan_id;
+      ieee802154_settings.rx_address = sync_cmd.ieee802154.rx_address;
+      ieee802154_settings.tx_address = sync_cmd.ieee802154.tx_address;
+      ieee802154_settings.ack_enabled = sync_cmd.ieee802154.ack_enabled;
+
+      receiver_state = RECEIVER_STATE_SEND_ACK;
+      break;
+
+    case RECEIVER_STATE_SEND_ACK:   // -----------------------------------------
+      uint8_t cmd_frame[CMD_PACKET_LENGTH] = { 0 };
+      cmd_ack_t ack_cmd;
+
+      ack_cmd.acked_command_id = last_received_cmd_id;
+
+      cmd_frame[0] = CMD_MAGIC;
+      cmd_frame[1] = CMD_ID_ACK;
+      memcpy(&cmd_frame[CMD_HEADER_LENGTH], &ack_cmd, sizeof(ack_cmd));
+
+      sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
+      status = send_command(cmd_frame, CMD_PACKET_LENGTH);
+      if (status != SL_STATUS_OK) {
+        app_log_error("send_command() failed: 0x%08" PRIX32 "\n", status);
+        receiver_state = RECEIVER_STATE_TEARDOWN;
         break;
+      }
+      start_cmd_timer(THROUGHPUT_CMD_RETRANSMIT_TIMOUT_MS);
+      receiver_state = RECEIVER_STATE_WAIT_FOR_RETRANSMIT;
+      break;
 
-      case RECEIVER_STATE_SEND_ACK: // -----------------------------------------
-        uint8_t cmd_frame[CMD_PACKET_LENGTH] = { 0 };
-        cmd_ack_t ack_cmd;
-
-        ack_cmd.acked_command_id = last_received_cmd_id;
-
-        cmd_frame[0] = CMD_MAGIC;
-        cmd_frame[1] = CMD_ID_ACK;
-        memcpy(&cmd_frame[CMD_HEADER_LENGTH], &ack_cmd, sizeof(ack_cmd));
-
-        sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
-        status = send_command(cmd_frame, CMD_PACKET_LENGTH);
+    case RECEIVER_STATE_WAIT_FOR_RETRANSMIT:   // -------------------------------
+      // if ACK is lost, transmitter will re-send the cmd
+      if (packet_received) {
+        packet_received = false;
+        status = copy_rx_cmd_packet_to_buffer();
         if (status != SL_STATUS_OK) {
-          app_log_error("send_command() failed: 0x%08" PRIX32 "\n", status);
-          receiver_state = RECEIVER_STATE_TEARDOWN;
+          app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
+                        status);
           break;
         }
-        start_cmd_timer(THROUGHPUT_CMD_RETRANSMIT_TIMOUT_MS);
-        receiver_state = RECEIVER_STATE_WAIT_FOR_RETRANSMIT;
-        break;
-        
-      case RECEIVER_STATE_WAIT_FOR_RETRANSMIT: // -------------------------------
-        // if ACK is lost, transmitter will re-send the cmd
-        if (packet_received) {
-          packet_received = false;
-          status = copy_rx_cmd_packet_to_buffer();
-          if (status != SL_STATUS_OK) {
-            app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
-                          status);
-            break;
-          }
-          if (rx_cmd_buffer[0] != CMD_MAGIC) {
-            break;
-          }
-          stop_cmd_timer();
-          last_received_cmd_id = rx_cmd_buffer[1];
-          receiver_state = receiver_get_next_state(false);
-        } else if (cmd_timeout) {
-          // no retransmission, proceed
-          cmd_timeout = false;
-          receiver_state = receiver_get_next_state(true);
+        if (rx_cmd_buffer[0] != CMD_MAGIC) {
+          break;
         }
+        stop_cmd_timer();
+        last_received_cmd_id = rx_cmd_buffer[1];
+        receiver_state = receiver_get_next_state(false);
+      } else if (cmd_timeout) {
+        // no retransmission, proceed
+        cmd_timeout = false;
+        receiver_state = receiver_get_next_state(true);
+      }
 
-        break;
+      break;
 
-      case RECEIVER_STATE_SYNCED: // ------------------------------------------
-        if (packet_received) {
-          packet_received = false;
-          status = copy_rx_cmd_packet_to_buffer();
-          if (status != SL_STATUS_OK) {
-            app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
-                          status);
-            break;
-          }
-          if (rx_cmd_buffer[0] != CMD_MAGIC) {
-            break;
-          }
-          if (rx_cmd_buffer[1] == CMD_ID_INITIATE_MEASUREMENT) {
-            last_received_cmd_id = CMD_ID_INITIATE_MEASUREMENT;
-            receiver_state = RECEIVER_STATE_SEND_ACK;
-          } else if (rx_cmd_buffer[1] == CMD_ID_SYNC_SETTINGS) {
-            receiver_state = RECEIVER_STATE_SYNC;
-          }
+    case RECEIVER_STATE_SYNCED:   // ------------------------------------------
+      if (packet_received) {
+        packet_received = false;
+        status = copy_rx_cmd_packet_to_buffer();
+        if (status != SL_STATUS_OK) {
+          app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
+                        status);
+          break;
         }
-        break;
-
-      case RECEIVER_STATE_MEASUREMENT_INIT: // ---------------------------------
-        // wait for ACK to be sent
-        if (packet_sent) {
-          packet_sent = false;
-          status = apply_ieee802154_settings();
-          if (status != SL_STATUS_OK) {
-            app_log_error("apply_ieee802154_settings() failed: 0x%08" PRIX32 "\n",
-                          status);
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          status = sl_rail_start_rx(rail_handle, channel_measurement, NULL);
-          if (status != SL_RAIL_STATUS_NO_ERROR) {
-            app_log_error("sl_rail_start_rx() failed: 0x%08" PRIX32 "\n",
-                          (uint32_t)status);
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          status = start_measurement_timer(THROUGHPUT_MEASUREMENT_RX_EXTRA_MS);
-          if (status != SL_STATUS_OK) {
-            app_log_error("start_measurement_timer() failed: 0x%08" PRIX32 "\n",
-                          status);
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          n_packets_received = 0;
-          n_frame_errors = 0;
-          app_log_info("Measurement is in progress...\n");
-          start_cmd_timer(THROUGHPUT_TRANSMIT_START_TIMEOUT_MS);
-          meas_timeout_running = true;
-          receiver_state = RECEIVER_STATE_MEASUREMENT;
-        } else if (tx_error) {
-          tx_error = false;
+        if (rx_cmd_buffer[0] != CMD_MAGIC) {
+          break;
+        }
+        if (rx_cmd_buffer[1] == CMD_ID_INITIATE_MEASUREMENT) {
+          last_received_cmd_id = CMD_ID_INITIATE_MEASUREMENT;
           receiver_state = RECEIVER_STATE_SEND_ACK;
+        } else if (rx_cmd_buffer[1] == CMD_ID_SYNC_SETTINGS) {
+          receiver_state = RECEIVER_STATE_SYNC;
         }
-        break;
+      }
+      break;
 
-      case RECEIVER_STATE_MEASUREMENT: // ---------------------------------------
-        if (packet_received) {
-          packet_received = false;
-          if (meas_timeout_running) {
-            meas_timeout_running = false;
-            stop_cmd_timer();
-          }
-          (void)process_received_packets();
-        }
-        if (measurement_over) {
-          measurement_over = false;
-          app_log_info("Measurement done\n");
-          receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
-          break;
-        }
-        if (cmd_timeout) {
-          // transmitter did not start measurement, go back
-          cmd_timeout = false;
-          stop_measurement_timer();
-          app_log_info("Timeout: no measurement frames received\n");
-          sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
-          sl_rail_ieee802154_deinit(rail_handle);
-          sl_rail_start_rx(rail_handle, channel_commands, NULL);
-          receiver_state = RECEIVER_STATE_SYNCED;
-        }
-        break;
-
-      case RECEIVER_STATE_SEND_MEASUREMENT_REPORT: // --------------------------
-      {
-        uint8_t cmd_frame[CMD_PACKET_LENGTH] = { 0 };
-        cmd_rx_measurement_report_t report = {
-          .packets_received = n_packets_received,
-          .frame_errors = n_frame_errors
-        };
-
-        status = sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
-        if (status != SL_RAIL_STATUS_NO_ERROR) {
-          app_log_error("sl_rail_idle() failed: 0x%08" PRIX32 "\n",
-                        (uint32_t)status);
-          break;
-        }
-        // wait for the transmitter to switch to RX mode
-        sl_rail_delay_us(rail_handle, THROUGHPUT_MEASUREMENT_REPORT_DELAY_US);
-
-        cmd_frame[0] = CMD_MAGIC;
-        cmd_frame[1] = CMD_ID_RX_MEASUREMENT_REPORT;
-        memcpy(&cmd_frame[CMD_HEADER_LENGTH], &report, sizeof(report));
-        
+    case RECEIVER_STATE_MEASUREMENT_INIT:   // ---------------------------------
+      // wait for ACK to be sent
+      if (packet_sent) {
         packet_sent = false;
-        last_sent_cmd_id = CMD_ID_RX_MEASUREMENT_REPORT;
-        
-        sl_rail_ieee802154_deinit(rail_handle);
-        status = send_command(cmd_frame, CMD_PACKET_LENGTH);
+        status = apply_ieee802154_settings();
         if (status != SL_STATUS_OK) {
-          app_log_error("send_command() failed: 0x%08" PRIX32 "\n", status);
+          app_log_error("apply_ieee802154_settings() failed: 0x%08" PRIX32 "\n",
+                        status);
           receiver_state = RECEIVER_STATE_TEARDOWN;
           break;
         }
-        
-        receiver_state = RECEIVER_STATE_MEASUREMENT_REPORT_TX_IN_PROGRESS;
+        status = sl_rail_start_rx(rail_handle, channel_measurement, NULL);
+        if (status != SL_RAIL_STATUS_NO_ERROR) {
+          app_log_error("sl_rail_start_rx() failed: 0x%08" PRIX32 "\n",
+                        (uint32_t)status);
+          receiver_state = RECEIVER_STATE_TEARDOWN;
+          break;
+        }
+        status = start_measurement_timer(THROUGHPUT_MEASUREMENT_RX_EXTRA_MS);
+        if (status != SL_STATUS_OK) {
+          app_log_error("start_measurement_timer() failed: 0x%08" PRIX32 "\n",
+                        status);
+          receiver_state = RECEIVER_STATE_TEARDOWN;
+          break;
+        }
+        n_packets_received = 0;
+        n_frame_errors = 0;
+        app_log_info("Measurement is in progress...\n");
+        start_cmd_timer(THROUGHPUT_TRANSMIT_START_TIMEOUT_MS);
+        meas_timeout_running = true;
+        receiver_state = RECEIVER_STATE_MEASUREMENT;
+      } else if (tx_error) {
+        tx_error = false;
+        receiver_state = RECEIVER_STATE_SEND_ACK;
+      }
+      break;
+
+    case RECEIVER_STATE_MEASUREMENT:   // ---------------------------------------
+      if (packet_received) {
+        packet_received = false;
+        if (meas_timeout_running) {
+          meas_timeout_running = false;
+          stop_cmd_timer();
+        }
+        (void)process_received_packets();
+      }
+      if (measurement_over) {
+        measurement_over = false;
+        app_log_info("Measurement done\n");
+        receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
+        break;
+      }
+      if (cmd_timeout) {
+        // transmitter did not start measurement, go back
+        cmd_timeout = false;
+        stop_measurement_timer();
+        app_log_info("Timeout: no measurement frames received\n");
+        sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
+        sl_rail_ieee802154_deinit(rail_handle);
+        sl_rail_start_rx(rail_handle, channel_commands, NULL);
+        receiver_state = RECEIVER_STATE_SYNCED;
+      }
+      break;
+
+    case RECEIVER_STATE_SEND_MEASUREMENT_REPORT:   // --------------------------
+    {
+      uint8_t cmd_frame[CMD_PACKET_LENGTH] = { 0 };
+      cmd_rx_measurement_report_t report = {
+        .packets_received = n_packets_received,
+        .frame_errors = n_frame_errors
+      };
+
+      status = sl_rail_idle(rail_handle, SL_RAIL_IDLE, true);
+      if (status != SL_RAIL_STATUS_NO_ERROR) {
+        app_log_error("sl_rail_idle() failed: 0x%08" PRIX32 "\n",
+                      (uint32_t)status);
+        break;
+      }
+      // wait for the transmitter to switch to RX mode
+      sl_rail_delay_us(rail_handle, THROUGHPUT_MEASUREMENT_REPORT_DELAY_US);
+
+      cmd_frame[0] = CMD_MAGIC;
+      cmd_frame[1] = CMD_ID_RX_MEASUREMENT_REPORT;
+      memcpy(&cmd_frame[CMD_HEADER_LENGTH], &report, sizeof(report));
+
+      packet_sent = false;
+      last_sent_cmd_id = CMD_ID_RX_MEASUREMENT_REPORT;
+
+      sl_rail_ieee802154_deinit(rail_handle);
+      status = send_command(cmd_frame, CMD_PACKET_LENGTH);
+      if (status != SL_STATUS_OK) {
+        app_log_error("send_command() failed: 0x%08" PRIX32 "\n", status);
+        receiver_state = RECEIVER_STATE_TEARDOWN;
         break;
       }
 
-      case RECEIVER_STATE_MEASUREMENT_REPORT_TX_IN_PROGRESS: // ----------------
-        if (packet_sent) {
-          packet_sent = false;
-          if (sl_rail_start_rx(rail_handle, channel_commands, NULL) != SL_RAIL_STATUS_NO_ERROR) {
-            app_log_error("sl_rail_start_rx() failed\n");
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          status = start_cmd_timer(THROUGHPUT_CMD_ACK_TIMEOUT_MS);
-          if (status != SL_STATUS_OK) {
-            app_log_error("start_cmd_timer() failed: 0x%08" PRIX32 "\n", status);
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          receiver_state = RECEIVER_STATE_WAIT_FOR_ACK;
-        } else if (tx_error) {
-          tx_error = false;
-          receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
-        }
-        break;
+      receiver_state = RECEIVER_STATE_MEASUREMENT_REPORT_TX_IN_PROGRESS;
+      break;
+    }
 
-      case RECEIVER_STATE_WAIT_FOR_ACK: // -------------------------------------
-        if (cmd_timeout) {
-          cmd_timeout = false;
-          cmd_retransmit_count++;
-          if (cmd_retransmit_count > 50) {
-            app_log_error("No other device available "
-                          "(no ACK after %" PRIu8 " retransmissions)\n",
-                          (uint8_t)50);
-            receiver_state = RECEIVER_STATE_TEARDOWN;
-            break;
-          }
-          receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
+    case RECEIVER_STATE_MEASUREMENT_REPORT_TX_IN_PROGRESS:   // ----------------
+      if (packet_sent) {
+        packet_sent = false;
+        if (sl_rail_start_rx(rail_handle, channel_commands, NULL) != SL_RAIL_STATUS_NO_ERROR) {
+          app_log_error("sl_rail_start_rx() failed\n");
+          receiver_state = RECEIVER_STATE_TEARDOWN;
           break;
         }
-        if (packet_received) {
-          packet_received = false;
-          status = copy_rx_cmd_packet_to_buffer();
-          if (status != SL_STATUS_OK) {
-            app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
-                          status);
-            break;
-          }
-          if ((rx_cmd_buffer[0] != CMD_MAGIC)
-              || (rx_cmd_buffer[1] != CMD_ID_ACK)
-              || (rx_cmd_buffer[2] != last_sent_cmd_id)) {
-            break;
-          }
-          status = stop_cmd_timer();
-          if (status != SL_STATUS_OK) {
-            app_log_error("stop_cmd_timer() failed: 0x%08" PRIX32 "\n", status);
-          }
+        status = start_cmd_timer(THROUGHPUT_CMD_ACK_TIMEOUT_MS);
+        if (status != SL_STATUS_OK) {
+          app_log_error("start_cmd_timer() failed: 0x%08" PRIX32 "\n", status);
           receiver_state = RECEIVER_STATE_TEARDOWN;
+          break;
         }
-        break;
+        receiver_state = RECEIVER_STATE_WAIT_FOR_ACK;
+      } else if (tx_error) {
+        tx_error = false;
+        receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
+      }
+      break;
 
-      case RECEIVER_STATE_TEARDOWN: // -----------------------------------------
-        sl_sleeptimer_delay_millisecond(100);
-        CHIP_Reset();
+    case RECEIVER_STATE_WAIT_FOR_ACK:   // -------------------------------------
+      if (cmd_timeout) {
+        cmd_timeout = false;
+        cmd_retransmit_count++;
+        if (cmd_retransmit_count > 50) {
+          app_log_error("No other device available "
+                        "(no ACK after %" PRIu8 " retransmissions)\n",
+                        (uint8_t)50);
+          receiver_state = RECEIVER_STATE_TEARDOWN;
+          break;
+        }
+        receiver_state = RECEIVER_STATE_SEND_MEASUREMENT_REPORT;
         break;
+      }
+      if (packet_received) {
+        packet_received = false;
+        status = copy_rx_cmd_packet_to_buffer();
+        if (status != SL_STATUS_OK) {
+          app_log_error("copy_rx_cmd_packet_to_buffer() failed: 0x%08" PRIX32 "\n",
+                        status);
+          break;
+        }
+        if ((rx_cmd_buffer[0] != CMD_MAGIC)
+            || (rx_cmd_buffer[1] != CMD_ID_ACK)
+            || (rx_cmd_buffer[2] != last_sent_cmd_id)) {
+          break;
+        }
+        status = stop_cmd_timer();
+        if (status != SL_STATUS_OK) {
+          app_log_error("stop_cmd_timer() failed: 0x%08" PRIX32 "\n", status);
+        }
+        receiver_state = RECEIVER_STATE_TEARDOWN;
+      }
+      break;
 
-      default:
-        break;
-    }
- }
+    case RECEIVER_STATE_TEARDOWN:   // -----------------------------------------
+      sl_sleeptimer_delay_millisecond(100);
+      CHIP_Reset();
+      break;
+
+    default:
+      break;
+  }
+}
 
 #if THROUGHPUT_DEBUG_LOGS_ENABLED == 1
 /******************************************************************************
@@ -1114,7 +1114,7 @@ static sl_status_t copy_rx_cmd_packet_to_buffer()
   rx_packet_handle = sl_rail_get_rx_packet_info(rail_handle,
                                                 SL_RAIL_RX_PACKET_HANDLE_OLDEST_COMPLETE,
                                                 &packet_info);
-  
+
   if (rx_packet_handle == SL_RAIL_RX_PACKET_HANDLE_INVALID) {
     app_log_error("sl_rail_get_rx_packet_info() returned invalid handle\n");
     return SL_STATUS_NOT_FOUND;
@@ -1143,7 +1143,7 @@ static sl_status_t copy_rx_cmd_packet_to_buffer()
     app_log_error("sl_rail_release_rx_packet() failed\n");
     return SL_STATUS_FAIL;
   }
-  
+
   return status;
 }
 
@@ -1170,10 +1170,10 @@ static sl_status_t process_received_packets()
     // in 802.15.4 ACK mode validate the sequence number to avoid counting duplicated packets
     if (ieee802154_settings.ack_enabled) {
       uint8_t seq_num;
-      (void)sl_rail_peek_rx_packet(rail_handle, 
-                                   rx_packet_handle, 
-                                   &seq_num, 
-                                   1, 
+      (void)sl_rail_peek_rx_packet(rail_handle,
+                                   rx_packet_handle,
+                                   &seq_num,
+                                   1,
                                    2 + sl_packet_assistant_get_phr_length());
                                    // MHR_SEQ_NUM_OFFSET + PHR_LENGTH
       if (seq_num != last_received_seq_num) {
@@ -1202,24 +1202,24 @@ static sl_status_t process_received_packets()
 /******************************************************************************
  * Get the measurement payload length (frame length excluding PHR)
  *****************************************************************************/
- static uint16_t get_measurement_payload_length(void)
- {
-    uint16_t frame_length;
-    if (ieee802154_settings.frame_length != 0) {
-      // IEEE 802.15.4 PHY - user set the length via CLI
-      frame_length = ieee802154_settings.frame_length;
-    } else if ((sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) == 0) ||
-              // exception: OFDM returns 1
-               (sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) == 1)) {
-      // IEEE 802.15.4 PHY - user did not set the length
-      frame_length = THROUGHPUT_IEEE802154_DEFAULT_FRAME_LENGTH;
-    } else {
-      // Proprietary fixed-length PHY
-      frame_length = sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) + 1;
-    }
+static uint16_t get_measurement_payload_length(void)
+{
+  uint16_t frame_length;
+  if (ieee802154_settings.frame_length != 0) {
+    // IEEE 802.15.4 PHY - user set the length via CLI
+    frame_length = ieee802154_settings.frame_length;
+  } else if ((sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) == 0)
+             ||// exception: OFDM returns 1
+             (sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) == 1)) {
+    // IEEE 802.15.4 PHY - user did not set the length
+    frame_length = THROUGHPUT_IEEE802154_DEFAULT_FRAME_LENGTH;
+  } else {
+    // Proprietary fixed-length PHY
+    frame_length = sl_rail_set_fixed_length(rail_handle, SL_RAIL_SET_FIXED_LENGTH_INVALID) + 1;
+  }
 
-    return frame_length;
- }
+  return frame_length;
+}
 
 /******************************************************************************
  * IEEE 802.15.4 MHR length for the current addressing / ACK settings.
@@ -1342,8 +1342,8 @@ static sl_status_t create_ieee802154_mac_frame(uint8_t *payload)
   frame_control |= IEEE802154_FCF_DEST_ADDR_SHORT;
 
   uint16_t max_frame_length = (uint16_t)(get_ieee802154_max_frame_length()
-                                        - header_length
-                                        - 4U); // assumed CRC length
+                                         - header_length
+                                         - 4U); // assumed CRC length
 
   if ((frame_length < header_length)
       || (frame_length > max_frame_length)) {
@@ -1378,7 +1378,6 @@ static sl_status_t create_ieee802154_mac_frame(uint8_t *payload)
 
   return SL_STATUS_OK;
 }
-
 
 /******************************************************************************
  * Prepare payload and start TX
@@ -1450,7 +1449,7 @@ static sl_status_t send_command(const uint8_t *payload, uint16_t length)
 
   rail_status = sl_rail_start_tx(rail_handle, channel_commands, SL_RAIL_TX_OPTIONS_DEFAULT, NULL);
   if (rail_status != SL_RAIL_STATUS_NO_ERROR) {
-    app_log_error("sl_rail_start_tx failed: 0x%"PRIX32"\n", rail_status);
+    app_log_error("sl_rail_start_tx failed: 0x%" PRIX32 "\n", rail_status);
     return SL_STATUS_FAIL;
   }
 
@@ -1529,8 +1528,8 @@ static sl_status_t apply_ieee802154_settings(void)
   // 802.15.4g PHYs need the GB868 option enabled after init
   if (sl_packet_assistant_get_phr_length() == 2) {
     status = sl_rail_ieee802154_config_g_options(rail_handle,
-                                                SL_RAIL_IEEE802154_G_OPTION_GB868,
-                                                SL_RAIL_IEEE802154_G_OPTION_GB868);
+                                                 SL_RAIL_IEEE802154_G_OPTION_GB868,
+                                                 SL_RAIL_IEEE802154_G_OPTION_GB868);
     if (status != SL_RAIL_STATUS_NO_ERROR) {
       app_log_error("sl_rail_ieee802154_config_g_options() failed: 0x%" PRIX32 "\n",
                     (uint32_t)status);

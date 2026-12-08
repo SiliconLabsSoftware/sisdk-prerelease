@@ -20,6 +20,10 @@ The host-based sample applications are described in the respective SDK overview 
 The Serial API leverages the Z-Wave Protocol API. The Serial API introduces additional messages related
 to inter-host communications.
 
+> **Note:** SDK upgrades are not supported for this application.
+>
+> To migrate, please create a new project using the latest SDK and manually transfer any changes from the previous project to the new one.
+
 ## PTI Configuration Format
 
 When using Radio Debug Enable Command (0xE7) V2 format with Configuration, the Configuration field contains PTI-specific parameters:

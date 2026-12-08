@@ -26,7 +26,7 @@ provides:
 - name: bluetooth_hci_greybus
 - name: bluetooth_hci_transport
 requires:
-- name: cpc
+- name: greybus_cpc
 - name: bluetooth_hci
 - name: kernel
 conflicts:

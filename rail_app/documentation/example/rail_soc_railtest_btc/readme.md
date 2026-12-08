@@ -1,8 +1,23 @@
 # RAILTest usage for BLE / BT manual measurements
 
-#Known issues and limitations
-- The RAILTest application does not support Energy Management. It stays in EM0 so any power-consumption measurement will be much higher than the values expected in EM1P.
+# Known limitations
+- The Bluetooth Classic (`BTC_*`) RAILtest commands and `sl_rail_btc.h` are only
+  built when the selected device component provides `device_has_btcphy`. Check
+  that the `platform_siwx353` release in your `pkg.slt` provides it for your
+  part; otherwise the BTC commands are not available in the generated project.
+- Debug PRS signals sourced from FRC/MODEM are not available on SIWx353.
 
+# Low-power measurement CLI (optional)
+- When the `sl_rail_util_power_manager_cli` component is available in
+  `rail_library_siwx353`, it adds two RAILtest CLI commands for SIWx353 low-power
+  current measurements: `pmInit` and `pmSleep` (see RAIL library release notes).
+- The SIWx353 RAILtest SLCP does not require that component until it is published
+  in the library package used by your `pkg.slt`.
+## limitations (pmSleep / pmInit when power-manager CLI is enabled)
+- Serial input wakes 'host_wfi' only. 'host_off' and 'host_off_lpw_off' do not restore reliably and a reset is need to exit the sleep mode.
+- Packet reception while the host is powered down is not supported.
+- While the host is powered down only a tone can be transmitted, not a packet.
+- This component has no effect on other device families.
 
 # Purpose/Scope
 
@@ -423,3 +438,24 @@ What each step does:
   seed on both sides.
 - **Continuous TX (RF measurements)**: `BTC_configureContinuousTx 1` for BDR,
   then `BTC_configureContinuousTx 0` to stop.
+
+### Energy Mode testing
+
+```
+setBtcMode 1
+BTC_Init 0x63a96257 0xb0d159e3 0x12
+setPeripheralEnable 0
+pmInit
+setTxTone 1
+pmSleep host_wfi
+```
+
+What each step does:
+
+1. `setBtcMode 1` enables BTC mode and loads the BTC PHY.
+2. `BTC_Init 0x63a96257 0xb0d159e3 0x12` sets the sync word (access code
+   `0xb0d159e3_63a96257`) and `bd_addr[5] = 0x12`.
+3. `setPeripheralEnable 0` disables LEDs and LCD peripherals.
+4. `pmInit` enables the platform and RAIL power managers.
+5. `setTxTone 1` enables CW generation.
+6. `mSleep host_wfi` enters sleep mode (EM1 in that example).
