@@ -28,11 +28,12 @@ Timestamps in the console TS/DELTA columns:
   * Records decoded through the timestamp-less fallback -> synthetic PC
     receive time in microseconds since the decoder started (perf_counter).
 
-Host event ids are link-time addresses of the format strings in .log_fmt. GNU ld
-gives the non-allocated compact .log_fmt a non-zero VMA after the image in
-flash (the value depends on the device flash base); LLD always links
-non-allocated sections at VMA 0, so an LLVM build sends plain section offsets
-(0..size). Both are decoded; see _host_fmt_zero_based().
+Host event ids are link-time addresses of the format strings in .log_fmt /
+log_fmt. Product GCC/IAR compact builds park that section at a fixed
+non-device VMA (0xF0000000, INFO / noload) so host tools can read strings
+from the ELF without programming them. Older LLVM/LLD layouts may still
+link non-allocated .log_fmt at VMA 0 (plain offsets 0..size). Both are
+decoded; see _host_fmt_zero_based().
 
 Use ``--layout nwp`` when the capture contains only NWP timestamp-first records
 (no interleaved host frames).
@@ -713,11 +714,12 @@ def _event_id_in_fmt_range(event_id: int) -> bool:
 def _host_fmt_zero_based() -> bool:
     """True when the host .log_fmt is linked at VMA 0, as LLD does.
 
-    Compact .log_fmt is a non-allocated (INFO) section. GNU ld still gives it
-    the current location counter, a non-zero flash address; LLD always places non-allocated
-    sections at address 0. Host event ids are then plain offsets 0..size, so
-    "inside the .log_fmt range" holds for nearly any small word (0 included)
-    and says nothing about whether a record really starts there.
+    Compact .log_fmt / log_fmt is a non-loadable (INFO / noload) section.
+    Product GCC/IAR templates park it at 0xF0000000. Some LLVM/LLD builds
+    still place non-allocated sections at address 0; host event ids are then
+    plain offsets 0..size, so "inside the .log_fmt range" holds for nearly
+    any small word (0 included) and says nothing about whether a record
+    really starts there.
     """
     return bool(_HOST_FMT_MAX) and _HOST_FMT_MIN == 0
 
@@ -884,32 +886,82 @@ def find_record_sync(buffer: bytearray, fmt: str, max_args: int,
 # -------------------------------------------------------------------------
 # ELF helpers: .log_fmt, _SEGGER_RTT, %s string resolver
 # -------------------------------------------------------------------------
+# Section names that may hold compact format strings (most specific first).
+# GCC uses ``.log_fmt``; IAR uses ``log_fmt`` (or a placement label such as
+# ``logger`` / ``storage_regions`` on older templates).
+_LOG_FMT_SECTION_NAMES = (
+    ".log_fmt",
+    "log_fmt",
+    "logger",
+    "storage_regions",
+)
+
+
+def _iter_log_fmt_sections(elf):
+    """Yield ``(section, name)`` for every candidate log-format section."""
+    seen = set()
+    for candidate in _LOG_FMT_SECTION_NAMES:
+        for idx, sec in enumerate(elf.iter_sections()):
+            if sec.name == candidate and idx not in seen:
+                seen.add(idx)
+                yield sec, sec.name
+    for idx, sec in enumerate(elf.iter_sections()):
+        name = getattr(sec, "name", "") or ""
+        if name.startswith(".log_fmt.") and idx not in seen:
+            seen.add(idx)
+            yield sec, name
+
+
+def _strings_from_log_fmt_blob(data: bytes, base_addr: int) -> Dict[int, str]:
+    """Split a .log_fmt / log_fmt payload on NULs into ``{addr: string}``."""
+    fmt_map: Dict[int, str] = {}
+    n = len(data)
+    i = 0
+    while i < n:
+        if data[i] == 0:
+            i += 1
+            continue
+        start = i
+        while i < n and data[i] != 0:
+            i += 1
+        s = data[start:i].decode("utf-8", errors="replace")
+        fmt_map[base_addr + start] = s
+        i += 1
+    return fmt_map
+
+
 def load_log_fmt_map(out_path: str) -> Tuple[Dict[int, str], int, int]:
-    """Returns (addr -> format string map, section_base, section_end_exclusive)."""
+    """Returns (addr -> format string map, section_base, section_end_exclusive).
+
+    Accepts GCC (``.log_fmt``) and IAR (``log_fmt`` / placement-label) section
+    names. Prefers the first candidate that actually contains string bytes so
+    empty IAR placement shells (e.g. ``storage_regions`` with only NVM) are
+    skipped.
+    """
     try:
         with open(out_path, "rb") as f:
             elf = ELFFile(f)
-            sec = elf.get_section_by_name(".log_fmt")
-            if sec is None:
-                print("Warning: .log_fmt section not found in OUT file.")
+            chosen = None
+            for sec, name in _iter_log_fmt_sections(elf):
+                try:
+                    data = sec.data()
+                except Exception:
+                    continue
+                if not data:
+                    continue
+                base_addr = int(sec["sh_addr"])
+                fmt_map = _strings_from_log_fmt_blob(data, base_addr)
+                if fmt_map:
+                    chosen = (fmt_map, base_addr, base_addr + len(data), name)
+                    break
+            if chosen is None:
+                print("Warning: .log_fmt / log_fmt section not found in OUT file.")
                 return {}, 0, 0
-            base_addr = int(sec["sh_addr"])
-            data = sec.data()
-            n = len(data)
-
-        fmt_map: Dict[int, str] = {}
-        i = 0
-        while i < n:
-            if data[i] == 0:
-                i += 1
-                continue
-            start = i
-            while i < n and data[i] != 0:
-                i += 1
-            s = data[start:i].decode("utf-8", errors="replace")
-            fmt_map[base_addr + start] = s
-            i += 1
-        return fmt_map, base_addr, base_addr + n
+            fmt_map, base_addr, end_addr, name = chosen
+            if name not in (".log_fmt",):
+                print(f"Note: using ELF section '{name}' for compact format strings "
+                      f"(base 0x{base_addr:08X}).")
+            return fmt_map, base_addr, end_addr
     except Exception as e:
         print(f"ERROR: Failed to load format strings from {out_path}: {e}")
         return {}, 0, 0

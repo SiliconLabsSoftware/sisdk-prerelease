@@ -591,12 +591,12 @@ SECTIONS
   __data_start__ = ADDR(.data);
   __data_end__ = ADDR(.data) + SIZEOF(.data);
 
+{#-
+  Compact / SystemView place .log_fmt in the 0xF0000000 INFO window below.
+  Non-compact formatted builds still keep strings in RAM readonly.
+#}
 {%- if log_section_enable %}
-{%- if log_compact_output_enable %}
-  .log_fmt (NOLOAD) : {
-    KEEP(*(.log_fmt*))
-  } > RAM :empty
-{%- else %}
+{%- if not log_compact_output_enable %}
   .log_fmt : {
     KEEP(*(.log_fmt*))
   } > RAM :readonly
@@ -715,6 +715,23 @@ heap_size = heap_limit - __HeapBase;
   .uts (NOLOAD) : {
     KEEP(*(.upgradable_tokens*))
   } > DUMMY :dummy_seg
+
+
+{#-
+  Formatted logging never places strings in .log_fmt; only compact /
+  SystemView use this section (via sl_printf_common).
+#}
+{%- if log_section_enable %}
+{%- if log_compact_output_enable %}
+  /* Keep compact format strings in the ELF for host decode, but do not load
+   * them into flash (INFO section at a fixed non-device address). */
+  .log_fmt 0xF0000000 (INFO) :
+  {
+    __start_log_fmt = ABSOLUTE(.);
+    KEEP(*(.log_fmt*))
+  }
+{%- endif %}
+{%- endif %}
 
   /* Static secure tokens reserve flash memory at the end of the flash */
   linker_static_secure_tokens_end = __main_flash_end__;

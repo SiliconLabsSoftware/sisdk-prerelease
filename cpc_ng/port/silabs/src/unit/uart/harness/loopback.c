@@ -36,11 +36,10 @@
 
 #include "sl_iostream.h"
 #include "sl_iostream_handles.h"
-#include "sl_iostream_init_eusart_instances.h"
 
 #include "loopback.h"
 
-#define CPC_DRV_UART_TEST_INJECTOR_IOSTREAM_HANDLE sl_iostream_exp_2_handle
+#define CPC_DRV_UART_TEST_INJECTOR_IOSTREAM_HANDLE sl_iostream_exp_ci_handle
 
 typedef struct {
   sl_iostream_t *injector;

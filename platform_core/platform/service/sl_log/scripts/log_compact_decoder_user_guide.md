@@ -1,9 +1,9 @@
 # Log compact decoder (`log_compact_decoder.py`)
 
-Host-side tool for **real-time decoding** of SL Log **compact binary** output (`sl_log_event_t` / `sl_log_entry_t`) from UART (VCOM) or SEGGER RTT. Format strings are resolved from the `.log_fmt` ELF section in your build artifacts—not from Flash at runtime.
+Host-side tool for **real-time decoding** of SL Log **compact binary** output (`sl_log_event_t` / `sl_log_entry_t`) from UART (VCOM) or SEGGER RTT. Format strings are resolved from the ELF compact-string section (GCC: `.log_fmt`; IAR: `log_fmt`) in your build artifacts—not from Flash at runtime.
 
 ```text
-platform/service/sl_di/scripts/log_compact_decoder.py
+platform/service/sl_log/scripts/log_compact_decoder.py
 platform/service/sl_log/scripts/log_compact_decoder_user_guide.md
 ```
 
@@ -26,7 +26,7 @@ Optional:
 
 | Argument | Required | Notes |
 |----------|----------|--------|
-| `--app-out` | **Yes** | Host application ELF (`.out` / `.axf`) built with compact logging (Cortex-M4, M33 or M55). Contains `.log_fmt` for core 0. Also used for RTT control-block lookup and `%s` string resolution. Aliases: `--m4-out`, `--out`, `--axf`. |
+| `--app-out` | **Yes** | Host application ELF (`.out` / `.axf`) built with compact logging (Cortex-M4, M33 or M55). Contains `.log_fmt` / `log_fmt` for core 0. Also used for RTT control-block lookup and `%s` string resolution. Aliases: `--m4-out`, `--out`, `--axf`. |
 | `--port` | **Yes** (UART only) | Serial port for the board VCOM, e.g. `COM4` (Windows), `/dev/ttyACM0` (Linux), `/dev/tty.usbmodem*` (macOS). Not used with `--source rtt`. |
 
 ## Optional arguments (common)
@@ -39,8 +39,8 @@ Optional:
 | `--layout` | `auto` (default): timestamped host `sl_log_event_t` (`timestamp` + `epoch` + `event_id` + args) and 28-byte NWP records. `nwp`: NWP records only (no host frames in the capture). |
 | `--source` | `uart` (default) or `rtt`. |
 | `--log-file` | Mirror decoded output to a file. |
-| `--list-formats` | Dump `.log_fmt` addresses and strings from `--app-out` / `--nwp-out`, then exit (no UART/RTT). |
-| `--nwp-out` | NWP / captive-core ELF with `.log_fmt` (e.g. `nwp_logging_fw.out`) for core 1 Wi‑Fi/BLE logs. Omit if you only care about host logs. Aliases: `--ta-out`, `--noload`. |
+| `--list-formats` | Dump compact format-string addresses from `--app-out` / `--nwp-out`, then exit (no UART/RTT). |
+| `--nwp-out` | NWP / captive-core ELF with `.log_fmt` / `log_fmt` (e.g. `nwp_logging_fw.out`) for core 1 Wi‑Fi/BLE logs. Omit if you only care about host logs. Aliases: `--ta-out`, `--noload`. |
 
 Run `python log_compact_decoder.py --help` for RTT-specific flags (`--device`, `--rtt-channel`, etc.).
 
@@ -86,11 +86,11 @@ Each record is an `sl_log_event_t`: `uint32 timestamp` + `uint32 epoch` + `event
 
 Firmware from SDKs that predate the `epoch` field has a 32-bit timestamp. Those records still decode, but without their firmware time: TS/DELTA show the PC receive time instead.
 
-### GCC and LLVM builds
+### GCC, IAR, and LLVM builds
 
-Event IDs are the link-time addresses of the format strings in `.log_fmt`. For flash builds, compact logging keeps `.log_fmt` out of the image as a non-allocated section. GNU ld still assigns it a non-zero address after the image in flash; the value depends on the device flash base. LLD always links non-allocated sections at address `0`, so an LLVM build sends section offsets as event IDs. RAM builds place `.log_fmt` in RAM, and both linkers give it a RAM address.
+Event IDs are the link-time addresses of the format strings in the compact string section (GCC: `.log_fmt`; IAR: `log_fmt`). Product flash/RAM compact builds park that section at a fixed non-device VMA **`0xF0000000`** as a non-loadable ELF section (GCC `INFO` / IAR `noload`), so host tools can resolve strings without programming them into the image. Some LLVM/LLD builds still link non-allocated `.log_fmt` at address `0`, so event IDs are plain section offsets. Older non-compact formatted paths may keep strings in normal `.rodata` / RAM readonly instead.
 
-The decoder reads the base address from `--app-out` and handles all of these; it prints `Host .log_fmt is linked at address 0 (LLVM/LLD build)` when it applies. For such a build, `--app-out` must be the ELF of the firmware on the board: event IDs are matched on exact format-string addresses, so records from a different build are dropped instead of shown as `<Unknown Event>`.
+The decoder reads the base address from `--app-out` (and accepts both `.log_fmt` and `log_fmt` section names); it prints `Host .log_fmt is linked at address 0 (LLVM/LLD build)` when the zero-based case applies. For such a build, `--app-out` must be the ELF of the firmware on the board: event IDs are matched on exact format-string addresses, so records from a different build are dropped instead of shown as `<Unknown Event>`.
 
 With either toolchain, a `%s` argument is resolved only when it points to a constant string in the ELF. A pointer to a RAM buffer (for example one filled with `snprintf`) is printed as its address.
 

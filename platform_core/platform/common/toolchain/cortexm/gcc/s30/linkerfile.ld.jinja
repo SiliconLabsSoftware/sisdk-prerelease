@@ -869,15 +869,20 @@ heap_size = heap_limit - __HeapBase;
     KEEP(*(.upgradable_tokens*))
   } > DUMMY :dummy_seg
 
+{#-
+  Formatted logging never places strings in .log_fmt (SL_PRINT_FMT_* /
+  sl_log_vprint_target_ex use normal .rodata). Only compact / SystemView
+  emits via sl_printf_common into this section.
+#}
 {%- if log_section_enable %}
 {%- if log_compact_output_enable %}
-  .log_fmt (INFO) : {
+  /* Keep compact format strings in the ELF for host decode, but do not load
+   * them into flash (INFO section at a fixed non-device address). */
+  .log_fmt 0xF0000000 (INFO) :
+  {
+    __start_log_fmt = ABSOLUTE(.);
     KEEP(*(.log_fmt*))
-  } > FLASH :empty
-{%- else %}
-  .log_fmt : {
-    KEEP(*(.log_fmt*))
-  } > FLASH :readonly
+  }
 {%- endif %}
 {%- endif %}
 

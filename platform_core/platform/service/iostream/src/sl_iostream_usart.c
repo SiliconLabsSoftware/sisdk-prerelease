@@ -372,12 +372,6 @@ static sl_status_t usart_suspend(const void *context)
   const sl_iostream_usart_context_t *usart_context = (const sl_iostream_usart_context_t *)uart_ctx;
   sl_status_t status;
 
-  // FIFO/shifter only. TX DMA backlog is rejected in sli_iostream_uart_suspend_context().
-  if ((usart_context->usart->STATUS & USART_STATUS_TXENS) != 0U
-      && (usart_context->usart->STATUS & USART_STATUS_TXC) == 0U) {
-    return SL_STATUS_BUSY;
-  }
-
   status = sli_iostream_dmadrv_pause_transfer(uart_ctx->rx_dma.channel);
   if (status != SL_STATUS_OK) {
     return status;
@@ -386,6 +380,8 @@ static sl_status_t usart_suspend(const void *context)
   NVIC_DisableIRQ(uart_ctx->uart_periph->rx_irq_number);
   USART_IntDisable(usart_context->usart, USART_IF_RXDATAV);
 
+  // Once the route is removed, each pad follows its GPIO state.
+  GPIO->USARTROUTE[USART_NUM(usart_context->usart)].ROUTEEN = 0U;
   USART_Enable(usart_context->usart, usartDisable);
 
   return SL_STATUS_OK;
@@ -402,6 +398,12 @@ static sl_status_t usart_resume(const void *context)
 
   CMU_ClockEnable(usart_context->clock, true);
   USART_Enable(usart_context->usart, usartEnable);
+
+  // TX, RX and RTS routes return while the peripheral is enabled and TX is idle (high).
+  // Same route enables as sl_iostream_usart_init().
+  bool rts = (usart_context->flags & SLI_IOSTREAM_UART_FLAG_RTS) != 0U;
+  GPIO->USARTROUTE_SET[USART_NUM(usart_context->usart)].ROUTEEN = GPIO_USART_ROUTEEN_TXPEN | GPIO_USART_ROUTEEN_RXPEN
+                                                                  | (rts ? GPIO_USART_ROUTEEN_RTSPEN : 0U);
 
   status = sli_iostream_dmadrv_resume_transfer(uart_ctx->rx_dma.channel);
   if (status != SL_STATUS_OK) {

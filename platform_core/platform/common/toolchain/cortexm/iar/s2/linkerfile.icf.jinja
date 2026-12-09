@@ -175,9 +175,6 @@ define block application with fixed order
 {
   readonly section .intvec,
   readonly
-{%- if log_section_enable %}
-  , readonly section log_fmt
-{%- endif %}
 };
 
 define block text_application_ram with alignment = {{ram_code_alignment}}
@@ -288,6 +285,23 @@ place at end of MAIN_FLASH_region {
   block Veneer$$CMSE
 {%- endif %}
 };
+
+{%- if log_section_enable %}
+{%- if log_compact_output_enable %}
+/* Keep compact format strings in the ELF for host decode, but do not load
+ * them into flash (noload at 0xF0000000; same fixed window as GCC INFO). */
+/* Noload ELF window only (not device memory). Keep large like GCC INFO. */
+define symbol LOG_FMT_NOLOAD_SIZE = 1M;
+define exported symbol __start_log_fmt = 0xF0000000;
+keep { readonly section log_fmt };
+define region LOG_FMT_NOLOAD_REGION = mem:[from 0xF0000000 size LOG_FMT_NOLOAD_SIZE];
+"log_fmt":
+place noload at start of LOG_FMT_NOLOAD_REGION
+{
+  readonly section log_fmt
+};
+{%- endif %}
+{%- endif %}
 
 "application_ram":
 place at start of RAM_region {

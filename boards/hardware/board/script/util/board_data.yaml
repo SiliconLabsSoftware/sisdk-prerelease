@@ -542,6 +542,9 @@ brd4414a:
 brd4415a:
   hfxo_ctune: 120
   lfxo_ctune: 37
+brd4418a:
+  hfxo_ctune: 80
+  lfxo_ctune: 38
 brd4419a:
   hfxo_ctune: 80
   lfxo_ctune: 38

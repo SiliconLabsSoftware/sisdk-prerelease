@@ -402,12 +402,12 @@ SECTIONS
   ASSERT((__data_start__ % 4) == 0, "Data section needs to be word-aligned in VMA")
   ASSERT((__data_end__ % 4) == 0, "Data section needs to be word-multiple sized")
 
+{#-
+  Compact / SystemView place .log_fmt in the 0xF0000000 INFO window below.
+  Non-compact formatted builds still keep strings in RAM readonly.
+#}
 {%- if log_section_enable %}
-{%- if log_compact_output_enable %}
-  .log_fmt (NOLOAD) : {
-    KEEP(*(.log_fmt*))
-  } > RAM :empty
-{%- else %}
+{%- if not log_compact_output_enable %}
   .log_fmt : {
     KEEP(*(.log_fmt*))
   } > RAM :readonly
@@ -470,6 +470,23 @@ heap_size = heap_limit - __HeapBase;
   .uts (NOLOAD) : {
     KEEP(*(.upgradable_tokens*))
   } > DUMMY :dummy_seg
+
+
+{#-
+  Formatted logging never places strings in .log_fmt; only compact /
+  SystemView use this section (via sl_printf_common).
+#}
+{%- if log_section_enable %}
+{%- if log_compact_output_enable %}
+  /* Keep compact format strings in the ELF for host decode, but do not load
+   * them into flash (INFO section at a fixed non-device address). */
+  .log_fmt 0xF0000000 (INFO) :
+  {
+    __start_log_fmt = ABSOLUTE(.);
+    KEEP(*(.log_fmt*))
+  }
+{%- endif %}
+{%- endif %}
 
   linker_nvm_end = __main_flash_end__;
   linker_nvm_begin = linker_nvm_end - SIZEOF(.nvm);

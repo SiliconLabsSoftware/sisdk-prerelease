@@ -203,8 +203,12 @@ sl_status_t sl_cpc_drv_instances_init(void)
     .pins = {
       .tx = { SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_TX_PORT, SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_TX_PIN },
       .rx = { SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_RX_PORT, SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_RX_PIN },
+#if defined(SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_CTS_PORT)
       .cts = { SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_CTS_PORT, SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_CTS_PIN },
+#endif
+#if defined(SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_RTS_PORT)
       .rts = { SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_RTS_PORT, SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_RTS_PIN },
+#endif
     },
     .baudrate = SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_BAUDRATE,
     .flow_control = SL_CPC_DRV_UART_EUSART_{{ instance|upper }}_FLOW_CONTROL,
@@ -218,8 +222,12 @@ sl_status_t sl_cpc_drv_instances_init(void)
     .pins = {
       .tx = { SL_CPC_DRV_UART_USART_{{ instance|upper }}_TX_PORT, SL_CPC_DRV_UART_USART_{{ instance|upper }}_TX_PIN },
       .rx = { SL_CPC_DRV_UART_USART_{{ instance|upper }}_RX_PORT, SL_CPC_DRV_UART_USART_{{ instance|upper }}_RX_PIN },
+#if defined(SL_CPC_DRV_UART_USART_{{ instance|upper }}_CTS_PORT)
       .cts = { SL_CPC_DRV_UART_USART_{{ instance|upper }}_CTS_PORT, SL_CPC_DRV_UART_USART_{{ instance|upper }}_CTS_PIN },
+#endif
+#if defined(SL_CPC_DRV_UART_USART_{{ instance|upper }}_RTS_PORT)
       .rts = { SL_CPC_DRV_UART_USART_{{ instance|upper }}_RTS_PORT, SL_CPC_DRV_UART_USART_{{ instance|upper }}_RTS_PIN },
+#endif
     },
     .baudrate = SL_CPC_DRV_UART_USART_{{ instance|upper }}_BAUDRATE,
     .flow_control = SL_CPC_DRV_UART_USART_{{ instance|upper }}_FLOW_CONTROL,

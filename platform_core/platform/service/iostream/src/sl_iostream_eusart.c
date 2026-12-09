@@ -119,6 +119,16 @@
 #define EUSART_HWFC_CTS_RTS     SL_HAL_EUSART_HW_FLOW_CONTROL_CTS_RTS
 #endif
 
+#if defined(SL_CATALOG_POWER_MANAGER_PRESENT)
+#if defined(EUART_COUNT) && (EUART_COUNT > 0)
+#define EUSART_ROUTEEN(ctx)     (GPIO->EUARTROUTE->ROUTEEN)
+#define EUSART_ROUTEEN_SET(ctx) (GPIO->EUARTROUTE_SET->ROUTEEN)
+#else
+#define EUSART_ROUTEEN(ctx)     (GPIO->EUSARTROUTE[(ctx)->port_index].ROUTEEN)
+#define EUSART_ROUTEEN_SET(ctx) (GPIO->EUSARTROUTE_SET[(ctx)->port_index].ROUTEEN)
+#endif
+#endif
+
 /*******************************************************************************
  **************************   LOCAL VARIABLES   ********************************
  ******************************************************************************/
@@ -719,8 +729,8 @@ static sl_status_t eusart_deinit(void *context)
   // Disable EUSART Clock
   sl_clock_manager_disable_bus_clock(eusart_context->bus_clock);
 
-  #if defined(SL_CATALOG_POWER_MANAGER_PRESENT)
-  // Subscribe to notification to re-enable eusart after deepsleep.
+#if defined(SL_CATALOG_POWER_MANAGER_PRESENT)
+  // Unsubscribe from  notifications and hooks.
   sl_slist_remove(&eusart_stream_list, &eusart_context->node);
   if (eusart_stream_list == NULL) {
     sl_power_manager_unsubscribe_em_transition_event(&on_power_manager_event_handle);
@@ -742,12 +752,6 @@ static sl_status_t eusart_suspend(const void *context)
   EUSART_TypeDef *eusart_periph = sl_device_peripheral_eusart_get_base_addr(eusart_context->eusart);
   sl_status_t status;
 
-  // FIFO/shifter only. TX DMA backlog is rejected in sli_iostream_uart_suspend_context().
-  if ((eusart_periph->EN & EUSART_EN_EN) != 0U
-      && (EUSART_STATUS_GET(eusart_periph) & _EUSART_STATUS_TXC_MASK) == 0U) {
-    return SL_STATUS_BUSY;
-  }
-
   status = sli_iostream_dmadrv_pause_transfer(uart_ctx->rx_dma.channel);
   if (status != SL_STATUS_OK) {
     return status;
@@ -760,6 +764,8 @@ static sl_status_t eusart_suspend(const void *context)
   (void)sl_gpio_latch_peripheral_pins(eusart_context->eusart);
 #endif
 
+  // Once the route is removed, each pad follows its GPIO state.
+  EUSART_ROUTEEN(eusart_context) = 0U;
   EUSART_DISABLE(eusart_periph);
 
   return SL_STATUS_OK;
@@ -777,6 +783,18 @@ static sl_status_t eusart_resume(const void *context)
 
   sl_clock_manager_enable_bus_clock(eusart_context->bus_clock);
   EUSART_ENABLE(eusart_periph);
+
+  // Replicate the route enables set by eusart_init(), which only changes at init. The RTS
+  // route bit follows the CTS flag there, so it does here too to keep the same state.
+  // TX and RTS routes return while the peripheral is enabled and TX is idle (high).
+  bool rts_route = (eusart_context->flags & SLI_IOSTREAM_UART_FLAG_CTS) != 0U;
+#if defined(EUART_COUNT) && (EUART_COUNT > 0)
+  uint32_t route_enable = GPIO_EUART_ROUTEEN_TXPEN | (rts_route ? GPIO_EUART_ROUTEEN_RTSPEN : 0U);
+#else
+  uint32_t route_enable = GPIO_EUSART_ROUTEEN_TXPEN | GPIO_EUSART_ROUTEEN_RXPEN
+                          | (rts_route ? GPIO_EUSART_ROUTEEN_RTSPEN : 0U);
+#endif
+  EUSART_ROUTEEN_SET(eusart_context) = route_enable;
 
   status = sli_iostream_dmadrv_resume_transfer(uart_ctx->rx_dma.channel);
   if (status != SL_STATUS_OK) {
