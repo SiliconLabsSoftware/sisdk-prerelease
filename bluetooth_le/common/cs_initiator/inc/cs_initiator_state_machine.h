@@ -30,6 +30,10 @@
 #ifndef CS_INITIATOR_STATE_MACHINE_H
 #define CS_INITIATOR_STATE_MACHINE_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -60,4 +64,5 @@ sl_status_t initiator_state_machine_event_handler(cs_initiator_t *initiator,
 }
 #endif
 
+/** @} (end addtogroup cs_initiator) */
 #endif // CS_INITIATOR_STATE_MACHINE_H

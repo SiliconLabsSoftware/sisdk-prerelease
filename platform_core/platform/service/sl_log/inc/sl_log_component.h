@@ -35,6 +35,11 @@
 #include "sl_log_helper.h"
 
 /***************************************************************************//**
+ * @addtogroup sl_log
+ * @{
+ ******************************************************************************/
+
+/***************************************************************************//**
  * @addtogroup sl_log_component Component-Scoped Logging
  * @brief Per-component compile-time and optional runtime log filtering.
  *
@@ -130,5 +135,6 @@
   } while (0)
 
 /** @} (end addtogroup sl_log_component) */
+/** @} (end addtogroup sl_log) */
 
 #endif /* SL_LOG_COMPONENT_H */

@@ -31,6 +31,10 @@
 #ifndef HOST_COMM_H
 #define HOST_COMM_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 #include "sl_component_catalog.h"
 
@@ -152,4 +156,5 @@ int32_t host_comm_rx(uint32_t len, uint8_t *data);
  *****************************************************************************/
 int32_t host_comm_peek(void);
 
+/** @} (end addtogroup host_ncp) */
 #endif // HOST_COMM_H

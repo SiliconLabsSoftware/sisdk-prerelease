@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_PERIPHERAL_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_peripheral
+ * @addtogroup bluetooth_peer_manager_peripheral
  * @{
  **************************************************************************************************/
 
@@ -132,5 +132,5 @@ sl_status_t sl_bt_peer_manager_peripheral_stop_advertising(uint8_t advertising_h
  *****************************************************************************/
 sl_status_t sl_bt_peer_manager_peripheral_close_connection(uint8_t conn_handle);
 
-/** @} (end addtogroup sl_bt_peer_manager_peripheral) */
+/** @} (end addtogroup bluetooth_peer_manager_peripheral) */
 #endif // SL_BT_PEER_MANAGER_PERIPHERAL_H

@@ -30,6 +30,11 @@
 #ifndef SL_BT_CBAP_CONFIG_H
 #define SL_BT_CBAP_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup cbap
+ * @{
+ **************************************************************************************************/
 /// The device presents its own certificates to prove itself.
 #define SL_BT_CBAP_ROLE_PROVER    (1 << 0)
 /// The device validates the certificates of the remote device.
@@ -97,4 +102,5 @@
   "SL_BT_CBAP_ROLE_VERIFIER or SL_BT_CBAP_ROLE_FULL!"
 #endif
 
+/** @} (end addtogroup cbap) */
 #endif // SL_BT_CBAP_CONFIG_H

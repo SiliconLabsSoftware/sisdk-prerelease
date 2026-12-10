@@ -1199,8 +1199,10 @@ sl_status_t sl_log_flush(void)
   } else {
     return SL_STATUS_BUSY;
   }
-#endif
   return SL_STATUS_OK;
+#else
+  return SL_STATUS_OK;
+#endif
 }
 /**
  * @brief Set the runtime log level filter

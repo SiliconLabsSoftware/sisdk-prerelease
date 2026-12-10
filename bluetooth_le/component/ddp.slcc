@@ -17,6 +17,7 @@ requires:
 - name: sl_common
 - name: component_catalog
 - name: board_control
+- name: sleeptimer
 - name: ddp_execution
 recommends:
 - id: ddp_ram_execution

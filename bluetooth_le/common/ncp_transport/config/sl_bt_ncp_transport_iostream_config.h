@@ -34,7 +34,7 @@
 #include "sl_iostream.h"
 
 /***********************************************************************************************//**
- * @addtogroup bluetooth_ncp_transport
+ * @addtogroup bluetooth_ncp_transport_iostream
  * @{
  **************************************************************************************************/
 
@@ -120,6 +120,6 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup bluetooth_ncp_transport) */
+/** @} (end addtogroup bluetooth_ncp_transport_iostream) */
 
 #endif // SL_BT_NCP_TRANSPORT_IOSTREAM_CONFIG_H

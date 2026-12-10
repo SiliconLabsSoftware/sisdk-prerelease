@@ -32,7 +32,7 @@
 #define SL_BT_NCP_TRANSPORT_CPC_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup bluetooth_ncp_transport
+ * @addtogroup bluetooth_ncp_transport_cpc
  * @{
  **************************************************************************************************/
 
@@ -73,6 +73,6 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup bluetooth_ncp_transport) */
+/** @} (end addtogroup bluetooth_ncp_transport_cpc) */
 
 #endif // SL_BT_NCP_TRANSPORT_CPC_CONFIG_H

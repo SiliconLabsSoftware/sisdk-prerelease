@@ -971,7 +971,7 @@ struct_sl_bt_ead_key_material_s._fields_ = [
     ('iv', sl_bt_ead_iv_t),
 ]
 
-esl_address_t = uint16_t# esl_tag_core.h: 45
+esl_address_t = uint16_t# esl_tag_core.h: 50
 
 # esl_key_lib.h: 53
 class struct_db_handle_s(Structure):

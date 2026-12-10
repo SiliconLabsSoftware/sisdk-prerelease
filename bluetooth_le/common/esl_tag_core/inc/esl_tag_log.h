@@ -29,6 +29,11 @@
  ******************************************************************************/
 #ifndef ESL_CORE_LOG_H
 #define ESL_CORE_LOG_H
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_core
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include "sl_component_catalog.h"
 
@@ -113,4 +118,5 @@ void sli_bt_esl_assert_func(const char *func,
   ((e) ? ((void)0) : (sli_bt_esl_assert_func(__func__, __FILE__, #e, __LINE__)))
 #endif // NDEBUG && !SL_CATALOG_ESL_TAG_CLI_TEST_HARNESS_PRESENT
 
+/** @} (end addtogroup esl_tag_core) */
 #endif // ESL_CORE_LOG_H

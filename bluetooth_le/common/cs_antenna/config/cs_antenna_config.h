@@ -30,6 +30,11 @@
 #ifndef CS_ANTENNA_CONFIG_H
 #define CS_ANTENNA_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup cs_antenna
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> CS Antenna configuration
@@ -55,4 +60,5 @@
 
 // </h>
 
+/** @} (end addtogroup cs_antenna) */
 #endif // CS_ANTENNA_CONFIG_H

@@ -29,6 +29,10 @@
 #ifndef HOST_COMM_COMMON_H
 #define HOST_COMM_COMMON_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 #include "host_comm_ringbuf.h"
 #include "sl_status.h"
 #include <pthread.h>
@@ -141,4 +145,5 @@ sl_status_t host_comm_threads_create(pthread_t *thread_rx,
                                      host_comm_recv_ctx_t *recv_ctx,
                                      host_comm_send_ctx_t *send_ctx);
 
+/** @} (end addtogroup host_ncp) */
 #endif // HOST_COMM_COMMON_H

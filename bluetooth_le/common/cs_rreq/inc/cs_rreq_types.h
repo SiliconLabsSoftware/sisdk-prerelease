@@ -30,6 +30,10 @@
 #ifndef CS_RREQ_TYPES_H
 #define CS_RREQ_TYPES_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include <stdbool.h>
 #include "sl_bt_api.h"
@@ -206,4 +210,5 @@ typedef union {
   } evt_enable_completed;                  // Payload for RREQ_EVT_ENABLE_COMPLETED
 } sm_evt_data_t;
 
+/** @} (end addtogroup cs_rreq) */
 #endif // CS_RREQ_TYPES_H

@@ -30,6 +30,11 @@
 #ifndef BLE_PEER_MANAGER_COMMON_CONFIG_COMPAT_H
 #define BLE_PEER_MANAGER_COMMON_CONFIG_COMPAT_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_peer_manager_common
+ * @{
+ **************************************************************************************************/
 // Pull in the original config so any user-customised BLE_PEER_MANAGER_*
 // overrides are applied before we map them to the new SL_BT_PEER_MANAGER_* names.
 #include "ble_peer_manager_common_config.h"
@@ -51,4 +56,5 @@
   #define SL_BT_PEER_MANAGER_COMMON_TIMEOUT_GATT_MS BLE_PEER_MANAGER_COMMON_TIMEOUT_GATT_MS
 #endif
 
+/** @} (end addtogroup bluetooth_peer_manager_common) */
 #endif // BLE_PEER_MANAGER_COMMON_CONFIG_COMPAT_H

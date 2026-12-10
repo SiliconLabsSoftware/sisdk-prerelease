@@ -51,11 +51,27 @@
  *     silent failure mode that needs filling in later.
  *   - "Send" / "write" paths discard their inputs via (void)cast to suppress
  *     unused-parameter warnings on the no-op build path.
+ *   - sli_log_assert_implementation is the exception: under log_none it must
+ *     halt (while-loop, no print) so SL_LOG_*_ASSERT failures are not silent.
+ *     This weak body is selected only when log_none is used (no strong override
+ *     from sl_log.c). EFM_ASSERT / assertEFM are unchanged by this file.
+ *     Marked noinline (GCC/Clang/LLVM and IAR) so LTO does not duplicate the
+ *     spin at every assert call site. Flash: ~2 B once for the handler under
+ *     LTO; ~6-8 B per call edge; +0 if assert macros are unused / GC'd.
+ *     The full log component provides a strong override with print/BKPT.
  *
  * Reviewers / static analyzers flagging individual bodies as "empty method"
  * or "incomplete implementation" should treat this header as the rationale
- * for the entire file.
+ * for the entire file (except the assert halt noted above).
  ******************************************************************************/
+
+#if defined(__ICCARM__)
+  #define SLI_LOG_ASSERT_NOINLINE   _Pragma("inline=never")
+#elif defined(__GNUC__) || defined(__clang__)
+  #define SLI_LOG_ASSERT_NOINLINE   __attribute__((noinline))
+#else
+  #define SLI_LOG_ASSERT_NOINLINE
+#endif
 
 SL_WEAK void sl_log_init_stage1(void) {
   /* Intentionally empty. sl_log_init_stage1() is called from sl_main before
@@ -302,8 +318,15 @@ SL_WEAK sl_log_ring_buffer_t *sl_log_get_ring_buffer_config(void){
   return (void*)0;
 }
 
-SL_WEAK void sli_log_assert_implementation(const char* string_value){
+SLI_LOG_ASSERT_NOINLINE
+SL_WEAK void sli_log_assert_implementation(const char* string_value)
+{
   (void)string_value;
+  /* log_none: halt on assert. Full log overrides this with print/BKPT/spin. */
+  while (true) {
+    /* Intentionally empty: spin here so a debugger can be attached to inspect
+     * the call site that triggered the failed assertion. */
+  }
 }
 
 SL_WEAK void sl_log_vprint_target_ex(uint32_t options, const char *fmt, va_list ap) {

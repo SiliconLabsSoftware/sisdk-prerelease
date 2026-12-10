@@ -30,8 +30,13 @@
 #ifndef IOSTREAM_BGAPI_TRACE_H
 #define IOSTREAM_BGAPI_TRACE_H
 
+/***********************************************************************************************//**
+ * @addtogroup iostream_bgapi_trace
+ * @{
+ **************************************************************************************************/
 #include "sl_iostream.h"
 
 extern sl_iostream_t *iostream_bgapi_trace_handle;
 
+/** @} (end addtogroup iostream_bgapi_trace) */
 #endif /* IOSTREAM_BGAPI_TRACE_H */

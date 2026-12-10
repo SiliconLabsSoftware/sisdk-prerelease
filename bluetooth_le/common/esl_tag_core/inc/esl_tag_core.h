@@ -29,6 +29,11 @@
  ******************************************************************************/
 #ifndef ESL_CORE_H
 #define ESL_CORE_H
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_core
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include <stdbool.h>
 #include "sl_bt_api.h"
@@ -318,4 +323,5 @@ void esl_core_init_hook(void);
  * @note: Writing a blocking code for this function is not recommended.
  *****************************************************************************/
 void esl_core_shutdown_hook(void);
+/** @} (end addtogroup esl_tag_core) */
 #endif // ESL_CORE_H

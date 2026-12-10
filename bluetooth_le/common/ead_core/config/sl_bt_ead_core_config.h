@@ -30,6 +30,11 @@
 #ifndef EAD_CORE_CONFIG_H
 #define EAD_CORE_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup ead_core
+ * @{
+ **************************************************************************************************/
 #define SL_BT_EAD_CORE_USE_PSA_ACC  0
 
 #define SL_BT_EAD_CORE_USE_RADIOAES 1
@@ -49,4 +54,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup ead_core) */
 #endif // EAD_CORE_CONFIG_H

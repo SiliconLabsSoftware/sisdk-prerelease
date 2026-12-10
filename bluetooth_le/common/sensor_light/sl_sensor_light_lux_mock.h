@@ -32,7 +32,7 @@
 #define SL_SENSOR_LIGHT_LUX_MOCK_H
 
 /***********************************************************************************************//**
- * @addtogroup sensor_light
+ * @addtogroup sensor_light_lux_mock
  * @{
  **************************************************************************************************/
 
@@ -51,5 +51,5 @@ void sl_sensor_light_set(float lux, float uvi);
  *****************************************************************************/
 void sl_sensor_lux_set(float lux);
 
-/** @} (end addtogroup sensor_light) */
+/** @} (end addtogroup sensor_light_lux_mock) */
 #endif // SL_SENSOR_LIGHT_LUX_MOCK_H

@@ -31,6 +31,10 @@
 #ifndef CS_INITIATOR_CLIENT_H
 #define CS_INITIATOR_CLIENT_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator_client
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -397,4 +401,5 @@ sl_status_t cs_initiator_validate_subevent_length(uint32_t min_subevent_len_us,
 };
 #endif
 
+/** @} (end addtogroup cs_initiator_client) */
 #endif // CS_INITIATOR_CLIENT_H

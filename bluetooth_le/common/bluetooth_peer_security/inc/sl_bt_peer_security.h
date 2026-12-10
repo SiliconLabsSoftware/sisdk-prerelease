@@ -31,7 +31,7 @@
 #define SL_BT_PEER_SECURITY_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_security
+ * @addtogroup bluetooth_peer_security
  * @{
  **************************************************************************************************/
 
@@ -65,5 +65,5 @@ sl_status_t sl_bt_peer_security_send_confirmation(bool confirm);
  *****************************************************************************/
 void sl_bt_peer_security_on_event(uint8_t handle);
 
-/** @} (end addtogroup sl_bt_peer_security) */
+/** @} (end addtogroup bluetooth_peer_security) */
 #endif // SL_BT_PEER_SECURITY_H

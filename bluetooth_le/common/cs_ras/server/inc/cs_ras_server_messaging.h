@@ -31,6 +31,10 @@
 #ifndef CS_RAS_SERVER_MESSAGING_H
 #define CS_RAS_SERVER_MESSAGING_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -127,4 +131,5 @@ sl_status_t cs_ras_server_messaging_complete(cs_ras_server_messaging_transmit_t 
 };
 #endif
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_MESSAGING_H

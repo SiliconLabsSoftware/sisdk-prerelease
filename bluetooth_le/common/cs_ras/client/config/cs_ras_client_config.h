@@ -31,6 +31,11 @@
 #ifndef CS_RAS_CLIENT_CONFIG_H
 #define CS_RAS_CLIENT_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_client
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> General
@@ -68,4 +73,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup cs_ras_client) */
 #endif // CS_RAS_CLIENT_CONFIG_H

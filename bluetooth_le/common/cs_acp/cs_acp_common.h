@@ -35,7 +35,7 @@
 #include "sl_common.h"
 
 /***************************************************************************//**
- * @addtogroup cs_acp
+ * @addtogroup cs_acp_host
  * @{
  ******************************************************************************/
 
@@ -73,5 +73,5 @@ typedef struct {
 } SL_ATTRIBUTE_PACKED cs_acp_cmd_t;
 SL_PACK_END()
 
-/** @} (end addtogroup cs_acp) */
+/** @} (end addtogroup cs_acp_host) */
 #endif // CS_ACP_COMMON_H

@@ -30,6 +30,10 @@
 #ifndef CS_REFLECTOR_CLI
 #define CS_REFLECTOR_CLI
 
+/***********************************************************************************************//**
+ * @addtogroup cs_reflector_cli
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 #include <stdint.h>
@@ -52,4 +56,5 @@ uint8_t cs_reflector_cli_get_cs_sync_antenna_usage(void);
 }
 #endif
 
+/** @} (end addtogroup cs_reflector_cli) */
 #endif // CS_REFLECTOR_CLI

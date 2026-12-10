@@ -354,6 +354,13 @@ sl_status_t sl_uart_configure_line(sl_uart_handle_t *uart_handle, const sl_uart_
   // Apply config atomically to avoid interrupt state mismatch.
   CORE_ENTER_ATOMIC();
 
+  if (SLI_UART_HANDLE_IS_ASYNC(uart_handle)
+      && (sl_uart_async_is_tx_active(uart_handle)
+          || sl_uart_async_is_rx_active(uart_handle))) {
+    CORE_EXIT_ATOMIC();
+    return SL_STATUS_BUSY;
+  }
+
   if (changed_fc && (config->flow_control == SL_UART_FLOW_CONTROL_CTS_RTS)) {
     sli_uart_init_hwfc_pins(uart_handle, &uart_handle->pin_config);
   }
@@ -362,6 +369,9 @@ sl_status_t sl_uart_configure_line(sl_uart_handle_t *uart_handle, const sl_uart_
   if (status != SL_STATUS_OK) {
     goto err;
   }
+
+  // Restore any previously enabled interrupts.
+  sli_uart_enable_irq(uart_handle, uart_handle->enabled_irq);
 
   if (changed_fc && (config->flow_control != SL_UART_FLOW_CONTROL_CTS_RTS)) {
     sli_uart_deinit_hwfc_pins(uart_handle);

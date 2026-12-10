@@ -42,6 +42,8 @@ from serial.tools import list_ports
 class _Connection(ABC):
     # Maximum size of a single message chunk sent to the device.
     MSG_MAX_SIZE = 1200
+    # Size of the DDP response header (uint32 status + uint16 data length), packed.
+    RSP_HEADER_SIZE = 6
 
     @property
     @abstractmethod
@@ -75,9 +77,56 @@ class _Connection(ABC):
         """Send data."""
         raise NotImplementedError
 
+    def receive(self, timeout: float = 10) -> bytes:
+        """Read a single DDP response frame from the device.
+
+        A response consists of a fixed header (uint32 status + uint16 data
+        length) optionally followed by a body. The body is only transmitted by
+        the device on success and when there is data, so it is read accordingly.
+        The transports deliver a byte stream without message boundaries, a frame
+        may arrive in several parts, therefore the exact sizes are awaited.
+
+        :param timeout: Maximum time to wait for the response in seconds
+        :return: The raw response frame (header and body)
+        """
+        header = self._read_exact(self.RSP_HEADER_SIZE, timeout)
+        status, data_len = struct.unpack('<iH', header)
+
+        if status == 0 and data_len > 0:
+            body = self._read_exact(data_len, timeout)
+        else:
+            body = b''
+
+        return header + body
+
+    def _read_exact(self, size: int, timeout: float) -> bytes:
+        """Read exactly ``size`` bytes from the device within ``timeout``.
+
+        :param size: Number of bytes to read
+        :param timeout: Maximum time to wait in seconds
+        :return: The bytes read
+        """
+        deadline = time.time() + timeout
+        buffer = bytearray()
+
+        while len(buffer) < size:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                raise TimeoutError
+            chunk = self._read(size - len(buffer), remaining)
+            if chunk:
+                buffer.extend(chunk)
+
+        return bytes(buffer)
+
     @abstractmethod
-    def receive(self):
-        """Receive data."""
+    def _read(self, size: int, timeout: float) -> bytes:
+        """Read the data available from the device.
+
+        :param size: Maximum number of bytes to read
+        :param timeout: Maximum time to wait for data in seconds
+        :return: The bytes read, at most ``size`` and possibly none
+        """
         raise NotImplementedError
 
 
@@ -222,20 +271,14 @@ class RttConnection(_Connection):
 
             remaining = remaining[nb_sent:]
 
-    def receive(self, timeout: float = 10) -> bytes:
-        """Read data from RTT buffer.
+    def _read(self, size: int, timeout: float) -> bytes:
+        """Read the data available in the RTT up buffer.
 
-        :param timeout: Maximum time to wait for data to be received in seconds
-        :return: Data received
+        :param size: Maximum number of bytes to read
+        :param timeout: Unused, RTT reads do not block
+        :return: The bytes read, at most ``size`` and possibly none
         """
-        data = bytes()
-        start = now = time.time()
-        while len(data) == 0 and now < start + timeout:
-            data = self.jlink.rtt_read(0, self.msg_max_size)
-            now = time.time()
-        if len(data) == 0:
-            raise TimeoutError
-        return bytes(data)
+        return bytes(self.jlink.rtt_read(0, size))
 
     def reset(self):
         """Reset the device."""
@@ -318,8 +361,6 @@ class RttConnection(_Connection):
 class SerialConnection(_Connection):
     # Default VCOM baud rate. Matches the device iostream configuration.
     DEFAULT_BAUDRATE = 115200
-    # Size of the DDP response header (uint32 status + uint16 data length), packed.
-    RSP_HEADER_SIZE = 6
     # USB Vendor ID of the on-board SEGGER J-Link, which exposes the VCOM port.
     JLINK_VID = 0x1366
     # TCP port of the VCOM-over-Ethernet server exposed by Silicon Labs
@@ -441,46 +482,15 @@ class SerialConnection(_Connection):
 
         self.serial.flush()
 
-    def receive(self, timeout: float = 10) -> bytes:
-        """Read a single DDP response frame from the device.
+    def _read(self, size: int, timeout: float) -> bytes:
+        """Read the data available from the serial port.
 
-        A response consists of a fixed header (uint32 status + uint16 data
-        length) optionally followed by a body. The body is only transmitted by
-        the device on success and when there is data, so it is read accordingly.
-
-        :param timeout: Maximum time to wait for the response in seconds
-        :return: The raw response frame (header and body)
+        :param size: Maximum number of bytes to read
+        :param timeout: Maximum time to wait for data in seconds
+        :return: The bytes read, at most ``size`` and possibly none
         """
-        header = self._read_exact(self.RSP_HEADER_SIZE, timeout)
-        status, data_len = struct.unpack('<iH', header)
-
-        if status == 0 and data_len > 0:
-            body = self._read_exact(data_len, timeout)
-        else:
-            body = b''
-
-        return header + body
-
-    def _read_exact(self, size: int, timeout: float) -> bytes:
-        """Read exactly ``size`` bytes from the serial port within ``timeout``.
-
-        :param size: Number of bytes to read
-        :param timeout: Maximum time to wait in seconds
-        :return: The bytes read
-        """
-        deadline = time.time() + timeout
-        buffer = bytearray()
-
-        while len(buffer) < size:
-            remaining = deadline - time.time()
-            if remaining <= 0:
-                raise TimeoutError
-            self.serial.timeout = remaining
-            chunk = self.serial.read(size - len(buffer))
-            if chunk:
-                buffer.extend(chunk)
-
-        return bytes(buffer)
+        self.serial.timeout = timeout
+        return self.serial.read(size)
 
     def _build_socket_url(self) -> str:
         """Build the raw-TCP socket URL for the configured hostname.

@@ -41,7 +41,7 @@
 #include "sl_bt_cbap_config.h"
 
 /**************************************************************************//**
- * @addtogroup sl_bt_cbap Certificate Based Authentication and Pairing
+ * @addtogroup cbap Certificate Based Authentication and Pairing
  * @brief Authenticate Bluetooth peer devices with certificates, and bond with
  * them using authenticated passkey pairing.
  *
@@ -353,5 +353,5 @@ bool sl_bt_cbap_is_procedure_in_progress(void);
 }
 #endif
 
-/** @} (end addtogroup sl_bt_cbap) */
+/** @} (end addtogroup cbap) */
 #endif // SL_BT_CBAP_H

@@ -31,6 +31,10 @@
 #ifndef NCP_SEC_HOST_H
 #define NCP_SEC_HOST_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp_sec
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 
 // Optstring argument for getopt.
@@ -131,4 +135,5 @@ void security_encrypt(char *src, char *dst, unsigned *len);
  *****************************************************************************/
 void security_encrypt_packet(char *src, char *dst, unsigned *len);
 
+/** @} (end addtogroup host_ncp_sec) */
 #endif /* NCP_SEC_HOST_H */

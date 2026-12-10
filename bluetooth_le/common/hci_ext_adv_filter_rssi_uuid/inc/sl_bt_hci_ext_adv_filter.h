@@ -34,7 +34,7 @@
 #define SL_BT_HCI_EXT_ADV_FILTER_H
 
 /***********************************************************************************************//**
- * @addtogroup hci_ext_adv_filter_rssi_uuid
+ * @addtogroup bt_hci_ext_adv_filter_rssi_uuid
  * @{
  **************************************************************************************************/
 
@@ -131,5 +131,5 @@ sl_status_t sl_btctrl_hci_event_configure_filtering(void *filter);
  ******************************************************************************/
 sl_status_t sl_btctrl_rssi_uuid_filtering_init(void);
 
-/** @} (end addtogroup hci_ext_adv_filter_rssi_uuid) */
+/** @} (end addtogroup bt_hci_ext_adv_filter_rssi_uuid) */
 #endif // SL_BT_HCI_EXT_ADV_FILTER_H

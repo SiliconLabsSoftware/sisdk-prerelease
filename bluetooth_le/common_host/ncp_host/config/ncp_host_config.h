@@ -30,6 +30,11 @@
 #ifndef NCP_HOST_CONFIG_H
 #define NCP_HOST_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> Peek Configuration
@@ -83,4 +88,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup host_ncp) */
 #endif // NCP_HOST_CONFIG_H

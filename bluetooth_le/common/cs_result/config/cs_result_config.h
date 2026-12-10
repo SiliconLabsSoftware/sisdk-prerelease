@@ -30,6 +30,11 @@
 #ifndef CS_RESULT_CONFIG_H
 #define CS_RESULT_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup cs_result
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> Header of CS result configuration
@@ -131,4 +136,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup cs_result) */
 #endif // CS_RESULT_CONFIG_H

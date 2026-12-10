@@ -35,7 +35,7 @@
 #include "sl_status.h"
 
 /***************************************************************************//**
- * @addtogroup cs_acp
+ * @addtogroup cs_acp_host
  * @{
  ******************************************************************************/
 
@@ -65,5 +65,5 @@ sl_status_t cs_acp_send_cmd(size_t data_len,
 };
 #endif
 
-/** @} (end addtogroup cs_acp) */
+/** @} (end addtogroup cs_acp_host) */
 #endif // CS_ACP_HOST_H

@@ -1503,3 +1503,126 @@ config_file:
     instance: vcom
     vendor: silabs
   path: brd4271a_brd4002b/sl_uart_eusart_vcom_config.h
+- condition:
+  - brd4001a
+  override:
+    component: cpc_ng_drv_spi_controller_eusart_primary
+    file_id: cpc_ng_drv_spi_controller_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4001a/sl_cpc_ng_drv_spi_controller_eusart_exp_config.h
+- condition:
+  - brd4002a
+  override:
+    component: cpc_ng_drv_spi_controller_eusart_primary
+    file_id: cpc_ng_drv_spi_controller_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002a/sl_cpc_ng_drv_spi_controller_eusart_exp_config.h
+- condition:
+  - brd4002b
+  override:
+    component: cpc_ng_drv_spi_controller_eusart_primary
+    file_id: cpc_ng_drv_spi_controller_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002b/sl_cpc_ng_drv_spi_controller_eusart_exp_config.h
+- condition:
+  - brd4001a
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4001a/sl_cpc_ng_drv_spi_peripheral_eusart_exp_config.h
+- condition:
+  - brd4002a
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002a/sl_cpc_ng_drv_spi_peripheral_eusart_exp_config.h
+- condition:
+  - brd4002b
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002b/sl_cpc_ng_drv_spi_peripheral_eusart_exp_config.h
+- condition:
+  - brd4001a
+  - cpc_ng_pm_runtime
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_pm_runtime_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4001a/sl_cpc_ng_drv_spi_peripheral_eusart_exp_pm_runtime_config.h
+- condition:
+  - brd4002a
+  - cpc_ng_pm_runtime
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_pm_runtime_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002a/sl_cpc_ng_drv_spi_peripheral_eusart_exp_pm_runtime_config.h
+- condition:
+  - brd4002b
+  - cpc_ng_pm_runtime
+  override:
+    component: cpc_ng_drv_spi_peripheral_eusart_secondary
+    file_id: cpc_ng_drv_spi_peripheral_eusart_pm_runtime_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002b/sl_cpc_ng_drv_spi_peripheral_eusart_exp_pm_runtime_config.h
+- condition:
+  - brd4001a
+  override:
+    component: cpc_ng_drv_uart_eusart_primary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4001a/sl_cpc_ng_drv_uart_eusart_exp_config.h
+- condition:
+  - brd4002a
+  override:
+    component: cpc_ng_drv_uart_eusart_primary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002a/sl_cpc_ng_drv_uart_eusart_exp_config.h
+- condition:
+  - brd4002b
+  override:
+    component: cpc_ng_drv_uart_eusart_primary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002b/sl_cpc_ng_drv_uart_eusart_exp_config.h
+- condition:
+  - brd4001a
+  override:
+    component: cpc_ng_drv_uart_eusart_secondary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4001a/sl_cpc_ng_drv_uart_eusart_exp_config.h
+- condition:
+  - brd4002a
+  override:
+    component: cpc_ng_drv_uart_eusart_secondary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002a/sl_cpc_ng_drv_uart_eusart_exp_config.h
+- condition:
+  - brd4002b
+  override:
+    component: cpc_ng_drv_uart_eusart_secondary
+    file_id: cpc_ng_drv_uart_eusart_config
+    instance: exp
+    vendor: silabs
+  path: brd4271a_brd4002b/sl_cpc_ng_drv_uart_eusart_exp_config.h

@@ -29,6 +29,11 @@
  ******************************************************************************/
 #ifndef ESL_TAG_SENSOR_CORE_H
 #define ESL_TAG_SENSOR_CORE_H
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_sensor
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include "sl_status.h"
 #include "esl_tag_core.h"
@@ -132,4 +137,5 @@ sl_status_t esl_sensor_set_report(uint8_t report_size, void *report_data);
  *****************************************************************************/
 void esl_sensor_bt_on_event(sl_bt_msg_t *evt);
 
+/** @} (end addtogroup esl_tag_sensor) */
 #endif // ESL_TAG_SENSOR_CORE_H

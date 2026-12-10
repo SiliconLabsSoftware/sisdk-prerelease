@@ -31,6 +31,10 @@
 #ifndef CS_RAS_CLIENT_TIMEOUT_H
 #define CS_RAS_CLIENT_TIMEOUT_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_client
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -86,4 +90,5 @@ bool cs_ras_client_on_timeout(uint8_t                        connection,
 };
 #endif
 
+/** @} (end addtogroup cs_ras_client) */
 #endif // CS_RAS_CLIENT_TIMEOUT_H

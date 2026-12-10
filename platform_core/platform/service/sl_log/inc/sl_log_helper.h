@@ -42,13 +42,20 @@ extern "C" {
 #include "sl_log.h"
 #include "sl_log_common_config.h"
 #include "sl_common.h"
+#include "sl_assert.h"
 #ifdef SL_CATALOG_LOG_BACKEND_SYSTEMVIEW_PRESENT
 #include "SEGGER_SYSVIEW.h"
 #include "sl_log_systemview_helper.h"
 #endif
 #define SL_STRINGIFY(x) STRINGIZE(x)
 
-/** @addtogroup sl_log_helper SL Log Helper Functions
+/***************************************************************************//**
+ * @addtogroup sl_log
+ * @{
+ ******************************************************************************/
+
+/***************************************************************************//**
+ * @addtogroup sl_log_helper SL Log Helper Functions
  * @brief Helper macros and utilities for the Silicon Labs logging system
  *
  * This module provides the core helper macros that user can use to log messages and
@@ -56,7 +63,7 @@ extern "C" {
  * to ensure correct usage and efficient logging implementations.
  *
  * @{
- */
+ ******************************************************************************/
 
 /**
  * @defgroup sl_log_disabled_macros Disabled Logging Macros
@@ -699,7 +706,9 @@ extern "C" {
  *
  * Assert Macros:
  * - SL_LOG_CRASH_ASSERT: Always active, triggers assert handler
- * - SL_LOG_DEBUG_ASSERT: Active only when SL_LOG_DEBUG_ASSERT_ENABLE is defined
+ * - SL_LOG_DEBUG_ASSERT: SL_LOG_CRASH_ASSERT when SL_LOG_DEBUG_ASSERT_ENABLE;
+ *   else EFM_ASSERT when DEBUG_EFM / DEBUG_EFM_USER (compat for toolchain_debug);
+ *   else compile-out
  * - assert: Core assert implementation with detailed logging
  * @{
  ******************************************************************************/
@@ -728,16 +737,22 @@ extern "C" {
 
 /***************************************************************************//**
 * @brief
-*    Debug assert - enabled only when SL_LOG_DEBUG_ASSERT_ENABLE is defined
+*    Debug assert - SL Log path, EFM fallback, or compile-out
 * @details
-*    In debug builds, maps to SL_LOG_CRASH_ASSERT for full error handling.
-*    In release builds, this macro is disabled (no-op) to save code space.
+*    When SL_LOG_DEBUG_ASSERT_ENABLE is non-zero, maps to SL_LOG_CRASH_ASSERT.
+*    When that setting is off but DEBUG_EFM or DEBUG_EFM_USER is defined
+*    (for example via toolchain_debug), falls back to EFM_ASSERT so projects
+*    that still enable asserts with DEBUG_EFM keep checking sites that were
+*    migrated from EFM_ASSERT to SL_LOG_DEBUG_ASSERT.
+*    Otherwise the assert is compiled out.
 ******************************************************************************/
 
 #if SL_LOG_DEBUG_ASSERT_ENABLE
-#define SL_LOG_DEBUG_ASSERT(condition) SL_LOG_CRASH_ASSERT(condition) // If SL_LOG_DEBUG is non-zero, enable debug asserts
+  #define SL_LOG_DEBUG_ASSERT(condition) SL_LOG_CRASH_ASSERT(condition)
+#elif defined(DEBUG_EFM) || defined(DEBUG_EFM_USER)
+  #define SL_LOG_DEBUG_ASSERT(condition) EFM_ASSERT(condition)
 #else
-#define SL_LOG_DEBUG_ASSERT(condition) ((void)0) // If SL_LOG_DEBUG is 0, compile out the assert (no-op)
+  #define SL_LOG_DEBUG_ASSERT(condition) ((void)0)
 #endif
 
 
@@ -1131,7 +1146,12 @@ extern "C" {
 #define SL_PRINT_FMT_ERROR(fmt, ...) do { sli_print_fmt_strip(fmt, ##__VA_ARGS__); } while (0)
 #define SL_PRINT_FMT_CRASH(fmt, ...) do { sli_print_fmt_strip(fmt, ##__VA_ARGS__); } while (0)
 
+/** @} (end addtogroup sl_log_common_macros) */
+
 #endif // LIBRARY_BUILD
+
+/** @} (end addtogroup sl_log_helper) */
+/** @} (end addtogroup sl_log) */
 
 #ifdef __cplusplus
 }

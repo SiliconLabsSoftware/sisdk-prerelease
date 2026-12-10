@@ -30,6 +30,10 @@
 #ifndef BLE_PEER_MANAGER_CONNECTIONS_H
 #define BLE_PEER_MANAGER_CONNECTIONS_H
 
+/***********************************************************************************************//**
+ * @addtogroup ble_peer_manager_common
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_peer_manager_common.h"
 #include "sli_bt_peer_manager_common.h"
 
@@ -54,4 +58,5 @@ typedef sli_bt_peer_manager_connection_t ble_peer_manager_connection_t;
 #define ble_peer_manager_is_bt_address_already_connected sl_bt_peer_manager_is_bt_address_already_connected
 #define ble_peer_manager_is_conn_handle_central          sl_bt_peer_manager_is_conn_handle_central
 
+/** @} (end addtogroup ble_peer_manager_common) */
 #endif // BLE_PEER_MANAGER_CONNECTIONS_H

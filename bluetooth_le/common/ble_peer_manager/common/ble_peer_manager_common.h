@@ -34,6 +34,10 @@
 #ifndef BLE_PEER_MANAGER_COMMON_H
 #define BLE_PEER_MANAGER_COMMON_H
 
+/***********************************************************************************************//**
+ * @addtogroup ble_peer_manager_common
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_peer_manager_common.h"
 
 // ---------------------------------------------------------------------------
@@ -51,4 +55,5 @@ typedef sl_bt_peer_manager_evt_type_t     ble_peer_manager_evt_type_t;
 #define BLE_PEER_MANAGER_ON_ADV_STOPPED            SL_BT_PEER_MANAGER_ON_ADV_STOPPED
 #define BLE_PEER_MANAGER_ERROR                     SL_BT_PEER_MANAGER_ERROR
 
+/** @} (end addtogroup ble_peer_manager_common) */
 #endif // BLE_PEER_MANAGER_COMMON_H

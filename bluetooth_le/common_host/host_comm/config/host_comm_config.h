@@ -30,6 +30,11 @@
 #ifndef HOST_COMM_CONFIG_H
 #define HOST_COMM_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> Receive Thread Configuration
@@ -65,4 +70,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup host_ncp) */
 #endif // HOST_COMM_CONFIG_H

@@ -30,6 +30,10 @@
 #ifndef CS_RREQ_ACP_TYPES_H
 #define CS_RREQ_ACP_TYPES_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq
+ * @{
+ **************************************************************************************************/
 #include "sl_common.h"
 #include "sl_status.h"
 #include "cs_acp_common.h"
@@ -114,4 +118,5 @@ typedef struct {
 } SL_ATTRIBUTE_PACKED cs_rreq_acp_evt_t;
 SL_PACK_END()
 
+/** @} (end addtogroup cs_rreq) */
 #endif // CS_RREQ_ACP_TYPES_H

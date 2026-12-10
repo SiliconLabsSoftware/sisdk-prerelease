@@ -31,7 +31,7 @@
 #define SL_BT_LINK_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_link
+ * @addtogroup bt_link
  * @{
  **************************************************************************************************/
 
@@ -82,6 +82,6 @@
  */
 #define SL_BT_LINK_RUNTIME_CONTROL_EVENTS  (3u * SL_BT_LINK_COUNT)
 
-/** @} (end addtogroup sl_bt_link) */
+/** @} (end addtogroup bt_link) */
 
 #endif // SL_BT_LINK_CONFIG_H

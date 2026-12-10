@@ -39,8 +39,8 @@
 extern "C" {
 #endif
 
-/******************************************************************************
- * @addtogroup SL_DDP_COM_API DDP COM API
+/***************************************************************************//**
+ * @addtogroup ddp
  *
  * DDP COM API provides a host interface for interacting with the dynamic
  * provisioning application using IO Stream.
@@ -88,7 +88,7 @@ void sl_ddp_com_init(void);
  ******************************************************************************/
 void sl_ddp_com_process_action(void);
 
-/** @} (end SL_DDP_COM_API) */
+/** @} (end addtogroup ddp) */
 
 #ifdef __cplusplus
 }

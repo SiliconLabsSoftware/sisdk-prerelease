@@ -30,6 +30,10 @@
 #ifndef CS_INITIATOR_ESTIMATE_H
 #define CS_INITIATOR_ESTIMATE_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -103,4 +107,5 @@ uint8_t cs_initiator_get_local_sw_times(void);
 }
 #endif
 
+/** @} (end addtogroup cs_initiator) */
 #endif // CS_INITIATOR_ESTIMATE_H

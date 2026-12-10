@@ -34,7 +34,7 @@
 #include "sl_status.h"
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_link
+ * @addtogroup bt_link
  * @{
  **************************************************************************************************/
 
@@ -113,6 +113,6 @@ sl_status_t sl_bt_link_runtime_set_error_callback(
 sl_status_t sl_bt_link_runtime_wait(sl_bt_link_runtime_t *runtime,
                                     uint32_t timeout_ticks);
 
-/** @} (end addtogroup sl_bt_link) */
+/** @} (end addtogroup bt_link) */
 
 #endif // SL_BT_LINK_RUNTIME_H

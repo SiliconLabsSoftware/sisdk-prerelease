@@ -30,6 +30,10 @@
 #ifndef CS_COMMON_H
 #define CS_COMMON_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_algo
+ * @{
+ **************************************************************************************************/
 #include "sl_enum.h"
 
 /// CS channel map preset
@@ -79,4 +83,5 @@ SL_ENUM(cs_sync_antenna_t) {
   CS_SYNC_SWITCHING = 0xfe
 };
 
+/** @} (end addtogroup cs_algo) */
 #endif // CS_COMMON_H

@@ -31,6 +31,10 @@
 #ifndef CS_RREQ_STATE_H
 #define CS_RREQ_STATE_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include <stdbool.h>
 #include "sl_status.h"
@@ -67,4 +71,5 @@ void set_state(rreq_t *rreq, rreq_state_t state);
 }
 #endif
 
+/** @} (end addtogroup cs_rreq) */
 #endif // CS_RREQ_STATE_H

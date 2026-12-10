@@ -31,6 +31,10 @@
 #ifndef CS_RAS_SERVER_DATABASE_H
 #define CS_RAS_SERVER_DATABASE_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -130,4 +134,5 @@ void cs_ras_server_database_clear_connection(const uint8_t conn_handle);
 };
 #endif
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_DATABASE_H

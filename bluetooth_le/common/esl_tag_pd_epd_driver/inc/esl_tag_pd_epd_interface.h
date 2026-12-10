@@ -30,6 +30,10 @@
 #ifndef ESL_TAG_PD_EPD_INTERFACE_H
 #define ESL_TAG_PD_EPD_INTERFACE_H
 
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_pd_epd_driver
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 
 /**************************************************************************//**
@@ -53,4 +57,5 @@ sl_status_t esl_pd_epd_display_write(int param_count, ...);
  *****************************************************************************/
 sl_status_t esl_pd_epd_display_init(int param_count, ...);
 
+/** @} (end addtogroup esl_tag_pd_epd_driver) */
 #endif // ESL_TAG_PD_EPD_INTERFACE_H

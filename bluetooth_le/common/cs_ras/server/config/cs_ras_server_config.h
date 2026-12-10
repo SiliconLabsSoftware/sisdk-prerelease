@@ -31,6 +31,11 @@
 #ifndef CS_RAS_SERVER_CONFIG_H
 #define CS_RAS_SERVER_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include "app_rta.h"
 
 // <<< Use Configuration Wizard in Context Menu >>>
@@ -170,4 +175,5 @@
 
 /** @} (end addtogroup cs_ras_server) */
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_CONFIG_H

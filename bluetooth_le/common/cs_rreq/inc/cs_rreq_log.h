@@ -31,6 +31,10 @@
 #ifndef CS_RREQ_LOG_H
 #define CS_RREQ_LOG_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq
+ * @{
+ **************************************************************************************************/
 #include "sl_component_catalog.h"
 #include "cs_rreq_config.h"
 
@@ -54,4 +58,5 @@
 #define rreq_log_hexdump_debug(...) rreq_log_wrap(app_log_hexdump_debug(__VA_ARGS__))
 #define rreq_log_append_debug(...)  rreq_log_wrap(app_log_append_debug(__VA_ARGS__))
 
+/** @} (end addtogroup cs_rreq) */
 #endif // CS_RREQ_LOG_H

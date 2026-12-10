@@ -31,6 +31,10 @@
 #ifndef CS_RAS_COMMON_H
 #define CS_RAS_COMMON_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_common
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_bt_api.h"
@@ -376,4 +380,5 @@ typedef struct {
   uint8_t ranging_data_overwritten_notification : 1;
 } cs_ras_client_config_t;
 
+/** @} (end addtogroup cs_ras_common) */
 #endif // CS_RAS_COMMON_H

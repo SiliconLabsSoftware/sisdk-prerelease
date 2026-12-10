@@ -30,6 +30,10 @@
 #ifndef BLE_PEER_MANAGER_FILTER_H
 #define BLE_PEER_MANAGER_FILTER_H
 
+/***********************************************************************************************//**
+ * @addtogroup ble_peer_manager_filter
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_peer_manager_filter.h"
 
 // ---------------------------------------------------------------------------
@@ -52,4 +56,5 @@
 #define ble_peer_manager_is_filter_set_allowed               sl_bt_peer_manager_is_filter_set_allowed
 #define ble_peer_manager_str_to_address                      sl_bt_peer_manager_str_to_address
 
+/** @} (end addtogroup ble_peer_manager_filter) */
 #endif // BLE_PEER_MANAGER_FILTER_H

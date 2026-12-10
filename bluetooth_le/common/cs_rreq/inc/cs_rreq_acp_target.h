@@ -31,6 +31,10 @@
 #ifndef CS_RREQ_ACP_TARGET_H
 #define CS_RREQ_ACP_TARGET_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq
+ * @{
+ **************************************************************************************************/
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -51,4 +55,5 @@ void cs_rreq_acp_target_on_command(const void *data);
 }
 #endif
 
+/** @} (end addtogroup cs_rreq) */
 #endif // CS_RREQ_ACP_TARGET_H

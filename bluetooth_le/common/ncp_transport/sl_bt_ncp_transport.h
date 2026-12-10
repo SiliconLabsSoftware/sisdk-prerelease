@@ -32,7 +32,7 @@
 #define SL_BT_NCP_TRANSPORT_H
 
 /***********************************************************************************************//**
- * @addtogroup bluetooth_ncp_transport
+ * @addtogroup bluetooth_ncp_transport_iostream
  * @{
  **************************************************************************************************/
 
@@ -96,5 +96,5 @@ void sl_bt_ncp_transport_on_error(sl_bt_ncp_transport_error_t error,
 }
 #endif
 
-/** @} (end addtogroup bluetooth_ncp_transport) */
+/** @} (end addtogroup bluetooth_ncp_transport_iostream) */
 #endif // SL_BT_NCP_TRANSPORT_H

@@ -31,7 +31,7 @@
 #define ESL_TAG_DISPLAY_H
 
 /***********************************************************************************************//**
- * @addtogroup esl_tag_core
+ * @addtogroup esl_tag_display
  * @{
  **************************************************************************************************/
 #include <stdint.h>
@@ -129,5 +129,5 @@ sl_status_t esl_display_get_height(uint8_t display_index, uint16_t *height);
 sl_status_t esl_display_get_type(uint8_t display_index,
                                  esl_display_type_t *type);
 
-/** @} (end addtogroup esl_tag_core) */
+/** @} (end addtogroup esl_tag_display) */
 #endif // ESL_TAG_DISPLAY_H

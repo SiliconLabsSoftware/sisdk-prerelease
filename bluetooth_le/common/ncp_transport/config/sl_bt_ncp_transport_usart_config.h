@@ -32,7 +32,7 @@
 #define SL_BT_NCP_TRANSPORT_USART_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup bluetooth_ncp_transport
+ * @addtogroup bluetooth_ncp_transport_usart
  * @{
  **************************************************************************************************/
 
@@ -78,6 +78,6 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup bluetooth_ncp_transport) */
+/** @} (end addtogroup bluetooth_ncp_transport_usart) */
 
 #endif // SL_BT_NCP_TRANSPORT_USART_CONFIG_H

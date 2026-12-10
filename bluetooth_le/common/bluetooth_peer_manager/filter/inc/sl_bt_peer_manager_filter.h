@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_FILTER_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_filter
+ * @addtogroup bluetooth_peer_manager_filter
  * @{
  **************************************************************************************************/
 
@@ -245,5 +245,5 @@ bool sl_bt_peer_manager_is_filter_set_allowed(void);
  *****************************************************************************/
 sl_status_t sl_bt_peer_manager_str_to_address(const char *str, bd_addr *address);
 
-/** @} (end addtogroup sl_bt_peer_manager_filter) */
+/** @} (end addtogroup bluetooth_peer_manager_filter) */
 #endif // SL_BT_PEER_MANAGER_FILTER_H

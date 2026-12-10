@@ -31,6 +31,10 @@
 #ifndef CS_ALGO_ACP_TARGET_H
 #define CS_ALGO_ACP_TARGET_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_algo
+ * @{
+ **************************************************************************************************/
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -56,4 +60,5 @@ void cs_algo_acp_target_on_command(const void *data);
 }
 #endif
 
+/** @} (end addtogroup cs_algo) */
 #endif // CS_ALGO_ACP_TARGET_H

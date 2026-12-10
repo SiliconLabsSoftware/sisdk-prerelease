@@ -309,7 +309,7 @@ static nvm3_ObjectKey_t get_nvm3_id(psa_storage_uid_t uid, bool find_empty_slot)
 static nvm3_ObjectKey_t prepare_its_get_nvm3_id(psa_storage_uid_t uid);
 
 #if defined(TFM_CONFIG_SL_SECURE_LIBRARY)
-static inline bool object_lives_in_s(const void *object, size_t object_size);
+SLI_STATIC bool object_lives_in_s(const void *object, size_t object_size);
 #endif // defined(TFM_CONFIG_SL_SECURE_LIBRARY)
 
 #if defined(SLI_PSA_ITS_ENCRYPTED)
@@ -342,12 +342,12 @@ static psa_status_t authenticate_its_file(nvm3_ObjectKey_t nvm3_object_id,
 #if defined(TFM_CONFIG_SL_SECURE_LIBRARY)
 // If an object of given size is fully encapsulated in a region of
 // secure domain the function returns true.
-static inline bool object_lives_in_s(const void *object, size_t object_size)
+SLI_STATIC bool object_lives_in_s(const void *object, size_t object_size)
 {
   cmse_address_info_t cmse_flags;
 
   for (size_t i = 0u; i < object_size; i++) {
-    cmse_flags = cmse_TTA((uint32_t *)object + i);
+    cmse_flags = cmse_TTA((uint8_t *)object + i);
     if (!cmse_flags.flags.secure) {
       return false;
     }
@@ -1757,7 +1757,7 @@ static psa_status_t find_nvm3_id(psa_storage_uid_t uid,
 static nvm3_ObjectKey_t derive_nvm3_id(psa_storage_uid_t uid);
 
 #if defined(TFM_CONFIG_SL_SECURE_LIBRARY)
-static inline bool object_lives_in_s(const void *object, size_t object_size);
+SLI_STATIC bool object_lives_in_s(const void *object, size_t object_size);
 #endif
 
 #if defined(SLI_PSA_ITS_ENCRYPTED)
@@ -1861,12 +1861,12 @@ static inline psa_status_t write_driver_v3()
 #if defined(TFM_CONFIG_SL_SECURE_LIBRARY)
 // If an object of given size is fully encapsulated in a region of
 // secure domain the function returns true.
-static inline bool object_lives_in_s(const void *object, size_t object_size)
+SLI_STATIC bool object_lives_in_s(const void *object, size_t object_size)
 {
   cmse_address_info_t cmse_flags;
 
   for (size_t i = 0u; i < object_size; i++) {
-    cmse_flags = cmse_TTA((uint32_t *)object + i);
+    cmse_flags = cmse_TTA((uint8_t *)object + i);
     if (!cmse_flags.flags.secure) {
       return false;
     }

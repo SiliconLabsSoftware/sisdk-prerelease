@@ -31,6 +31,10 @@
 #ifndef CS_RAS_SERVER_LOG_H
 #define CS_RAS_SERVER_LOG_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include "cs_ras_server_config.h"
 #include "sl_component_catalog.h"
 #ifdef SL_CATALOG_APP_LOG_PRESENT
@@ -72,4 +76,5 @@ extern "C" {
 };
 #endif
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_LOG_H

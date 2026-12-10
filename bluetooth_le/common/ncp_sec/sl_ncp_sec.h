@@ -31,6 +31,10 @@
 #ifndef NCP_SEC_H_
 #define NCP_SEC_H_
 
+/***********************************************************************************************//**
+ * @addtogroup ncp_sec
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_ncp_config.h"
@@ -105,4 +109,5 @@ sl_bt_msg_t* sl_ncp_sec_process_response(sl_bt_msg_t* msg,
  ******************************************************************************/
 uint32_t sl_ncp_sec_command_handler(uint8_t* data, size_t len);
 
+/** @} (end addtogroup ncp_sec) */
 #endif // NCP_SEC_H

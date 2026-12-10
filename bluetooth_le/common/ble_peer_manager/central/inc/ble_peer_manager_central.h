@@ -30,6 +30,10 @@
 #ifndef BLE_PEER_MANAGER_CENTRAL_H
 #define BLE_PEER_MANAGER_CENTRAL_H
 
+/***********************************************************************************************//**
+ * @addtogroup ble_peer_manager_central
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_peer_manager_central.h"
 
 // ---------------------------------------------------------------------------
@@ -41,4 +45,5 @@
 #define ble_peer_manager_central_open_connection    sl_bt_peer_manager_central_open_connection
 #define ble_peer_manager_central_close_connection   sl_bt_peer_manager_central_close_connection
 
+/** @} (end addtogroup ble_peer_manager_central) */
 #endif // BLE_PEER_MANAGER_CENTRAL_H

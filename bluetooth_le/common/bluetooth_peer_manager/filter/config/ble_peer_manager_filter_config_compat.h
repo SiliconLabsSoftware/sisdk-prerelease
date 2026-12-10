@@ -30,10 +30,16 @@
 #ifndef BLE_PEER_MANAGER_FILTER_CONFIG_COMPAT_H
 #define BLE_PEER_MANAGER_FILTER_CONFIG_COMPAT_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_peer_manager_filter
+ * @{
+ **************************************************************************************************/
 #include "ble_peer_manager_filter_config.h"
 
 #ifndef SL_BT_PEER_MANAGER_FILTER_LOG
   #define SL_BT_PEER_MANAGER_FILTER_LOG             BLE_PEER_MANAGER_FILTER_LOG
 #endif
 
+/** @} (end addtogroup bluetooth_peer_manager_filter) */
 #endif // BLE_PEER_MANAGER_FILTER_CONFIG_COMPAT_H

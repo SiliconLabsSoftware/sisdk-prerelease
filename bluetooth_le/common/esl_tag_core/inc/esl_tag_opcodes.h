@@ -29,6 +29,11 @@
  ******************************************************************************/
 #ifndef ESL_TAG_OPCODE_H
 #define ESL_TAG_OPCODE_H
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_core
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 #include "esl_tag_tlv.h"
 
@@ -128,4 +133,5 @@ sl_status_t esl_core_process_vendor_opcode(tlv_t opcode,
  ******************************************************************************/
 void esl_core_purge_delayed_commands();
 
+/** @} (end addtogroup esl_tag_core) */
 #endif // ESL_TAG_OPCODE_H

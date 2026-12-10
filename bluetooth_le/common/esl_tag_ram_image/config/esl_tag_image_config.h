@@ -31,7 +31,7 @@
 #define ESL_TAG_IMAGE_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup esl_tag_nvm_image
+ * @addtogroup esl_tag_ram_image
  * @{
  **************************************************************************************************/
 
@@ -54,5 +54,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup esl_tag_nvm_image) */
+/** @} (end addtogroup esl_tag_ram_image) */
 #endif // ESL_TAG_IMAGE_CONFIG_H

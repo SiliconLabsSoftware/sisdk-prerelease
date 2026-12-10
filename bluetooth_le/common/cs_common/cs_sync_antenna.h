@@ -31,6 +31,10 @@
 #ifndef CS_SYNC_ANTENNA_H
 #define CS_SYNC_ANTENNA_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator_client
+ * @{
+ **************************************************************************************************/
 #include "sl_enum.h"
 
 // CS antenna usage for CS SYNC packets
@@ -42,4 +46,5 @@ SL_ENUM(cs_sync_antenna_t) {
   CS_SYNC_SWITCHING = 0xfe
 };
 
+/** @} (end addtogroup cs_initiator_client) */
 #endif

@@ -30,6 +30,10 @@
 #ifndef THROUGHPUT_CENTRAL_INCLUDE_H
 #define THROUGHPUT_CENTRAL_INCLUDE_H
 
+/***********************************************************************************************//**
+ * @addtogroup throughput_central
+ * @{
+ **************************************************************************************************/
 #include "throughput_central_config.h"
 
 #if defined (__arm__) || defined (__ICCARM__)
@@ -53,4 +57,5 @@ void timer_step_rssi(void);
 
 #endif
 
+/** @} (end addtogroup throughput_central) */
 #endif // THROUGHPUT_CENTRAL_INCLUDE_H

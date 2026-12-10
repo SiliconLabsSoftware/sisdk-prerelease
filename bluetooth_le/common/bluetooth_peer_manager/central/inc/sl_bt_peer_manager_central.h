@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_CENTRAL_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_central
+ * @addtogroup bluetooth_peer_manager_central
  * @{
  **************************************************************************************************/
 
@@ -101,5 +101,5 @@ sl_status_t sl_bt_peer_manager_central_open_connection(bd_addr *address,
  * @retval SL_STATUS_NOT_FOUND if the connection handle is not found.
  *****************************************************************************/
 sl_status_t sl_bt_peer_manager_central_close_connection(uint8_t conn_handle);
-/** @} (end addtogroup sl_bt_peer_manager_central) */
+/** @} (end addtogroup bluetooth_peer_manager_central) */
 #endif // SL_BT_PEER_MANAGER_CENTRAL_H

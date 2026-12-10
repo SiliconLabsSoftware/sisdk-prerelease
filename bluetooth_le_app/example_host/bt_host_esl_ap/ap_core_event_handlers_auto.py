@@ -155,13 +155,12 @@ class AutoEventHandlersMixin:
         self, evt: esl_lib.EventControlPointResponse
     ):
         """ESL library ESL control point response event handler extension for auto mode"""
-        if evt.status == elw.SL_STATUS_OK:
-            tag = self.tag_db.find(evt.connection_handle)
-            if (
-                evt.data_sent[1] == tag.esl_id
-                and not evt.data_sent[0] == TLV_OPCODE_UPDATE_COMPLETE
-            ):
+        tag = self.tag_db.find(evt.connection_handle)
+        if tag is not None and evt.data_sent[1] == tag.esl_id:
+            if evt.data_sent[0] != TLV_OPCODE_UPDATE_COMPLETE:
                 self.ap_update_complete(tag.esl_id, tag.group_id)
+            elif evt.status != elw.SL_STATUS_OK:
+                self.disconnect(tag)
 
     def auto_esl_event_configure_tag_response(
         self, evt: esl_lib.EventConfigureTagResponse

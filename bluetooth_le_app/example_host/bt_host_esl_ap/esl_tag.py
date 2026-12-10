@@ -1007,17 +1007,25 @@ class Tag:
                 self.busy = False
         elif isinstance(evt, esl_lib.EventControlPointResponse):
             if evt.connection_handle == self.connection_handle:
-                self.log.info(
-                    "Command: %s written successfully for %s",
-                    evt.data_sent.hex(),
-                    self.ble_address,
-                )
                 self.busy = False
-                if evt.data_sent[0] == TLV_OPCODE_FACTORY_RST:
-                    self.reset()
-                    self.pending_unassociate = True  # need to revert pending_unassociate until AP core processes the same event!
-                elif evt.data_sent[0] == TLV_OPCODE_UPDATE_COMPLETE and self.blocked:
-                    self.unblock()  # clear the blocked state for any tag to which the update complete command is sent
+                if evt.status == elw.SL_STATUS_OK:
+                    self.log.info(
+                        "Command: %s written successfully for %s",
+                        evt.data_sent.hex(),
+                        self.ble_address,
+                    )
+                    if evt.data_sent[0] == TLV_OPCODE_FACTORY_RST:
+                        self.reset()
+                        self.pending_unassociate = True  # need to revert pending_unassociate until AP core processes the same event!
+                    elif evt.data_sent[0] == TLV_OPCODE_UPDATE_COMPLETE and self.blocked:
+                        self.unblock()  # clear the blocked state for any tag to which the update complete command is sent
+                else:
+                    self.log.warning(
+                        "Command: %s write failed for %s with status %s!",
+                        evt.data_sent.hex(),
+                        self.ble_address,
+                        esl_lib.get_sl_status_str(evt.status),
+                    )
         elif isinstance(evt, esl_lib.EventControlPointNotification):
             if evt.connection_handle == self.connection_handle:
                 self.handle_response(evt.data)

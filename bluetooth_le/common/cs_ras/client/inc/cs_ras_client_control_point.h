@@ -31,6 +31,10 @@
 #ifndef CS_RAS_CLIENT_CONTROL_POINT_H
 #define CS_RAS_CLIENT_CONTROL_POINT_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_client
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -90,4 +94,5 @@ bool cs_ras_client_control_point_on_bt_event(sl_bt_msg_t *evt);
 };
 #endif
 
+/** @} (end addtogroup cs_ras_client) */
 #endif // CS_RAS_CLIENT_CONTROL_POINT_H

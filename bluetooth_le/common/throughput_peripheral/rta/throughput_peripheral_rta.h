@@ -30,6 +30,10 @@
 #ifndef THROUGHPUT_PERIPHERAL_RTA_H
 #define THROUGHPUT_PERIPHERAL_RTA_H
 
+/***********************************************************************************************//**
+ * @addtogroup throughput_peripheral
+ * @{
+ **************************************************************************************************/
 /**************************************************************************//**
  * Initialize the RTA context of the peripheral component
  *****************************************************************************/
@@ -55,4 +59,5 @@ void throughput_peripheral_rta_release(void);
  *****************************************************************************/
 void throughput_peripheral_rta_proceed(void);
 
+/** @} (end addtogroup throughput_peripheral) */
 #endif // THROUGHPUT_PERIPHERAL_RTA_H

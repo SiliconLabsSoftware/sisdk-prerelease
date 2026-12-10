@@ -41,13 +41,13 @@ extern "C" {
 #include "sl_compiler.h"
 #include <stdarg.h>
 #include <stdbool.h>
-/** @addtogroup sl_log Silicon Labs Debug Logger
+/** @addtogroup sl_log SL Log
  * @brief Comprehensive logging system with multiple backends and efficient
  * event handling
  *
- * The Silicon Labs Debug Logger provides a flexible, efficient logging system
- * that supports multiple backends including proprietary interfaces and SEGGER
- * SystemView. It offers both printf-style and event-based logging with
+ * The Silicon Labs Debug Logger (SL Log) provides a flexible, efficient logging
+ * system that supports multiple backends including proprietary interfaces and
+ * SEGGER SystemView. It offers both printf-style and event-based logging with
  * compile-time and runtime filtering capabilities.
  *
  * Key features:
@@ -861,9 +861,9 @@ sl_log_ring_buffer_t *sl_log_get_ring_buffer_config(void);
 /* *INDENT-OFF* */
 /* THE REST OF THE FILE IS DOCUMENTATION ONLY! */
 /**************************************************************************//**
-* @addtogroup sl_log Silicon Labs Debug Logger
+* @addtogroup sl_log SL Log
 * @{
-* @details The Silicon Labs Debug Logger (sl_log) is the unified, platform-level
+* @details The Silicon Labs Debug Logger (SL Log) is the unified, platform-level
 * logging service. Its main purpose is to give application, driver, and stack
 * code a single, standardized logging API that replaces ad-hoc `printf` /
 * `DEBUGOUT` paths with predictable Flash/RAM cost, runtime-tunable verbosity,

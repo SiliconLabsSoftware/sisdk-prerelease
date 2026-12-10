@@ -30,6 +30,10 @@
 #ifndef HOST_COMM_RINGBUF_H
 #define HOST_COMM_RINGBUF_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -114,4 +118,5 @@ size_t host_comm_ringbuf_get_max_size(host_comm_ringbuf_t *rb);
  *****************************************************************************/
 size_t host_comm_ringbuf_data_size(host_comm_ringbuf_t *rb);
 
+/** @} (end addtogroup host_ncp) */
 #endif // HOST_COMM_RINGBUF_H

@@ -186,6 +186,10 @@ void init_cache(void);
 bool cache_initialized(void);
 #endif
 
+#if defined(SLI_STATIC_TESTABLE) && defined(TFM_CONFIG_SL_SECURE_LIBRARY)
+bool object_lives_in_s(const void *object, size_t object_size);
+#endif
+
 #endif // SL_PSA_ITS_SUPPORT_V3_DRIVER
 #ifdef __cplusplus
 }

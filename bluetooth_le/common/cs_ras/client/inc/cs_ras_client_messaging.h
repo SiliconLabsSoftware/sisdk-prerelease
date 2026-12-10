@@ -31,6 +31,10 @@
 #ifndef CS_RAS_CLIENT_MESSAGING_H
 #define CS_RAS_CLIENT_MESSAGING_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_client
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -178,4 +182,5 @@ void cs_ras_client_messaging_segment_received(cs_ras_client_messaging_reception_
 };
 #endif
 
+/** @} (end addtogroup cs_ras_client) */
 #endif // CS_RAS_CLIENT_MESSAGING_H

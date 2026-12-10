@@ -30,6 +30,10 @@
 #ifndef THROUGHPUT_CENTRAL_RTA_H
 #define THROUGHPUT_CENTRAL_RTA_H
 
+/***********************************************************************************************//**
+ * @addtogroup throughput_central
+ * @{
+ **************************************************************************************************/
 /**************************************************************************//**
  * Initialize the RTA context of the central component
  *****************************************************************************/
@@ -55,4 +59,5 @@ void throughput_central_rta_release(void);
  *****************************************************************************/
 void throughput_central_rta_proceed(void);
 
+/** @} (end addtogroup throughput_central) */
 #endif // THROUGHPUT_CENTRAL_RTA_H

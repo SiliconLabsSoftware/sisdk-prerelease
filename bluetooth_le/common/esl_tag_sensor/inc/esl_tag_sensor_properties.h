@@ -32,6 +32,10 @@
 #ifndef ESL_TAG_SENSOR_PROPERTIES_H
 #define ESL_TAG_SENSOR_PROPERTIES_H
 
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_sensor
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 
 /**
@@ -107,4 +111,5 @@ typedef struct temperature_range {
  * Type: Voltage */
 #define PRESENT_INPUT_VOLTAGE                            0x0059
 
+/** @} (end addtogroup esl_tag_sensor) */
 #endif // ESL_TAG_SENSOR_PROPERTIES_H

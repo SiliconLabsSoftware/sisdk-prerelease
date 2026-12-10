@@ -30,6 +30,10 @@
 #ifndef BLE_PEER_MANAGER_PERIPHERAL_H
 #define BLE_PEER_MANAGER_PERIPHERAL_H
 
+/***********************************************************************************************//**
+ * @addtogroup ble_peer_manager_peripheral
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_peer_manager_peripheral.h"
 
 // ---------------------------------------------------------------------------
@@ -43,4 +47,5 @@
 #define ble_peer_manager_peripheral_stop_advertising                 sl_bt_peer_manager_peripheral_stop_advertising
 #define ble_peer_manager_peripheral_close_connection                 sl_bt_peer_manager_peripheral_close_connection
 
+/** @} (end addtogroup ble_peer_manager_peripheral) */
 #endif // BLE_PEER_MANAGER_PERIPHERAL_H

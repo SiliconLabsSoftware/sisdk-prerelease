@@ -30,6 +30,11 @@
 #ifndef BLE_PEER_MANAGER_PERIPHERAL_CONFIG_COMPAT_H
 #define BLE_PEER_MANAGER_PERIPHERAL_CONFIG_COMPAT_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_peer_manager_peripheral
+ * @{
+ **************************************************************************************************/
 #include "ble_peer_manager_peripheral_config.h"
 
 #ifndef SL_BT_PEER_MANAGER_PERIPHERAL_CONFIG_DEFAULT_ADV_DISCOVERY_MODE
@@ -67,4 +72,5 @@
           BLE_PEER_MANAGER_PERIPHERAL_CONFIG_ADV_PHY
 #endif
 
+/** @} (end addtogroup bluetooth_peer_manager_peripheral) */
 #endif // BLE_PEER_MANAGER_PERIPHERAL_CONFIG_COMPAT_H

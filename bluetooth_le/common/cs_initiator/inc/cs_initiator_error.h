@@ -30,6 +30,10 @@
 #ifndef CS_INITIATOR_ERROR_H
 #define CS_INITIATOR_ERROR_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -74,4 +78,5 @@ void stop_error_timer(cs_initiator_t *initiator);
 }
 #endif
 
+/** @} (end addtogroup cs_initiator) */
 #endif // CS_INITIATOR_ERROR_H

@@ -30,6 +30,11 @@
 #ifndef ESL_TAG_PD_EPD_DRIVER_CONFIG_H
 #define ESL_TAG_PD_EPD_DRIVER_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_pd_epd_driver
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 // <h> E-paper display type selection
 
@@ -89,4 +94,5 @@
 #define PD_EPD_DRIVER_CHIP_SELECT_PIN             SL_SPIDRV_EXP_EPD_CS_PIN
 #endif
 
+/** @} (end addtogroup esl_tag_pd_epd_driver) */
 #endif //ESL_TAG_PD_EPD_DRIVER_CONFIG_H

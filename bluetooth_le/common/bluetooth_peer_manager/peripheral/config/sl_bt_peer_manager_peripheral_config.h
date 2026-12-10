@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_PERIPHERAL_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_peripheral
+ * @addtogroup bluetooth_peer_manager_peripheral
  * @{
  **************************************************************************************************/
 
@@ -109,5 +109,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup sl_bt_peer_manager_peripheral) */
+/** @} (end addtogroup bluetooth_peer_manager_peripheral) */
 #endif // SL_BT_PEER_MANAGER_PERIPHERAL_CONFIG_H

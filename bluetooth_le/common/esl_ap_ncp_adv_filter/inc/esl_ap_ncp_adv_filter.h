@@ -31,6 +31,10 @@
 #ifndef ESL_AP_NCP_ADV_FILTER_H
 #define ESL_AP_NCP_ADV_FILTER_H
 
+/***********************************************************************************************//**
+ * @addtogroup esl_ap_ncp_adv_filter
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_api.h"
 
 #ifdef __cplusplus
@@ -48,4 +52,5 @@ bool esl_ap_ncp_adv_filter_on_event(sl_bt_msg_t *evt);
 }
 #endif
 
+/** @} (end addtogroup esl_ap_ncp_adv_filter) */
 #endif // ESL_AP_NCP_ADV_FILTER_H

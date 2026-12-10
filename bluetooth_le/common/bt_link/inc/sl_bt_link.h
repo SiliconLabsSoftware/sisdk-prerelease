@@ -41,7 +41,7 @@
 #include "sl_status.h"
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_link
+ * @addtogroup bt_link
  * @{
  **************************************************************************************************/
 
@@ -268,6 +268,6 @@ sl_status_t sl_bt_link_read(sl_bt_link_message_t *message,
                             uint8_t *data,
                             size_t length);
 
-/** @} (end addtogroup sl_bt_link) */
+/** @} (end addtogroup bt_link) */
 
 #endif // SL_BT_LINK_H

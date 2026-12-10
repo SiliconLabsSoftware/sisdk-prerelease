@@ -31,6 +31,10 @@
 #ifndef CS_RAS_SERVER_CONTROL_POINT_H
 #define CS_RAS_SERVER_CONTROL_POINT_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -51,4 +55,5 @@ bool cs_ras_server_control_point_on_bt_event(sl_bt_msg_t *evt);
 };
 #endif
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_CONTROL_POINT_H

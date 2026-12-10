@@ -31,6 +31,10 @@
 #ifndef CS_ALGO_ACP_HOST_H
 #define CS_ALGO_ACP_HOST_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_algo
+ * @{
+ **************************************************************************************************/
 #include "sl_bt_api.h"
 
 #ifdef __cplusplus
@@ -48,4 +52,5 @@ void cs_algo_acp_host_event(sl_bt_msg_t *evt);
 }
 #endif
 
+/** @} (end addtogroup cs_algo) */
 #endif // CS_ALGO_ACP_HOST_H

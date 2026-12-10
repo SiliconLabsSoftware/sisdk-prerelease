@@ -31,6 +31,10 @@
 #ifndef NCP_HOST_H
 #define NCP_HOST_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 #include "sl_bt_api.h"
 #include "host_comm.h"
@@ -111,4 +115,5 @@ void ncp_host_reboot_dfu(void);
  *****************************************************************************/
 void ncp_host_on_bt_event(sl_bt_msg_t *evt);
 
+/** @} (end addtogroup host_ncp) */
 #endif // NCP_HOST_H

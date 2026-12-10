@@ -31,6 +31,10 @@
 #ifndef CS_ALGO_RTL_LOG_H
 #define CS_ALGO_RTL_LOG_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_algo
+ * @{
+ **************************************************************************************************/
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -60,4 +64,5 @@ void cs_algo_rtl_log_deinit(void);
 }
 #endif
 
+/** @} (end addtogroup cs_algo) */
 #endif // CS_ALGO_RTL_LOG_H

@@ -34,7 +34,7 @@
 #include "sl_bt_link_runtime.h"
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_bgapi_link
+ * @addtogroup bluetooth_bgapi_link
  * @{
  **************************************************************************************************/
 
@@ -53,6 +53,6 @@ sl_bt_link_t *sl_bt_bgapi_link_get_link(void);
  *****************************************************************************/
 sl_bt_link_runtime_t *sl_bt_bgapi_link_get_runtime(void);
 
-/** @} (end addtogroup sl_bt_bgapi_link) */
+/** @} (end addtogroup bluetooth_bgapi_link) */
 
 #endif // SL_BT_BGAPI_LINK_H

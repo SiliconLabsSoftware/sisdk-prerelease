@@ -229,6 +229,9 @@ sl_status_t sli_diag_init_summary_ring(uint32_t owner_token)
   volatile sli_diag_summary_ring_t *ring = get_ring();
   sli_diag_reset_boot_t reset;
   sl_status_t status = SL_STATUS_OK;
+  uint32_t magic;
+  uint16_t head;
+  uint16_t count;
   CORE_DECLARE_IRQ_STATE;
 
   // Boot breadcrumbs explain why this boot happened, using the latched reset
@@ -239,8 +242,12 @@ sl_status_t sli_diag_init_summary_ring(uint32_t owner_token)
   // A retry after a failed init does not add the same breadcrumb twice.
   // A valid ring keeps its entries across the reset.
   CORE_ENTER_CRITICAL();
+  // Read volatile fields in separate statements to keep access order defined.
+  magic = ring->magic;
+  head = ring->head;
+  count = ring->count;
   // Reset a ring that was never written, is damaged, or was cut mid-clear.
-  if (!ring_is_valid(ring->magic, ring->head, ring->count)) {
+  if (!ring_is_valid(magic, head, count)) {
     status = reset_ring(owner_token);
   }
   if (status == SL_STATUS_OK) {

@@ -386,8 +386,6 @@ static sl_status_t eusart_uart_init(sl_peripheral_t uart, const sl_uart_config_t
   init.clock_div = sl_hal_eusart_uart_calculate_clock_div(freq, config->baudrate, init.oversampling);
   init.advanced_config = &advanced_config;
 
-  uint32_t enabled_interrupts = sl_hal_eusart_get_enabled_interrupts(eusart);
-
   sl_hal_eusart_reset(eusart);
 
   if (lf_mode) {
@@ -399,9 +397,6 @@ static sl_status_t eusart_uart_init(sl_peripheral_t uart, const sl_uart_config_t
   sl_hal_eusart_enable(eusart);
   sl_hal_eusart_enable_rx(eusart);
   sl_hal_eusart_enable_tx(eusart);
-
-  // Restore the previously enabled interrupts.
-  sl_hal_eusart_enable_interrupts(eusart, enabled_interrupts);
 
   return SL_STATUS_OK;
 }
@@ -659,7 +654,12 @@ static size_t eusart_uart_clear_tx_fifo(sl_peripheral_t uart)
  ******************************************************************************/
 static uint32_t eusart_uart_set_rx_timeout(sl_uart_handle_t *uart_handle, uint32_t timeout_us)
 {
-  (void)timeout_us;
+  if (timeout_us == 0) {
+    // Disable HW timeout. EUSART does not support this feature without disabling the entire peripheral.
+    // The UART async driver will handle this by ensuring we only notify the user if some data was
+    // received since the last timeout.
+    return 0;
+  }
 
   uint32_t baudrate = uart_handle->config.baudrate;
   uint32_t frame_size = sl_uart_config_get_frame_size(uart_handle->config);
@@ -676,21 +676,6 @@ static uint32_t eusart_uart_set_rx_timeout(sl_uart_handle_t *uart_handle, uint32
 }
 
 #endif // EUSART_PRESENT
-
-#if defined(EUART_PRESENT)
-
-/***************************************************************************//**
- * EUART does not support HW RX timeout.
- ******************************************************************************/
-static uint32_t euart_uart_set_rx_timeout(sl_uart_handle_t *uart_handle, uint32_t timeout_us)
-{
-  (void)uart_handle;
-  (void)timeout_us;
-
-  return 0;
-}
-
-#endif // EUART_PRESENT
 #endif // SL_CATALOG_UART_ASYNC_PRESENT
 
 #if defined(EUSART_PRESENT)
@@ -759,7 +744,7 @@ const sli_uart_ops_t sli_uart_euart_ops = {
   .clear_tx_fifo = eusart_uart_clear_tx_fifo,
   .set_tx_enable = eusart_uart_set_tx_enable,
   // EUART does not support HW RX timeout.
-  .set_rx_timeout = euart_uart_set_rx_timeout,
+  .set_rx_timeout = NULL,
   .irq_rx_timeout_flag = 0,
 #endif
   .irq_rx_err_flag = EUSART_IF_FERR | EUSART_IF_PERR | EUSART_IF_RXOF,

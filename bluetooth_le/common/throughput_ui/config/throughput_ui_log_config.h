@@ -2,7 +2,7 @@
 #define THROUGHPUT_UI_LOG_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup throughput_ui
+ * @addtogroup throughput_ui_log
  * @{
  **************************************************************************************************/
 
@@ -26,5 +26,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup throughput_ui) */
+/** @} (end addtogroup throughput_ui_log) */
 #endif // THROUGHPUT_UI_LOG_CONFIG_H

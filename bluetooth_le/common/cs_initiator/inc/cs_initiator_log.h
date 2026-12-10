@@ -31,6 +31,10 @@
 #ifndef CS_INITIATOR_LOG_H
 #define CS_INITIATOR_LOG_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator
+ * @{
+ **************************************************************************************************/
 #include "sl_component_catalog.h"
 #include "cs_initiator_config.h"
 
@@ -52,4 +56,5 @@
 #define initiator_log_hexdump_debug(...) initiator_log_wrap(app_log_hexdump_debug(__VA_ARGS__))
 #define initiator_log_append_debug(...) initiator_log_wrap(app_log_append_debug(__VA_ARGS__))
 
+/** @} (end addtogroup cs_initiator) */
 #endif // CS_INITIATOR_LOG_H

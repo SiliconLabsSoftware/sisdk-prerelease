@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_FILTER_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_filter
+ * @addtogroup bluetooth_peer_manager_filter
  * @{
  **************************************************************************************************/
 
@@ -50,5 +50,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup sl_bt_peer_manager_filter) */
+/** @} (end addtogroup bluetooth_peer_manager_filter) */
 #endif // SL_BT_PEER_MANAGER_FILTER_CONFIG_H

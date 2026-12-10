@@ -31,6 +31,10 @@
 #ifndef SL_GATT_SERVICE_DEVICE_INFORMATION_H
 #define SL_GATT_SERVICE_DEVICE_INFORMATION_H
 
+/***********************************************************************************************//**
+ * @addtogroup gatt_service_device_information
+ * @{
+ **************************************************************************************************/
 // These macros prevent issues when upgrading a project from Bluetooth stack
 // version 9.x.x or earlier.
 #undef SL_BT_VERSION_MAJOR
@@ -48,4 +52,5 @@
  *****************************************************************************/
 void sl_gatt_service_device_information_on_event(sl_bt_msg_t *evt);
 
+/** @} (end addtogroup gatt_service_device_information) */
 #endif // SL_GATT_SERVICE_DEVICE_INFORMATION_H

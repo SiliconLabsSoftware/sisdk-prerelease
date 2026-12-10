@@ -31,6 +31,10 @@
 #ifndef CS_RAS_SERVER_H
 #define CS_RAS_SERVER_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_ras_server
+ * @{
+ **************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
 #include "sl_status.h"
@@ -61,4 +65,5 @@ void cs_ras_server_gattdb_init_failed();
 };
 #endif
 
+/** @} (end addtogroup cs_ras_server) */
 #endif // CS_RAS_SERVER_H

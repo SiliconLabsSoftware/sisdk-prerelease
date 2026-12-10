@@ -31,6 +31,11 @@
 #ifndef ESL_AP_NCP_ADV_FILTER_CONFIG_H
 #define ESL_AP_NCP_ADV_FILTER_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup esl_ap_ncp_adv_filter
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> ESL AP NCP Advertisement Filtering
@@ -73,4 +78,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup esl_ap_ncp_adv_filter) */
 #endif // ESL_AP_NCP_ADV_FILTER_CONFIG_H

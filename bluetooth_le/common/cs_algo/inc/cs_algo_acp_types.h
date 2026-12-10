@@ -30,6 +30,10 @@
 #ifndef CS_ALGO_ACP_TYPES_H
 #define CS_ALGO_ACP_TYPES_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_algo
+ * @{
+ **************************************************************************************************/
 #include "sl_common.h"
 #include "sl_enum.h"
 #include "sl_status.h"
@@ -109,4 +113,5 @@ typedef struct {
 } SL_ATTRIBUTE_PACKED cs_algo_acp_evt_t;
 SL_PACK_END()
 
+/** @} (end addtogroup cs_algo) */
 #endif // CS_ALGO_ACP_TYPES_H

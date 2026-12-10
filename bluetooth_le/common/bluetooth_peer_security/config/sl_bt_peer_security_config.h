@@ -31,7 +31,7 @@
 #define SL_BT_PEER_SECURITY_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_security
+ * @addtogroup bluetooth_peer_security
  * @{
  **************************************************************************************************/
 
@@ -103,5 +103,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup sl_bt_peer_security) */
+/** @} (end addtogroup bluetooth_peer_security) */
 #endif // SL_BT_PEER_SECURITY_CONFIG_H

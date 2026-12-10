@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_COMMON_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_common
+ * @addtogroup bluetooth_peer_manager_common
  * @{
  **************************************************************************************************/
 
@@ -74,5 +74,5 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup sl_bt_peer_manager_common) */
+/** @} (end addtogroup bluetooth_peer_manager_common) */
 #endif // SL_BT_PEER_MANAGER_COMMON_CONFIG_H

@@ -275,18 +275,12 @@ static sl_status_t usart_uart_init(sl_peripheral_t uart, const sl_uart_config_t 
    */
   init.tx_buffer_interrupt_level = SL_HAL_USART_TX_BUFFER_INTERRUPT_LEVEL_HALFFULL;
 
-  uint32_t enabled_interrupts = sl_hal_usart_get_enabled_interrupts(usart);
-
   sl_hal_usart_reset(usart);
 
   sl_hal_usart_init_async(usart, &init);
   sl_hal_usart_enable(usart);
   sl_hal_usart_enable_tx(usart);
   sl_hal_usart_enable_rx(usart);
-
-  if (enabled_interrupts != 0U) {
-    sl_hal_usart_enable_interrupts(usart, enabled_interrupts);
-  }
 
   return SL_STATUS_OK;
 }
@@ -532,6 +526,13 @@ static size_t usart_uart_clear_tx_fifo(sl_peripheral_t uart)
 static uint32_t usart_uart_set_rx_timeout(sl_uart_handle_t *uart_handle, uint32_t timeout_us)
 {
   USART_TypeDef *usart = sl_device_peripheral_usart_get_base_addr(uart_handle->uart);
+
+  if (timeout_us == 0) {
+    // Disable HW timeout.
+    usart->TIMECMP0 = _USART_TIMECMP0_RESETVALUE;
+
+    return 0;
+  }
 
   // Use the TCMP register to setup the RX timeout. As per the reference manual, this
   // can be implemented by setting up TMCP to:

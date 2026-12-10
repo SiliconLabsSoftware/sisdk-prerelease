@@ -31,6 +31,10 @@
 #ifndef SL_BT_NCP_TRANSPORT_IOSTREAM_H
 #define SL_BT_NCP_TRANSPORT_IOSTREAM_H
 
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_ncp_transport_iostream
+ * @{
+ **************************************************************************************************/
 #include "sl_iostream.h"
 
 #ifdef __cplusplus
@@ -65,4 +69,5 @@ void sl_bt_ncp_transport_set_stream_handle(sl_iostream_t *stream_handle);
 }
 #endif
 
+/** @} (end addtogroup bluetooth_ncp_transport_iostream) */
 #endif // SL_BT_NCP_TRANSPORT_IOSTREAM_H

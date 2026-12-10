@@ -33,6 +33,11 @@
 #ifndef SL_BT_HCI_EXT_ADV_FILTER_CONFIG_H
 #define SL_BT_HCI_EXT_ADV_FILTER_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup bt_hci_ext_adv_filter_rssi_uuid
+ * @{
+ **************************************************************************************************/
 // <<< Use Configuration Wizard in Context Menu >>>
 
 // <h> Filter Configuration
@@ -88,4 +93,5 @@
 
 // <<< end of configuration section >>>
 
+/** @} (end addtogroup bt_hci_ext_adv_filter_rssi_uuid) */
 #endif // SL_BT_HCI_EXT_ADV_FILTER_CONFIG_H

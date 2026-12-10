@@ -31,7 +31,7 @@
 #define SL_BT_PEER_MANAGER_COMMON_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_peer_manager_common
+ * @addtogroup bluetooth_peer_manager_common
  * @{
  **************************************************************************************************/
 
@@ -92,5 +92,5 @@ bool sl_bt_peer_manager_is_bt_address_already_connected(bd_addr *bt_address);
  *****************************************************************************/
 bool sl_bt_peer_manager_is_conn_handle_central(uint8_t conn_handle);
 
-/** @} (end addtogroup sl_bt_peer_manager_common) */
+/** @} (end addtogroup bluetooth_peer_manager_common) */
 #endif // SL_BT_PEER_MANAGER_COMMON_H

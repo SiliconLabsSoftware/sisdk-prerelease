@@ -31,10 +31,16 @@
 #ifndef SL_GATT_SERVICE_CTE_CONFIG_H
 #define SL_GATT_SERVICE_CTE_CONFIG_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup gatt_service_cte
+ * @{
+ **************************************************************************************************/
 /// AoA mode.
 #define SL_GATT_SERVICE_CTE_TYPE 0
 
 /// Antenna switching pattern is ignored in AoA mode.
 #define SL_GATT_SERVICE_CTE_SWITCHING_PATTERN { 0 }
 
+/** @} (end addtogroup gatt_service_cte) */
 #endif // SL_GATT_SERVICE_CTE_H

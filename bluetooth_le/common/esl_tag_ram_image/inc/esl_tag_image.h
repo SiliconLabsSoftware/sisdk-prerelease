@@ -29,6 +29,11 @@
  ******************************************************************************/
 #ifndef ESL_TAG_RAM_IMAGE_H
 #define ESL_TAG_RAM_IMAGE_H
+
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_ram_image
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include "sl_bt_api.h"
 #include "esl_tag_image_core.h"
@@ -81,4 +86,5 @@ sl_status_t esl_image_chunk_received(uint8_t const *data,
  *****************************************************************************/
 void esl_image_receive_finished(void);
 
+/** @} (end addtogroup esl_tag_ram_image) */
 #endif // ESL_TAG_RAM_IMAGE_H

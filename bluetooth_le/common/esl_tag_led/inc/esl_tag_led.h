@@ -31,7 +31,7 @@
 #define ESL_TAG_LED_H
 
 /***********************************************************************************************//**
- * @addtogroup esl_tag_core
+ * @addtogroup esl_tag_led
  * @{
  **************************************************************************************************/
 #include <stdint.h>
@@ -102,5 +102,5 @@ esl_led_gamut_control_t esl_led_create_color(uint8_t red_value,
  *****************************************************************************/
 void esl_led_bt_on_event(sl_bt_msg_t *evt);
 
-/** @} (end addtogroup esl_tag_core) */
+/** @} (end addtogroup esl_tag_led) */
 #endif // ESL_TAG_LED_H

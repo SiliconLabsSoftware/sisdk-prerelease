@@ -96,6 +96,21 @@ static inline void uart_async_rx_timeout_enable(sl_uart_handle_t *uart_handle)
   SLI_UART_ASSERT_VALID_HANDLE(uart_handle);
   SL_LOG_DEBUG_ASSERT(SLI_UART_HANDLE_IS_ASYNC(uart_handle));
   uint32_t rxto_irq = uart_handle->ops->irq_rx_timeout_flag;
+  uint32_t timeout_us = uart_handle->async_rx_timeout_us;
+
+  // Timeout mechanism works by using a HW & SW timer hybrid:
+  // - For timeouts that are smaller than the maximum HW timeout, arm the UART peripheral to
+  //   trigger when an RX timeout is detected.
+  // - For timeout that are larger than the maximum HW timeout, arm the UART peripheral to trigger
+  //   when an RX timeout is detected, and from the interrupt handler, start a SW timer for the rest
+  //   of the configured timeout duration (async_rx_timeout_sw_us).
+  // This method optimizes the number of interrupts when user configures large timeouts (hundres of ms)
+  // and also avoids having interrupts firing needlessly when data is actively being received.
+  uint32_t hw_timeout_us = uart_handle->ops->set_rx_timeout(uart_handle, timeout_us);
+
+  // Keep track of the remaining timeout duration for the SW timer, as it will get started from
+  // the HW timeout interrupt.
+  uart_handle->async_rx_timeout_sw_us = hw_timeout_us > timeout_us ? 0 : (timeout_us - hw_timeout_us);
 
   // Enable the RX timeout interrupt to trigger when the HW timeout is reached.
   uart_handle->ops->clear_irq(uart_handle->uart, rxto_irq);
@@ -130,6 +145,10 @@ static inline void uart_async_rx_timeout_disable(sl_uart_handle_t *uart_handle)
   uart_async_rx_timeout_timer_stop(uart_handle);
 
   // Disable the HW timeout interrupt.
+  if (uart_handle->ops->set_rx_timeout) {
+    uart_handle->ops->set_rx_timeout(uart_handle, 0);
+  }
+
   sli_uart_disable_irq(uart_handle, uart_handle->ops->irq_rx_timeout_flag);
 }
 
@@ -512,15 +531,15 @@ static inline void on_tx_complete(sl_uart_handle_t *uart_handle)
 static inline void notify_rx_timeout(sl_uart_handle_t *uart_handle)
 {
   sli_uart_async_transfer_t *active_tfer = sli_uart_async_transfer_from_node(uart_handle->async_rx_transfer_active_list_head);
-  sl_dma_channel_status_t dma_status;
-  sl_status_t status;
-
   SL_LOG_DEBUG_ASSERT(active_tfer != NULL);
 
   // Check the number of bytes completed by the DMA.
-  status = sl_dma_channel_get_status(&uart_handle->async_rx_dma_channel, &dma_status);
+  sl_dma_channel_status_t dma_status;
+  sl_status_t status = sl_dma_channel_get_status(&uart_handle->async_rx_dma_channel, &dma_status);
   SL_LOG_DEBUG_ASSERT(status == SL_STATUS_OK);
   (void)status;
+
+  size_t bytes_completed = active_tfer->bytes_completed + dma_status.bytes_completed;
 
   // Make sure the status we just fetched is for the active chunk. Check if the DMA has an interrupt
   // pending, indicating that the DMA has moved to another chunk, and that new data was received,
@@ -534,11 +553,12 @@ static inline void notify_rx_timeout(sl_uart_handle_t *uart_handle)
     return;
   }
 
-  if (uart_handle->async_rx_cb != NULL) {
+  // Only notify the user of a timeout if the transfer has some bytes to process.
+  if (bytes_completed && uart_handle->async_rx_cb != NULL) {
     // Invoke the user callback without releasing the underlying transfer, as it's still active.
     uart_handle->async_rx_cb(uart_handle,
                              active_tfer->data,
-                             active_tfer->bytes_completed + dma_status.bytes_completed,
+                             bytes_completed,
                              uart_handle->async_rx_cb_user_data,
                              SL_UART_ASYNC_RX_EVENT_TIMEOUT);
   }
@@ -1218,6 +1238,11 @@ sl_status_t sl_uart_async_read_set_timeout(sl_uart_handle_t *uart_handle,
   SL_LOG_DEBUG_ASSERT(SLI_UART_CONFIG_IS_VALID(&uart_handle->config));
   CORE_DECLARE_IRQ_STATE;
 
+  if (uart_handle->ops->set_rx_timeout == NULL) {
+    // UART peripheral does not support RX timeout.
+    return SL_STATUS_NOT_SUPPORTED;
+  }
+
   CORE_ENTER_ATOMIC();
   uart_handle->async_rx_timeout_us = timeout_us;
 
@@ -1229,24 +1254,6 @@ sl_status_t sl_uart_async_read_set_timeout(sl_uart_handle_t *uart_handle,
     CORE_EXIT_ATOMIC();
     return SL_STATUS_OK;
   }
-
-  // Timeout mechanism works by using a HW & SW timer hybrid:
-  // - For timeouts that are smaller than the maximum HW timeout, arm the UART peripheral to
-  //   trigger when an RX timeout is detected.
-  // - For timeout that are larger than the maximum HW timeout, arm the UART peripheral to trigger
-  //   when an RX timeout is detected, and from the interrupt handler, start a SW timer for the rest
-  //   of the configured timeout duration (async_rx_timeout_sw_us).
-  // This method optimizes the number of interrupts when user configures large timeouts (hundres of ms)
-  // and also avoids having interrupts firing needlessly when data is actively being received.
-  uint32_t hw_timeout_us = uart_handle->ops->set_rx_timeout(uart_handle, timeout_us);
-  if (hw_timeout_us == 0) {
-    // UART peripheral does not support RX timeout.
-    uart_handle->async_rx_timeout_us = 0;
-    CORE_EXIT_ATOMIC();
-    return SL_STATUS_NOT_SUPPORTED;
-  }
-
-  uart_handle->async_rx_timeout_sw_us = hw_timeout_us > timeout_us ? 0 : (timeout_us - hw_timeout_us);
 
   if (sl_uart_async_is_rx_active(uart_handle)) {
     uart_async_rx_timeout_enable(uart_handle);
@@ -1413,11 +1420,7 @@ sl_status_t sli_uart_async_resume(sl_uart_handle_t *uart_handle)
   }
 
   if (SLI_UART_CONFIG_IS_VALID(&uart_handle->config)) {
-    // Setting the timeout should never fail here, since we are re-applying the existing configuration
-    // that was successfully stored in the handle.
-    status = sl_uart_async_read_set_timeout(uart_handle, uart_handle->async_rx_timeout_us);
-    SL_LOG_DEBUG_ASSERT(status == SL_STATUS_OK);
-    (void)status;
+    sl_uart_async_read_set_timeout(uart_handle, uart_handle->async_rx_timeout_us);
   }
 
   return SL_STATUS_OK;

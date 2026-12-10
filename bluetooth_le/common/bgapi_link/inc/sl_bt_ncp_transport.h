@@ -30,6 +30,10 @@
 #ifndef SL_BT_NCP_TRANSPORT_H
 #define SL_BT_NCP_TRANSPORT_H
 
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_bgapi_link
+ * @{
+ **************************************************************************************************/
 #include <stdint.h>
 #include "sl_status.h"
 
@@ -87,4 +91,5 @@ void sl_bt_ncp_transport_on_receive(sl_status_t status,
 void sl_bt_ncp_transport_on_error(sl_bt_ncp_transport_error_t error,
                                   sl_status_t status);
 
+/** @} (end addtogroup bluetooth_bgapi_link) */
 #endif // SL_BT_NCP_TRANSPORT_H

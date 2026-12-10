@@ -31,6 +31,10 @@
 #ifndef NAMED_SOCKET_H
 #define NAMED_SOCKET_H
 
+/***********************************************************************************************//**
+ * @addtogroup host_ncp
+ * @{
+ **************************************************************************************************/
 /* Max number of bytes in receive buffer */
 #define MAX_PACKET_SIZE 512
 
@@ -87,4 +91,5 @@ void turn_encryption_off(void);
  *****************************************************************************/
 void poll_update(int timeout);
 
+/** @} (end addtogroup host_ncp) */
 #endif /* NAMED_SOCKET_H */

@@ -32,7 +32,7 @@
 #define CS_RAS_FORMAT_CONVERTER
 
 /***********************************************************************************************//**
- * @addtogroup cs_ras
+ * @addtogroup cs_ras_client
  * @{
  **************************************************************************************************/
 
@@ -101,5 +101,5 @@ sl_status_t cs_ras_format_get_next_subevent_header(cs_ras_subevent_header_t *sub
 };
 #endif
 
-/** @} (end addtogroup cs_ras) */
+/** @} (end addtogroup cs_ras_client) */
 #endif

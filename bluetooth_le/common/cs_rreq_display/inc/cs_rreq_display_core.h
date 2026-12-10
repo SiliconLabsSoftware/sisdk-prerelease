@@ -30,6 +30,10 @@
 #ifndef CS_RREQ_DISPLAY_CORE_H
 #define CS_RREQ_DISPLAY_CORE_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_rreq_display
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -162,4 +166,5 @@ void cs_rreq_display_on_event(sl_bt_msg_t *evt);
 }
 #endif
 
+/** @} (end addtogroup cs_rreq_display) */
 #endif // CS_RREQ_DISPLAY_CORE_H

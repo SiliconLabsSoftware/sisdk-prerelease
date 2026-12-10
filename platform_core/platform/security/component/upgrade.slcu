@@ -31,6 +31,8 @@ upgrade:
         description: >
           Removed mbedtls_ecc_secp192r1. secp192r1 is no longer supported in
           Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: user_verification
         remove:
           - id: mbedtls_ecc_secp192r1
@@ -39,6 +41,8 @@ upgrade:
           Removed mbedtls_ecc_secp224r1. secp224r1 is no longer supported as a
           public ECC component in Mbed TLS 4 / TF-PSA-Crypto. Select a supported
           curve if needed.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: user_verification
         remove:
           - id: mbedtls_ecc_secp224r1
@@ -46,6 +50,8 @@ upgrade:
         description: >
           Removed psa_crypto_ecc_secp192r1. secp192r1 is no longer supported in
           Mbed TLS 4 / TF-PSA-Crypto. Select a supported curve if needed.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: user_verification
         remove:
           - id: psa_crypto_ecc_secp192r1
@@ -54,6 +60,8 @@ upgrade:
           Removed psa_crypto_ecc_secp224r1. secp224r1 is no longer supported as a
           public PSA ECC component in Mbed TLS 4 / TF-PSA-Crypto. Select a
           supported curve if needed.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: user_verification
         remove:
           - id: psa_crypto_ecc_secp224r1
@@ -61,6 +69,8 @@ upgrade:
         description: >
           Removed obsolete mbedtls_slcrypto. Silicon Labs Mbed TLS support is
           provided through current mbedtls_* / psa_crypto_* components.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: automatic
         remove:
           - id: mbedtls_slcrypto
@@ -69,6 +79,8 @@ upgrade:
           Removed mbedtls_oid. OID tables are internal to X.509 in Mbed TLS 4.
           Numeric OID conversion remains via mbedtls/oid.h when
           mbedtls_x509_use or mbedtls_x509_create is selected.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: automatic
         remove:
           - id: mbedtls_oid
@@ -76,6 +88,8 @@ upgrade:
         description: >
           Removed mbedtls_pkcs12. DES and PKCS#12 PBE are no longer supported
           in Mbed TLS 4 / TF-PSA-Crypto.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: automatic
         remove:
           - id: mbedtls_pkcs12
@@ -83,6 +97,8 @@ upgrade:
         description: >
           Replaced deleted mbedtls_hkdf with psa_crypto_hkdf. Port classic
           mbedtls_hkdf_* API calls to PSA key derivation if still used.
+          For detailed information about the migration, refer to: https://docs.silabs.com/gecko-platform/latest/platform-security-mbedtls/mbedtls4_migration_guide
+          Note: Incomplete migration may result in code size increase.
         status: automatic
         remove:
           - id: mbedtls_hkdf

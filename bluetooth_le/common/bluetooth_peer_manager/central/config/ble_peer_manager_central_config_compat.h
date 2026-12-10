@@ -30,6 +30,11 @@
 #ifndef BLE_PEER_MANAGER_CENTRAL_CONFIG_COMPAT_H
 #define BLE_PEER_MANAGER_CENTRAL_CONFIG_COMPAT_H
 
+
+/***********************************************************************************************//**
+ * @addtogroup bluetooth_peer_manager_central
+ * @{
+ **************************************************************************************************/
 #include "ble_peer_manager_central_config.h"
 
 #ifndef SL_BT_PEER_MANAGER_CENTRAL_CONFIG_DEFAULT_SCANNING_PHY
@@ -57,4 +62,5 @@
           BLE_PEER_MANAGER_CENTRAL_CONFIG_DEFAULT_SCAN_WINDOW
 #endif
 
+/** @} (end addtogroup bluetooth_peer_manager_central) */
 #endif // BLE_PEER_MANAGER_CENTRAL_CONFIG_COMPAT_H

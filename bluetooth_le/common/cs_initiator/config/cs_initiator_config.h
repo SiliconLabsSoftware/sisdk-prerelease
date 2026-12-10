@@ -35,7 +35,7 @@
 #include "cs_sync_antenna.h"
 
 /***********************************************************************************************//**
- * @addtogroup cs_initiator
+ * @addtogroup cs_initiator_client
  * @{
  **************************************************************************************************/
 
@@ -459,5 +459,5 @@
 // Internal define to skip RTL processing
 #define CS_INITIATOR_INTERNAL_SKIP_RTL_PROCESS         0
 
-/** @} (end addtogroup cs_initiator) */
+/** @} (end addtogroup cs_initiator_client) */
 #endif // CS_INITIATOR_CONFIG_H

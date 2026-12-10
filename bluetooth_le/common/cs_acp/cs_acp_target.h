@@ -35,7 +35,7 @@
 #include "sl_status.h"
 
 /***************************************************************************//**
- * @addtogroup cs_acp
+ * @addtogroup cs_acp_target
  * @{
  ******************************************************************************/
 
@@ -64,5 +64,5 @@ void cs_acp_send_evt(uint8_t *data, uint8_t data_len);
 };
 #endif
 
-/** @} (end addtogroup cs_acp) */
+/** @} (end addtogroup cs_acp_target) */
 #endif // CS_ACP_TARGET_H

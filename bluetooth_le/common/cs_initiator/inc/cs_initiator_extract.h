@@ -30,6 +30,10 @@
 #ifndef CS_INITIATOR_EXTRACT_H
 #define CS_INITIATOR_EXTRACT_H
 
+/***********************************************************************************************//**
+ * @addtogroup cs_initiator
+ * @{
+ **************************************************************************************************/
 // -----------------------------------------------------------------------------
 // Includes
 
@@ -83,4 +87,5 @@ cs_procedure_state_t ranging_data_is_complete(uint8_t *data,
 }
 #endif
 
+/** @} (end addtogroup cs_initiator) */
 #endif // CS_INITIATOR_EXTRACT_H

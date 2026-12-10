@@ -31,7 +31,7 @@
 #define SL_BT_BGAPI_LINK_CONFIG_H
 
 /***********************************************************************************************//**
- * @addtogroup sl_bt_bgapi_link
+ * @addtogroup bluetooth_bgapi_link
  * @{
  **************************************************************************************************/
 
@@ -61,6 +61,6 @@
 
 // <<< end of configuration section >>>
 
-/** @} (end addtogroup sl_bt_bgapi_link) */
+/** @} (end addtogroup bluetooth_bgapi_link) */
 
 #endif // SL_BT_BGAPI_LINK_CONFIG_H

@@ -30,6 +30,10 @@
 #ifndef ESL_TAG_PD_EPD_DRIVER_H
 #define ESL_TAG_PD_EPD_DRIVER_H
 
+/***********************************************************************************************//**
+ * @addtogroup esl_tag_pd_epd_driver
+ * @{
+ **************************************************************************************************/
 #include "sl_status.h"
 #include "em_gpio.h"
 #include "esl_tag_display.h"
@@ -165,4 +169,5 @@ sl_status_t pd_epd_update_image(uint8_t display_index, uint8_t image_index);
  *****************************************************************************/
 void esl_pd_epd_bt_on_event(sl_bt_msg_t *evt);
 
+/** @} (end addtogroup esl_tag_pd_epd_driver) */
 #endif /* ESL_TAG_EPD_DRIVER_H */
