@@ -76,6 +76,8 @@ configuration:
       - psa_crypto
 
 tag:
+  - toolchain:gcc
+  - toolchain:llvm
   - hwfilter:device:device_has_euart
   - hwfilter:board:hardware:has:exp_header:uart
   - hwfilter:board:board_has_cpc_ng_exp_eusart_support

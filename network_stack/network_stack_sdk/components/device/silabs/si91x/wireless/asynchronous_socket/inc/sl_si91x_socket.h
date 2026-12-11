@@ -256,19 +256,19 @@ int sl_si91x_socket_async(int family, int type, int protocol, sl_si91x_socket_re
  * @note TCP keep-alive (@ref SL_SI91X_SO_TCP_KEEPALIVE):
  * - Applies when the TCP connection is idle (no peer activity that refreshes the keep-alive timer). Keep-alive probes check whether the peer is still reachable.
  * - Configures the idle time (in seconds) before the first TCP keep-alive packet is sent. The default is 1200 seconds.
- * - If the peer does not respond, the NWP retries keep-alive with fixed defaults of 10 retries at 10-second intervals (not configurable via this API).
- * - Remote termination on silent peer loss occurs after: initial idle time + (retries × retry interval).
+ * - If the peer does not respond, the NWP retries the keep-alive request up to 10 times at 10-second intervals. These values are fixed and can't be configured.
+ * - Remote termination on silent peer loss occurs after initial idle time + (retries × retry interval).
  *   For example, with idle time set to 20 seconds: 20 + (10 × 10) = 120 seconds until remote termination.
  * - Keep-alive does not cover TCP transmit (TX) failures on unacknowledged sends; use @ref SL_SI91X_SO_MAXRETRY / @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE for that.
  *
  * @note TCP transmit (TX) retransmission (@ref SL_SI91X_SO_MAXRETRY, @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE):
- * - Applies to TCP transmit (TX): when sent data is not acknowledged, the NWP retransmits until the peer ACKs or retries are exhausted.
+ * - Applies to TCP transmit (TX) when sent data is not acknowledged, the NWP retransmits until the peer acknowledges or retries are exhausted.
  * - @ref SL_SI91X_SO_MAXRETRY configures the maximum number of TCP retransmission attempts. If not set, the default is 10.
  * - @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE configures the maximum retransmission timeout in seconds. The value must be a power of 2 between 1 and 128. If not set, the NWP default is 1 second.
- * - The wait between retransmissions grows exponentially (doubles each retry) and is capped by @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE.
- * - With the default cap of 1 second, each wait stays about 1 second, so remote termination on unacked TX is roughly @ref SL_SI91X_SO_MAXRETRY seconds (for example, 10 retries ≈ 10 s).
+ * - The wait time between retransmissions increases exponentially (doubles each retry) and is capped by @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE.
+ * - With the default cap of 1 second, each wait time is approximately 1 second, so remote termination on unacknowledged TX is roughly @ref SL_SI91X_SO_MAXRETRY seconds (for example, 10 retries ≈ 10 s).
  * - With a higher cap, waits double until the cap is hit. For example, with @ref SL_SI91X_SO_MAX_RETRANSMISSION_TIMEOUT_VALUE = 16 and 10 retries:
- *   1 → 2 → 4 → 8 → 16 → 16 → 16 → 16 → 16 → 16 seconds (about 111 s total until remote termination).
+ *   1 → 2 → 4 → 8 → 16 → 16 → 16 → 16 → 16 → 16 seconds (approximately 111 seconds total until remote termination).
  *
  * @par Example
  * 1. Mark the socket as a high-performance RX socket (must be done before
@@ -480,10 +480,14 @@ int sl_si91x_accept(int socket, const struct sockaddr *addr, socklen_t addr_len)
  *  Accepts a connection request from the remote peer and registers a callback.
  * 
  * @details
- *  The function registers an asynchronous accept handler on a listening TCP server socket and returns immediately
- *  without blocking the caller. Later, when a remote client connects, the Wi-Fi/socket stack thread invokes
- *  @p callback (not the thread that called this API). The callback's first argument is the new connected child
- *  socket descriptor; use that descriptor for subsequent send/receive on the accepted connection.
+ *  With a non-NULL @p callback, the function registers an asynchronous accept handler on a listening TCP server
+ *  socket and returns immediately without blocking the caller. Later, when a remote client connects, the
+ *  Wi-Fi/socket stack thread invokes @p callback (not the thread that called this API). The callback's first
+ *  argument is the new connected child socket descriptor; use that descriptor for subsequent send/receive on
+ *  the accepted connection.
+ *
+ *  With a NULL @p callback, the call follows the same synchronous accept path as @ref sl_si91x_accept() and
+ *  blocks until a client connects (or an error occurs). Prefer @ref sl_si91x_accept() for synchronous accept.
  *
  * Receive-callback inheritance:
  * - The accept callback registered here only reports new connections. It does not set the child's receive-data path.
@@ -495,32 +499,37 @@ int sl_si91x_accept(int socket, const struct sockaddr *addr, socklen_t addr_len)
  *
  * @pre Pre-conditions:
  * - @p socket must be a listening TCP socket placed in passive mode via @ref sl_si91x_listen().
- * - @p callback must be non-NULL.
  *
  * @post Post-conditions:
- * - On success, the registration is complete and @p callback is invoked from the stack context whenever a new client connects.
+ * - When @p callback is non-NULL: on success, the registration is complete and @p callback is invoked from the
+ *   stack context whenever a new client connects.
+ * - When @p callback is NULL: on success, returns the accepted child socket descriptor after the connection
+ *   is established (same sync path as @ref sl_si91x_accept()).
  * - The original descriptor remains open.
  * - Each accepted child inherits the listener receive-data callback as described above.
  * 
  * @param[in] socket 
  *  The socket ID or file descriptor for the specified socket.
  * @param[in] callback 
- *  A function pointer of type @ref sl_si91x_socket_accept_callback_t that is called when a new client is connected to the server.
- *  Must be non-NULL.
- * @return 
- *   Returns 0 on success, or -1 on failure with @c errno set.
+ *  A function pointer of type @ref sl_si91x_socket_accept_callback_t that is called when a new client is connected
+ *  to the server. May be NULL to use the synchronous accept path (prefer @ref sl_si91x_accept() instead).
+ * @return
+ *   - Non-NULL @p callback: returns 0 on successful registration (clients arrive via @p callback), or -1 on
+ *     failure with @c errno set. Do not treat this 0 as a child socket descriptor.
+ *   - NULL @p callback: returns the accepted child socket descriptor on success (>= 0; descriptor 0 is valid),
+ *     or -1 on failure with @c errno set. Prefer @ref sl_si91x_accept() for this sync path.
  *
- * @retval 0                      Registration complete; accepted clients are delivered via @p callback.
  * @retval -1/EBADF              @p socket is not a valid descriptor.
  * @retval -1/ENOTSOCK           @p socket is not a socket descriptor.
- * @retval -1/EINVAL             @p callback is NULL or the socket is not in listen mode.
+ * @retval -1/EINVAL             The socket is not in listen mode, or accept is already armed on this listener.
  *
  * @note Thread safety:
  * - Thread-safe for registration. The registered @p callback is invoked from an internal stack thread; user logic inside the callback must be thread-safe with the rest of the application.
  * - Concurrent or mixed @ref sl_si91x_accept_async() / @ref sl_si91x_accept() arming on one listener is undefined; serialize accept arming.
  *
  * @note Side effects:
- * - Registers the async-accept handler in the SiWx91x stack.
+ * - Non-NULL @p callback: registers the async-accept handler in the SiWx91x stack and returns immediately.
+ * - NULL @p callback: blocks the calling thread until a client connects or an error occurs.
  *
  * @see sl_si91x_listen(), sl_si91x_accept(), sl_si91x_socket(), sl_si91x_socket_async(), sl_si91x_recv(), sl_si91x_select(), sl_si91x_set_remote_termination_callback()
  *
@@ -694,29 +703,35 @@ int sl_si91x_send(int socket, const uint8_t *buffer, size_t buffer_length, int32
  * 
  * @details
  * This should be used only when the socket is in a connected state.
+ * A registered @p callback is invoked only for TCP ACK indications when
+ * @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled; it is not a general
+ * UDP or TX-complete callback.
  *
  * @pre Pre-conditions:
  * - @p socket must be connected (TCP) or have a cached peer (UDP).
- * - @p callback, if non-NULL, must remain valid until the TX-complete notification is delivered.
+ * - @p callback, if non-NULL, must remain valid while TCP ACK indication callbacks may still be delivered.
  *
  * @post Post-conditions:
- * - On success, the request is queued. @p callback is invoked from the stack context once the transmission completes.
+ * - On success, the request is queued and the call returns after queue accept.
+ * - If @p callback is non-NULL and @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled, the callback is
+ *   invoked from the stack context when a TCP ACK indication arrives.
  * 
  * @param[in] socket 
  * The socket ID or file descriptor for the specified socket.
  * @param[in] buffer 
- * Pointer to the buffer containing data to send to the remote peer. Must remain valid until @p callback fires. Must be non-NULL.
+ * Pointer to the buffer containing data to send to the remote peer. Must be non-NULL.
+ * When a TCP ACK indication callback is used, keep the buffer valid until that callback runs.
  * @param[in] buffer_length 
  *  Length of the buffer pointed to by the buffer parameter. Must be > 0 and must not exceed the per-protocol limits below.
  * @param[in] flags 
  *  Controls the transmission of the data. Must be 0 (not currently supported).
  * @param[in] callback 
- *  A function pointer of type @ref sl_si91x_socket_data_transfer_complete_handler_t that is called after complete data transfer.
- *  May be NULL if no notification is required.
+ *  Optional @ref sl_si91x_socket_data_transfer_complete_handler_t. Invoked only for TCP ACK indications
+ *  when @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled. May be NULL.
  * @return 
  *   Returns 0 on successful submission, or -1 on failure with @c errno set.
  *
- * @retval 0                      Request accepted; @p callback will fire when the TX completes.
+ * @retval 0                      Request accepted by the host/firmware send path.
  * @retval -1/EBADF              @p socket is not a valid descriptor.
  * @retval -1/ENOTSOCK           @p socket is not a socket descriptor.
  * @retval -1/ENOTCONN           Socket is not connected.
@@ -745,16 +760,10 @@ int sl_si91x_send(int socket, const uint8_t *buffer, size_t buffer_length, int32
  */
 /**
  * @par Example
- * Define a callback that the stack invokes once the TX completes, then issue
- * a non-blocking send:
+ * Issue a non-blocking send (optional TCP ACK indication callback omitted):
  * @code{.c}
- * static void on_tx_complete(int32_t sock_id, uint16_t bytes_sent)
- * {
- *   printf("socket %ld: %u bytes transmitted\r\n", (long)sock_id, bytes_sent);
- * }
- *
  * const uint8_t payload[] = "hello";
- * if (sl_si91x_send_async(sock, payload, sizeof(payload) - 1, 0, on_tx_complete) < 0) {
+ * if (sl_si91x_send_async(sock, payload, sizeof(payload) - 1, 0, NULL) < 0) {
  *   printf("sl_si91x_send_async() failed, errno = %d\r\n", errno);
  * }
  * @endcode
@@ -787,10 +796,12 @@ int sl_si91x_send_async(int socket,
  * @param[in] flags 
  *  Controls the transmission of the data. Must be 0 (not currently supported).
  * @param[in] addr 
- *  Address of type @ref sockaddr to which datagrams are to be sent. Must be non-NULL.
+ *  Address of type @ref sockaddr to which datagrams are to be sent. Required when the socket is
+ *  unconnected (NULL returns @c EFAULT); optional when the socket is already connected.
  * @param[in] addr_len
  *  Length of the socket address of type @ref socklen_t in bytes.
- *  Must be @c sizeof(struct sockaddr_in) for IPv4 or @c sizeof(struct sockaddr_in6) for IPv6.
+ *  When @p addr is non-NULL, must be @c sizeof(struct sockaddr_in) for IPv4 or
+ *  @c sizeof(struct sockaddr_in6) for IPv6.
  * @return 
  *   Returns the number of bytes sent on success, or -1 on failure with @c errno set.
  *
@@ -850,38 +861,53 @@ int sl_si91x_sendto(int socket,
 
 /**
  * @brief 
- * Transmits one or more messages to another socket asynchronously, and receives acknowledgement through the registered callback.
+ * Transmits one or more messages to another socket asynchronously.
  * 
  * @details
- * The function can also be called from an unconnected socket, typically like a UDP socket.
+ * The function can also be called from an unconnected socket, typically a UDP socket.
+ * On the first send to a UDP socket that has not yet been created on the NWP
+ * (for example after @ref sl_si91x_socket_async() without a prior successful
+ * @ref sl_si91x_bind() or @ref sl_si91x_connect()), the call performs a
+ * synchronous NWP socket-create before queuing the datagram. A successful UDP
+ * bind already creates the NWP socket, so the first post-bind send does not
+ * repeat that wait. After setup completes, transmission itself returns after
+ * queue accept. A registered @p callback is invoked only for TCP ACK indications
+ * when @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled; it is not a general
+ * UDP or TX-complete callback.
  *
  * @pre Pre-conditions:
  * - @p socket must be a descriptor returned by @ref sl_si91x_socket_async() (typically UDP).
- * - @p callback, if non-NULL, must remain valid until the TX-complete notification is delivered.
+ * - @p callback, if non-NULL, must remain valid while TCP ACK indication callbacks may still be delivered.
  *
  * @post Post-conditions:
- * - On success, the request is queued. @p callback is invoked from the stack context once the transmission completes.
+ * - On success, the request is queued and the call returns after queue accept.
+ * - The first send on an unbound UDP socket may block while waiting for the NWP socket-create response.
+ * - If @p callback is non-NULL and @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled, the callback is
+ *   invoked from the stack context when a TCP ACK indication arrives.
  * 
  * @param[in] socket 
  * The socket ID or file descriptor for the specified socket.
  * @param[in] buffer 
- *  Pointer to data buffer contains data to send to remote peer. Must remain valid until @p callback fires. Must be non-NULL.
+ *  Pointer to data buffer contains data to send to remote peer. Must be non-NULL.
+ *  When a TCP ACK indication callback is used, keep the buffer valid until that callback runs.
  * @param[in] buffer_length 
  *  Length of the buffer pointed to by the buffer parameter. Must be > 0 and must not exceed the per-protocol limits below.
  * @param[in] flags 
  *  Controls the transmission of the data. Must be 0 (not currently supported).
  * @param[in] to_addr 
- *  Address of type @ref sockaddr to which datagrams are to be sent. Must be non-NULL.
+ *  Address of type @ref sockaddr to which datagrams are to be sent. Required when the socket is
+ *  unconnected (NULL returns @c EFAULT); optional when the socket is already connected.
  * @param[in] to_addr_len
  *  Length of the socket address of type @ref socklen_t in bytes.
- *  Must be @c sizeof(struct sockaddr_in) for IPv4 or @c sizeof(struct sockaddr_in6) for IPv6.
+ *  When @p to_addr is non-NULL, must be @c sizeof(struct sockaddr_in) for IPv4 or
+ *  @c sizeof(struct sockaddr_in6) for IPv6.
  * @param[in] callback 
- *  A function pointer of type @ref sl_si91x_socket_data_transfer_complete_handler_t that is called after complete data transfer.
- *  May be NULL.
+ *  Optional @ref sl_si91x_socket_data_transfer_complete_handler_t. Invoked only for TCP ACK indications
+ *  when @ref SL_SI91x_SO_TCP_ACK_INDICATION is enabled. May be NULL.
  * @return 
  *   Returns 0 on successful submission, or -1 on failure with @c errno set.
  *
- * @retval 0                      Request accepted; @p callback will fire when the TX completes.
+ * @retval 0                      Request accepted by the host/firmware send path.
  * @retval -1/EBADF              @p socket is not a valid descriptor.
  * @retval -1/ENOTSOCK           @p socket is not a socket descriptor.
  * @retval -1/EINVAL             Invalid @p buffer, @p buffer_length, or @p to_addr.
@@ -1009,7 +1035,7 @@ int sl_si91x_send_large_data(int socket, const uint8_t *buffer, size_t buffer_le
  *
  * @param[in] flags 
  *   Controls the reception of the data. When @c SL_SI91X_SOCKETS_ENABLE_RECV_FLAGS is set to 1,
- *   @c MSG_PEEK (0x02) is supported. Otherwise any non-zero value fails with @c EOPNOTSUPP.
+ *   @c MSG_PEEK (0x02) is supported. Otherwise, any non-zero value fails with @c EOPNOTSUPP.
  *
  * @return 
  *   Returns the number of bytes received on success, or -1 on failure with @c errno set.
@@ -1020,7 +1046,6 @@ int sl_si91x_send_large_data(int socket, const uint8_t *buffer, size_t buffer_le
  * @retval -1/ENOTSOCK           @p socket is not a socket descriptor.
  * @retval -1/ENOTCONN           Socket is not connected.
  * @retval -1/EINVAL             @p buffer is NULL or @p bufferLength is 0.
- * @retval -1/EWOULDBLOCK        Non-blocking socket has no data available.
  * @retval -1/ETIMEDOUT          @ref SL_SI91X_SO_RCVTIME elapsed before data was received.
  * @retval -1/ECONNRESET         Peer resets the connection.
  * @retval -1/EOPNOTSUPP         @p flags is not supported (see @p flags).
@@ -1029,11 +1054,12 @@ int sl_si91x_send_large_data(int socket, const uint8_t *buffer, size_t buffer_le
  * - Not thread-safe on the same descriptor; serialize concurrent access.
  *
  * @note Side effects:
- * - Blocks the calling thread unless @ref SL_SI91X_SO_RCVTIME is set.
+ * - Blocks the calling thread until data arrives, the peer closes, an error occurs, or @ref SL_SI91X_SO_RCVTIME expires.
+ *   @ref SOCK_NONBLOCK does not change receive wait behavior on SiWx91x.
  *
  * @note
  *   Enable @c MSG_PEEK by setting the project/compile define @c SL_SI91X_SOCKETS_ENABLE_RECV_FLAGS to 1
- *   (for example in the SLC @c .slcp @c define list) so SDK socket sources are rebuilt with the flag.
+ *   (for example, in the SLC @c .slcp @c define list) so that the SDK socket sources are built again with the flag.
  *   Defining it only in application sources is not sufficient. Without that define, pass 0 for @p flags
  *   or @c sl_si91x_recv() fails with @c EOPNOTSUPP.
  *
@@ -1086,7 +1112,7 @@ int sl_si91x_recv(int socket, uint8_t *buffer, size_t bufferLength, int32_t flag
  *
  * @param[in] flags 
  *   Controls the reception of the data. When @c SL_SI91X_SOCKETS_ENABLE_RECV_FLAGS is set to 1,
- *   @c MSG_PEEK (0x02) is supported. Otherwise any non-zero value fails with @c EOPNOTSUPP.
+ *   @c MSG_PEEK (0x02) is supported. Otherwise, any non-zero value fails with @c EOPNOTSUPP.
  *
  * @param[out] fromAddr 
  *   Pointer to a @ref sockaddr that will hold the address of the remote peer from which the current packet was received.
@@ -1103,7 +1129,6 @@ int sl_si91x_recv(int socket, uint8_t *buffer, size_t bufferLength, int32_t flag
  * @retval -1/EBADF              @p socket is not a valid descriptor.
  * @retval -1/ENOTSOCK           @p socket is not a socket descriptor.
  * @retval -1/EINVAL             @p buffer is NULL, @p buffersize is 0, or @p fromAddrLen invalid.
- * @retval -1/EWOULDBLOCK        Non-blocking socket has no data available.
  * @retval -1/ETIMEDOUT          @ref SL_SI91X_SO_RCVTIME elapsed before data was received.
  * @retval -1/ECONNRESET         Peer resets the connection.
  *
@@ -1111,7 +1136,8 @@ int sl_si91x_recv(int socket, uint8_t *buffer, size_t bufferLength, int32_t flag
  * - Not thread-safe on the same descriptor; serialize concurrent access.
  *
  * @note Side effects:
- * - Blocks the calling thread unless @ref SL_SI91X_SO_RCVTIME is set.
+ * - Blocks the calling thread until data arrives, an error occurs, or @ref SL_SI91X_SO_RCVTIME expires.
+ *   @ref SOCK_NONBLOCK does not change receive wait behavior on SiWx91x.
  * - Truncated UDP datagrams are delivered in pieces across successive calls (no silent loss).
  *
  * @see sl_si91x_recv(), sl_si91x_sendto(), sl_si91x_setsockopt()
@@ -1363,7 +1389,7 @@ int sl_si91x_select(int nfds,
  * @brief Registers a callback for remote socket termination events.
  *
  * @details
- * This function registers a callback that is called when a remote socket is terminated.
+ * This function registers a callback function. When a remote socket is terminated, the funtion is called.
  * The callback function should be of type @ref sl_si91x_socket_remote_termination_callback_t.
  *
  * Typical causes reported by firmware:

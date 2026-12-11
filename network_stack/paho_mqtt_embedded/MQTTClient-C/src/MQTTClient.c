@@ -240,6 +240,7 @@ int cycle(Client *c, Timer *timer)
     case PUBLISH: {
       MQTTString topicName;
       MQTTMessage msg;
+      Timer ack_timer;
       if (MQTTDeserialize_publish((unsigned char *)&msg.dup,
                                   (int *)&msg.qos,
                                   (unsigned char *)&msg.retained,
@@ -251,7 +252,6 @@ int cycle(Client *c, Timer *timer)
                                   c->readbuf_size)
           != 1)
         goto exit;
-      deliverMessage(c, &topicName, &msg);
       if (msg.qos != QOS0) {
         if (msg.qos == QOS1)
           len = MQTTSerialize_ack(c->buf, c->buf_size, PUBACK, 0, msg.id);
@@ -259,28 +259,37 @@ int cycle(Client *c, Timer *timer)
           len = MQTTSerialize_ack(c->buf, c->buf_size, PUBREC, 0, msg.id);
         if (len <= 0)
           rc = FAILURE;
-        else
-          rc = sendPacket(c, len, timer);
+        else {
+          InitTimer(&ack_timer);
+          countdown_ms_mqtt(&ack_timer, c->command_timeout_ms);
+          rc = sendPacket(c, len, &ack_timer);
+        }
         if (rc == FAILURE)
           goto exit; // there was a problem
       }
+      deliverMessage(c, &topicName, &msg);
       break;
     }
     case PUBREC:
     case PUBREL: {
       unsigned short mypacketid;
       unsigned char dup, type;
+      Timer ack_timer;
       if (MQTTDeserialize_ack(&type, &dup, &mypacketid, c->readbuf, c->readbuf_size) != 1)
         rc = FAILURE;
       else if ((len = MQTTSerialize_ack(c->buf,
-                                       c->buf_size,
-                                       (packet_type == PUBREC) ? PUBREL : PUBCOMP,
-                                       0,
-                                       mypacketid))
-               <= 0)
+                                      c->buf_size,
+                                      (packet_type == PUBREC) ? PUBREL : PUBCOMP,
+                                      0,
+                                      mypacketid))
+              <= 0)
         rc = FAILURE;
-      else if ((rc = sendPacket(c, len, timer)) != SUCCESS) // send PUBREL or PUBCOMP
-        rc = FAILURE;                                       // there was a problem
+      else {
+        InitTimer(&ack_timer);
+        countdown_ms_mqtt(&ack_timer, c->command_timeout_ms);
+        if ((rc = sendPacket(c, len, &ack_timer)) != SUCCESS) // send PUBREL or PUBCOMP
+          rc = FAILURE;                                       // there was a problem
+      }
       if (rc == FAILURE)
         goto exit; // there was a problem
       break;

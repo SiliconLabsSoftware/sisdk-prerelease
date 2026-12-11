@@ -82,6 +82,8 @@ configuration:
       - psa_crypto
 
 tag:
+  - toolchain:gcc
+  - toolchain:llvm
   - hwfilter:device:device_supports_bluetooth
   - hwfilter:device:device_has_euart
   - hwfilter:board:hardware:has:exp_header:uart

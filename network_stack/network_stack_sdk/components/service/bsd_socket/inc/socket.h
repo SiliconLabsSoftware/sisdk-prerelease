@@ -483,10 +483,10 @@ int listen(int socket_id, int backlog);
  *   creates a new connected socket, and returns a new file descriptor referring to that socket. 
  *   The newly created socket is not in the listening state. The original socket (`socket_id`) is unaffected by this call.
  * 
- *   If no pending connections are present on the queue and the original socket is not marked as non-blocking, 
- *   this function blocks the caller until a connection is present. If the original socket is marked non-blocking and 
- *   no pending connections are present on the queue, @ref accept() returns an error. The accepted socket may not be 
- *   used to accept more connections. The original socket (`socket_id`) remains open.
+ *   If no pending connections are present on the queue, this function blocks the caller until a connection is present.
+ *   On SiWx91x, BSD @ref accept() does not support a non-blocking or callback path; use
+ *   @ref sl_si91x_accept_async() for asynchronous accept. The accepted socket may not be used to accept more
+ *   connections. The original socket (`socket_id`) remains open.
  *
  * @pre Pre-conditions:
  * - @p socket_id must be a @ref SOCK_STREAM socket created using @ref socket(), bound using @ref bind(),
@@ -520,7 +520,6 @@ int listen(int socket_id, int backlog);
  * @retval -1/EBADF         @p socket_id is not a valid descriptor.
  * @retval -1/ENOTSOCK      @p socket_id refers to a non-socket descriptor.
  * @retval -1/EINVAL        The socket is not listening (no prior @ref listen()) or arguments are invalid.
- * @retval -1/EWOULDBLOCK   The socket is non-blocking and no pending connections are available.
  * @retval -1/EMFILE        No free socket descriptor to allocate for the accepted connection.
  * @retval -1/ECONNABORTED  A connection is aborted before @ref accept() returned.
  *
@@ -608,7 +607,7 @@ int accept(int socket_id, struct sockaddr *addr, socklen_t *addr_len);
  * @note Non-blocking connect:
  * - Create the socket with @c SOCK_STREAM | @ref SOCK_NONBLOCK.
  * - When @ref connect() returns @c -1 and @c errno is @c EINPROGRESS, the attempt is still in progress.
- * - Wait with @c select() on @c writefds for that fd, then call @ref getsockopt() with @c SO_ERROR.
+ * - Wait with @c select() on @c writefds for thae fd, and then call @ref getsockopt() with @c SO_ERROR.
  * - @c SO_ERROR == 0 means connected; a non-zero value is the mapped connect failure errno.
  *
  * @note Thread safety:
@@ -648,7 +647,8 @@ int connect(int socket_id, const struct sockaddr *addr, socklen_t addr_len);
  * @details
  *   The @ref recv() function is normally used only on a connected socket. It receives messages from a socket and returns the length of the message on successful completion. 
  *   If a message is too long to fit in the supplied buffer, excess bytes may be discarded depending on the type of socket the message is received from.
- *   By default, @ref recv() is a blocking API. To use it in a non-blocking manner, you can set the socket to non-blocking mode using `setsockopt()`.
+ *   @ref recv() is a blocking API. @ref SOCK_NONBLOCK does not change receive wait behavior on SiWx91x.
+ *   Configure a receive timeout with @ref setsockopt() / @ref SO_RCVTIMEO to end the wait with @c ETIMEDOUT when no data arrives.
  *
  * @pre Pre-conditions:
  * - For TCP the socket must be connected using @ref connect() or obtained from @ref accept().
@@ -680,7 +680,6 @@ int connect(int socket_id, const struct sockaddr *addr, socklen_t addr_len);
  * @retval -1/ENOTSOCK    @p socket_id refers to a non-socket descriptor.
  * @retval -1/ENOTCONN    Socket is not connected.
  * @retval -1/EINVAL      @p buf is NULL or @p buf_len is 0.
- * @retval -1/EWOULDBLOCK Non-blocking socket has no data available.
  * @retval -1/ETIMEDOUT   @ref SO_RCVTIMEO elapsed before data was received.
  * @retval -1/ECONNRESET  Peer reset the connection.
  *
@@ -688,12 +687,12 @@ int connect(int socket_id, const struct sockaddr *addr, socklen_t addr_len);
  * - Not thread-safe on the same descriptor; serialize concurrent access.
  *
  * @note Side effects:
- * - Blocks the calling thread unless @ref SO_RCVTIMEO is set or the socket is non-blocking.
+ * - Blocks the calling thread until data arrives, the peer closes, an error occurs, or @ref SO_RCVTIMEO expires.
  * - Updates @c errno on failure.
  * 
  * @note
  *   Enable @c MSG_PEEK by setting the project/compile define @c SL_SI91X_SOCKETS_ENABLE_RECV_FLAGS to 1
- *   (for example in the SLC @c .slcp @c define list) so SDK socket sources are rebuilt with the flag.
+ *   (for example, in the SLC @c .slcp @c define list) so that the SDK socket sources are built again with the flag.
  *   Defining it only in application sources is not sufficient. Without that define, pass 0 for @p flags
  *   or @c recv() fails with @c EOPNOTSUPP.
  *
@@ -766,7 +765,6 @@ ssize_t recv(int socket_id, void *buf, size_t buf_len, int flags);
  * @retval -1/EBADF       @p socket_id is not a valid descriptor.
  * @retval -1/ENOTSOCK    @p socket_id refers to a non-socket descriptor.
  * @retval -1/EINVAL      @p buf is NULL or @p buf_len is 0.
- * @retval -1/EWOULDBLOCK Non-blocking socket has no data available.
  * @retval -1/ETIMEDOUT   @ref SO_RCVTIMEO elapsed before data was received.
  * @retval -1/ECONNRESET  Peer reset the connection.
  *
@@ -774,13 +772,14 @@ ssize_t recv(int socket_id, void *buf, size_t buf_len, int flags);
  * - Not thread-safe on the same descriptor; serialize concurrent access.
  *
  * @note Side effects:
- * - Blocks the calling thread unless @ref SO_RCVTIMEO is set or the socket is non-blocking.
+ * - Blocks the calling thread until data arrives, an error occurs, or @ref SO_RCVTIMEO expires.
+ *   @ref SOCK_NONBLOCK does not change receive wait behavior on SiWx91x.
  * - Truncated datagrams (UDP) cause silent discard of the excess bytes.
  * - Updates @c errno on failure.
  * 
  * @note
  *   Enable @c MSG_PEEK by setting the project/compile define @c SL_SI91X_SOCKETS_ENABLE_RECV_FLAGS to 1
- *   (for example in the SLC @c .slcp @c define list) so SDK socket sources are rebuilt with the flag.
+ *   (for example, in the SLC @c .slcp @c define list) so that the SDK socket sources are built again with the flag.
  *   Defining it only in application sources is not sufficient. Without that define, pass 0 for @p flags
  *   or @c recvfrom() fails with @c EOPNOTSUPP.
  *
@@ -1035,11 +1034,11 @@ ssize_t sendto(int socket_id, const void *buf, size_t buf_len, int flags, const 
  *   | @ref SL_SO_PER_SOCKET_CLOSE                       | BIT(0)                               | Enable per-socket graceful close handling (TCP; set before connect or listen)                                              |
  * 
  * @param[in] option_length
- *   The length of the option data, in bytes, pointed to by `option_value`.
+ *   The length of the option data in bytes, pointed to by `option_value`.
  *   Must match the type expected by @p option_name (see the table above).
  * 
  * @return
- *   Returns 0 on successful completion. Returns -1 on error and sets the global variable `errno` to indicate the error.
+ *   Returns 0 on successful completion. Returns -1 if an error is encountered and sets the global variable `errno` to indicate the error.
  *
  * @retval 0                 Success.
  * @retval -1/EBADF         @p socket_id is not a valid descriptor.
@@ -1056,24 +1055,24 @@ ssize_t sendto(int socket_id, const void *buf, size_t buf_len, int flags, const 
  * 
  * @note 
  *   The options `SL_SO_CERT_INDEX`, `SL_SO_HIGH_PERFORMANCE_SOCKET`, `SL_SO_TLS_SNI`, `SL_SO_TLS_ALPN`, `SL_SO_MSS`, `SL_SO_SOCK_VAP_ID`, `SL_SO_MAXRETRY`, `SL_SO_VERIFY_DOMAIN_NAME`, and `SL_SO_PER_SOCKET_CLOSE` are Silicon Labs specific options.
- *   Most of these options must be set before the socket is connected.
+ *   You must set these options before connecting the socket.
  *
  * @note TCP keep-alive (@ref SO_KEEPALIVE):
  * - Applies when the TCP connection is idle (no peer activity that refreshes the keep-alive timer). Keep-alive probes check whether the peer is still reachable.
  * - Configures the idle time (in seconds) before the first TCP keep-alive packet is sent. The default is 1200 seconds.
- * - If the peer does not respond, the NWP retries keep-alive with fixed defaults of 10 retries at 10-second intervals (not configurable via this API).
+ * - If the peer doesn't respond, the NWP retries the keep-alive request up to 10 times at 10-second intervals. These values are fixed, and cannot be configured using this API.
  * - Remote termination on silent peer loss occurs after: initial idle time + (retries × retry interval).
  *   For example, with idle time set to 20 seconds: 20 + (10 × 10) = 120 seconds until remote termination.
- * - Keep-alive does not cover TCP transmit (TX) failures on unacknowledged sends; use @ref SL_SO_MAXRETRY / @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE for that.
+ * - Keep-alive does not cover TCP transmit (TX) failures on unacknowledged sends. Use @ref SL_SO_MAXRETRY / @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE for that.
  *
  * @note TCP transmit (TX) retransmission (@ref SL_SO_MAXRETRY, @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE):
- * - Applies to TCP transmit (TX): when sent data is not acknowledged, the NWP retransmits until the peer ACKs or retries are exhausted.
+ * - Applies to TCP transmit (TX): when sent data is not acknowledged, the NWP retransmits until the peer acknowledges or retries are exhausted.
  * - @ref SL_SO_MAXRETRY configures the maximum number of TCP retransmission attempts. If not set, the default is 10.
  * - @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE configures the maximum retransmission timeout in seconds. The value must be a power of 2 between 1 and 128. If not set, the NWP default is 1 second.
- * - The wait between retransmissions grows exponentially (doubles each retry) and is capped by @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE.
- * - With the default cap of 1 second, each wait stays about 1 second, so remote termination on unacked TX is roughly @ref SL_SO_MAXRETRY seconds (for example, 10 retries ≈ 10 s).
+ * - The waiting time between retransmissions increases exponentially (doubles each retry) and is capped by @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE.
+ * - With the default cap of 1 second, each wait time is approximately 1 second, so remote termination on unacked TX is roughly @ref SL_SO_MAXRETRY seconds (for example, 10 retries ≈ 10 s).
  * - With a higher cap, waits double until the cap is hit. For example, with @ref SO_MAX_RETRANSMISSION_TIMEOUT_VALUE = 16 and 10 retries:
- *   1 → 2 → 4 → 8 → 16 → 16 → 16 → 16 → 16 → 16 seconds (about 111 s total until remote termination).
+ *   1 → 2 → 4 → 8 → 16 → 16 → 16 → 16 → 16 → 16 seconds (about 111 seconds total until remote termination).
  *
  * @see getsockopt(), connect(), socket()
  *

@@ -96,7 +96,7 @@ typedef struct sl_si91x_fdset_s {
  *
  * @details
  * The structure holds the metadata information for the socket's read event.
- * It includes the following details such as: IP version, socket ID, length of data received,
+ * It includes the following details, such as IP version, socket ID, length of data received,
  * offset within the buffer, destination port, and the IP address of the sender device. 
  * The IP address can be either IPv4 or IPv6, determined by the
  * `ip_version` field.
@@ -375,16 +375,16 @@ typedef struct {
 /// Socket create command request structure
 #pragma pack(1)
 typedef struct {
-  uint16_t ip_version; ///< ip version4 or 6
+  uint16_t ip_version; ///< IP version 4 or 6
   uint16_t
-    socket_type; ///< 0=TCP Client, 1=UDP Client, 2=TCP Server. Can be ORed with SOCK_NONBLOCK for non-blocking TCP client.
-  uint16_t local_port;  ///< Our local module port number
-  uint16_t remote_port; ///< Port number of what we are connecting to
+    socket_type; ///< 0 = TCP Client, 1 = UDP Client, 2 = TCP Server. Can be ORed with SOCK_NONBLOCK for non-blocking TCP client.
+  uint16_t local_port;  ///< Local module port number
+  uint16_t remote_port; ///< Port number to which we are connecting
   union {
-    uint8_t ipv4_address[SL_IPV4_ADDRESS_LENGTH]; ///<  remote IPv4 Address
-    uint8_t ipv6_address[SL_IPV6_ADDRESS_LENGTH]; ///<  remote IPv6 Address
+    uint8_t ipv4_address[SL_IPV4_ADDRESS_LENGTH]; ///<  Remote IPv4 Address
+    uint8_t ipv6_address[SL_IPV6_ADDRESS_LENGTH]; ///<  Remote IPv6 Address
   } dest_ip_addr;                                 ///< Destination IP address
-  uint16_t max_count;                             ///< maximum no of LTCP sockets on same port
+  uint16_t max_count;                             ///< The maximum number of LTCP sockets on same port
 #if defined(SLI_SI917)
   uint16_t tos; ///< type of service
 
@@ -400,38 +400,38 @@ typedef struct {
   uint8_t ssl_bitmap;  ///< ssl version select bit map
   uint8_t ssl_ciphers; ///< ssl ciphers bitmap
 #endif
-  uint8_t webs_resource_name[SLI_WEBS_MAX_URL_LENGTH]; ///< web socket resource name
-  uint8_t webs_host_name[SLI_WEBS_MAX_HOST_LENGTH];    ///< web socket host name
+  uint8_t webs_resource_name[SLI_WEBS_MAX_URL_LENGTH]; ///< Web socket resource name
+  uint8_t webs_host_name[SLI_WEBS_MAX_HOST_LENGTH];    ///< Web socket host name
   uint8_t max_tcp_retries_count;                       ///< TCP retries
   uint8_t socket_bitmap;                               ///< Socket bitmap
   uint8_t rx_window_size;                              ///< RX window size
   uint16_t tcp_keepalive_initial_time;                 ///< TCP keepalive initial timeout
   uint8_t vap_id;                                      ///< VAPID
-  uint8_t socket_cert_inx;                             ///< socket cert inx
-  uint32_t ssl_ciphers_bitmap;                         ///< ssl ciphers bitmap
+  uint8_t socket_cert_inx;                             ///< Socket cert inx
+  uint32_t ssl_ciphers_bitmap;                         ///< SSL ciphers bitmap
 #if defined(SLI_SI917)
   uint32_t ssl_ext_ciphers_bitmap;          ///< ssl extended ciphers bitmap
   uint8_t max_retransmission_timeout_value; ///< max retransmission timeout value
 #endif
-  uint8_t tcp_retry_transmit_timer;                                 ///< tcp retry transmission timer
+  uint8_t tcp_retry_transmit_timer;                                 ///< TCP retry transmission timer
   uint16_t tcp_mss;                                                 ///< TCP MSS
-  uint16_t no_of_tls_extensions;                                    ///< number of TLS extensions
-  uint16_t total_extension_length;                                  ///< total extension length
+  uint16_t no_of_tls_extensions;                                    ///< Number of TLS extensions
+  uint16_t total_extension_length;                                  ///< Total extension length
   uint8_t tls_extension_data[SLI_SI91X_MAX_SIZE_OF_EXTENSION_DATA]; ///< TLS extension data
 #if defined(SLI_SI917)
   uint16_t recv_buff_len; ///< receive buffer length
 #endif
-  uint32_t reserved;                                              ///< reserved
-  uint8_t webs_subprotocol_name[SLI_WEBS_MAX_SUBPROTOCOL_LENGTH]; ///< web socket subprotocol name
+  uint32_t reserved;                                              ///< Reserved
+  uint8_t webs_subprotocol_name[SLI_WEBS_MAX_SUBPROTOCOL_LENGTH]; ///< Web socket subprotocol name
   uint8_t domain_name[SLI_SI91X_MAX_DOMAIN_NAME_LENGTH];          ///< Domain name for SNI or Host header
   uint8_t socket_ext_bitmap;                                      ///< Extended socket bitmap
-  uint8_t webs_origin[SLI_WEBS_MAX_ORIGIN_LENGTH];                ///< web socket origin
+  uint8_t webs_origin[SLI_WEBS_MAX_ORIGIN_LENGTH];                ///< Web socket origin
 } sli_si91x_socket_create_request_t;
 #pragma pack()
 
 /// Socket create command response structure
 typedef struct {
-  uint8_t ip_version[SLI_SI91X_2BYTE_FIELD_SIZE];  ///< ip version 4 or 6
+  uint8_t ip_version[SLI_SI91X_2BYTE_FIELD_SIZE];  ///< IP version 4 or 6
   uint8_t socket_type[SLI_SI91X_2BYTE_FIELD_SIZE]; ///< 2 bytes, type of socket created
   uint8_t socket_id[SLI_SI91X_2BYTE_FIELD_SIZE];   ///< 2 bytes socket descriptor, like a file handle, usually 0x00
   uint8_t module_port[SLI_SI91X_2BYTE_FIELD_SIZE]; ///< 2 bytes, Port number of our local socket
@@ -535,16 +535,16 @@ typedef struct {
 #pragma pack(1)
 /// Si91x specifc send data on socket request structure
 typedef struct {
-  uint16_t ip_version;  ///< ip version 4 or 6
-  uint16_t socket_id;   ///< socket descriptor of the already opened socket connection
-  uint32_t length;      ///< length of the data to be sent
+  uint16_t ip_version;  ///< IP version 4 or 6
+  uint16_t socket_id;   ///< Socket descriptor of the already opened socket connection
+  uint32_t length;      ///< Length of the data to be sent
   uint16_t data_offset; ///< Data Offset
-  uint16_t dest_port;   ///< destination port
+  uint16_t dest_port;   ///< Destination port
   union {
     uint8_t ipv4_address[SL_IPV4_ADDRESS_LENGTH]; ///< 4 bytes, IPv4 Address of the remote device
     uint8_t ipv6_address[SL_IPV6_ADDRESS_LENGTH]; ///< 16 bytes, IPv6 Address of the remote device
   } dest_ip_addr;                                 ///< IP address of the remote device
-  uint8_t send_buffer[];                          ///< data buffer to send
+  uint8_t send_buffer[];                          ///< Data buffer to send
 } sli_si91x_socket_send_request_t;
 #pragma pack()
 

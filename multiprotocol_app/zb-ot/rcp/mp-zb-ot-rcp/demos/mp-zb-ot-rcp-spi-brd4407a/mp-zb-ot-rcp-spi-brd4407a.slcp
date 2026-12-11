@@ -871,11 +871,11 @@ ui_hints:
     focus: true
 sdk_extension:
 - vendor: silabs
-  id: usb
-  version: 1.8.0
-- vendor: silabs
   id: security_tfm
   version: 1.2.0
+- vendor: silabs
+  id: usb
+  version: 1.8.0
 - vendor: silabs
   id: segger
   version: 1.2.0
@@ -892,11 +892,11 @@ sdk_extension:
   id: cpc_extra
   version: 1.1.0
 - vendor: silabs
-  id: micriumos
-  version: 6.2.0
-- vendor: silabs
   id: bootloader
   version: 3.4.0
+- vendor: silabs
+  id: micriumos
+  version: 6.2.0
 - vendor: silabs
   id: cpc
   version: 4.10.0
@@ -907,11 +907,11 @@ sdk_extension:
   id: freertos
   version: 1.2.0
 - vendor: silabs
-  id: security_sxsymcrypt
-  version: 1.2.0
-- vendor: silabs
   id: openthread_forks
   version: 3.2.0
+- vendor: silabs
+  id: security_sxsymcrypt
+  version: 1.2.0
 - vendor: silabs
   id: coremark
   version: 1.1.0
@@ -922,10 +922,10 @@ sdk_extension:
   id: thread
   version: 3.2.0
 - vendor: silabs
-  id: unity_test_framework
+  id: security_libcryptosoc
   version: 1.2.0
 - vendor: silabs
-  id: security_libcryptosoc
+  id: unity_test_framework
   version: 1.2.0
 - vendor: silabs
   id: common_15_4

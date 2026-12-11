@@ -6,14 +6,14 @@ version = 2
   python = {version = "3.10.4", installer = "archive", type = "apack"}
   slc-cli = {version = "6.0.26", installer = "archive", type = "tools"}
   base_sdk = {version = "2026.12.0", installer = "conan", type = "sdk", ref = "base_sdk/2026.12.0@silabs/2026-12#5430da17a010025655b2a28fed660256"}
-  bgapi_protocol = {version = "11.2.0-beta.18", installer = "conan", type = "sdk", ref = "bgapi_protocol/11.2.0-beta.18@silabs/2026-12#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
-  bluetooth_apploader = {version = "11.2.0-beta.18", installer = "conan", type = "sdk", ref = "bluetooth_apploader/11.2.0-beta.18@silabs/2026-12#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
-  bluetooth_bgbuild = {version = "11.2.0-beta.18", installer = "conan", type = "sdk", ref = "bluetooth_bgbuild/11.2.0-beta.18@silabs/2026-12|build_requires#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
-  bluetooth_common = {version = "1.2.0-beta.18", installer = "conan", type = "sdk", ref = "bluetooth_common/1.2.0-beta.18@silabs/2026-12#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
+  bgapi_protocol = {version = "11.2.0-beta.22", installer = "conan", type = "sdk", ref = "bgapi_protocol/11.2.0-beta.22@silabs/2026-12#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
+  bluetooth_apploader = {version = "11.2.0-beta.22", installer = "conan", type = "sdk", ref = "bluetooth_apploader/11.2.0-beta.22@silabs/2026-12#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
+  bluetooth_bgbuild = {version = "11.2.0-beta.22", installer = "conan", type = "sdk", ref = "bluetooth_bgbuild/11.2.0-beta.22@silabs/2026-12|build_requires#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
+  bluetooth_common = {version = "1.2.0-beta.22", installer = "conan", type = "sdk", ref = "bluetooth_common/1.2.0-beta.22@silabs/2026-12#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
   bluetooth_le = {version = "11.2.0-beta.30", installer = "conan", type = "sdk", ref = "bluetooth_le/11.2.0-beta.30@silabs/2026-12#2ae1ac000b396e73abb96c948a27024657107e41"}
-  bluetooth_le_controller = {version = "11.2.0-beta.18", installer = "conan", type = "sdk", ref = "bluetooth_le_controller/11.2.0-beta.18@silabs/2026-12#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
-  bluetooth_le_host = {version = "11.2.0-beta.18", installer = "conan", type = "sdk", ref = "bluetooth_le_host/11.2.0-beta.18@silabs/2026-12#fb2b770d755556be819b79307f6ebfc2d44ff4ba"}
-  boards = {version = "1.2.0", installer = "conan", type = "sdk", ref = "boards/1.2.0@silabs/2026-12#f5b5500ebcc53f1f8b342163e8f1c0b0"}
+  bluetooth_le_controller = {version = "11.2.0-beta.22", installer = "conan", type = "sdk", ref = "bluetooth_le_controller/11.2.0-beta.22@silabs/2026-12#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
+  bluetooth_le_host = {version = "11.2.0-beta.22", installer = "conan", type = "sdk", ref = "bluetooth_le_host/11.2.0-beta.22@silabs/2026-12#f3aff2760efc3a186e71d392db3bb3755b3b6c93"}
+  boards = {version = "1.2.0", installer = "conan", type = "sdk", ref = "boards/1.2.0@silabs/2026-12#2453ae9eaae3eba4c3e7afa87340b6bf"}
   bootloader = {version = "3.4.0", installer = "conan", type = "sdk", ref = "bootloader/3.4.0@silabs/2026-12#59e36302b9fb9adedd61d6e084e70866"}
   cmake = {version = "3.30.2", installer = "conan", type = "apack", ref = "cmake/3.30.2@silabs#8798657aa78b2da38a3ae465f2d10090"}
   cmsis = {version = "1.2.0", installer = "conan", type = "sdk", ref = "cmsis/1.2.0@silabs/2026-12#8c8e5679dfa86f65ad9e06fe2d46df92"}
@@ -22,7 +22,7 @@ version = 2
   coremark = {version = "1.1.0", installer = "conan", type = "sdk", ref = "coremark/1.1.0@silabs/2026-12#dd696826ab6ead01c43dfaffc79863d4"}
   cpc = {version = "4.10.0-alpha.8", installer = "conan", type = "sdk", ref = "cpc/4.10.0-alpha.8@silabs/2026-12#8a921987e11f5f04b93a629ce6f4faa3c21d4eb4"}
   cpc_extra = {version = "1.1.0-alpha.5", installer = "conan", type = "sdk", ref = "cpc_extra/1.1.0-alpha.5@silabs/2026-12#fe4365511165bb0d524fe8bf784ad5fea1b51a9c"}
-  cpc_ng = {version = "0.1.0-alpha.30", installer = "conan", type = "sdk", ref = "cpc_ng/0.1.0-alpha.30@silabs/2026-12#89e0855146db1aaf5d0f20cbea691934"}
+  cpc_ng = {version = "0.1.0-alpha.31", installer = "conan", type = "sdk", ref = "cpc_ng/0.1.0-alpha.31@silabs/2026-12#b7e8ab13e9fb2ba7478f45987b373a94"}
   delta_dfu = {version = "1.1.2-rc.1", installer = "conan", type = "sdk", ref = "delta_dfu/1.1.2-rc.1@silabs#9faa1d0c0f274476c4d4d7c1c62936bef6697a49"}
   freertos = {version = "1.2.0", installer = "conan", type = "sdk", ref = "freertos/1.2.0@silabs/2026-12#e9b10cdc8e60fe98fe3844e5cae6ac05"}
   gcc-arm-none-eabi = {version = "14.2.rel1", installer = "conan", type = "toolchain", ref = "gcc-arm-none-eabi/14.2.rel1@silabs#7a5e7220af325e610937338dde99651b"}
@@ -32,10 +32,10 @@ version = 2
   multiprotocol = {version = "1.2.0-0.dev", installer = "conan", type = "sdk", ref = "multiprotocol/1.2.0-0.dev@silabs/2026-12"}
   ninja = {version = "1.12.1", installer = "conan", type = "apack", ref = "ninja/1.12.1@silabs#9ce59e07a142d4da1c532b49742fe16d"}
   openthread_forks = {version = "3.2.0-beta.76", installer = "conan", type = "sdk", ref = "openthread_forks/3.2.0-beta.76@silabs/2026-12#fd78d390325ef7b721eb50bf55f5d35567a2dbff"}
-  platform = {version = "6.2.0-alpha.98", installer = "conan", type = "sdk", ref = "platform/6.2.0-alpha.98@silabs/2026-12#3b088df32706f304d7423d613466a9c6"}
-  platform_core = {version = "1.2.0", installer = "conan", type = "sdk", ref = "platform_core/1.2.0@silabs/2026-12#6eca039425b78bbf3468e0824dd095c3"}
+  platform = {version = "6.2.0-alpha.99", installer = "conan", type = "sdk", ref = "platform/6.2.0-alpha.99@silabs/2026-12#481171a7991f6a4c558dcb25b92d9932"}
+  platform_core = {version = "1.2.0", installer = "conan", type = "sdk", ref = "platform_core/1.2.0@silabs/2026-12#f7db6d4c6046296bd5a42869eaae1f03"}
   printf = {version = "1.2.0", installer = "conan", type = "sdk", ref = "printf/1.2.0@silabs/2026-12#17d8e2c2b7b59b85592d976f578d85ec"}
-  rail_library = {version = "3.2.0-rc.13", installer = "conan", type = "sdk", ref = "rail_library/3.2.0-rc.13@silabs/2026-12#16b2142ce3dd22b28bef4b6c14215a897b1c5b55"}
+  rail_library = {version = "3.2.0-rc.14", installer = "conan", type = "sdk", ref = "rail_library/3.2.0-rc.14@silabs/2026-12#16b2142ce3dd22b28bef4b6c14215a897b1c5b55"}
   realtime_locationing = {version = "12.0.0-alpha.31", installer = "conan", type = "sdk", ref = "realtime_locationing/12.0.0-alpha.31@silabs/2026-12#913237d4a98a5673a74fcf45648c65721fc3f27e"}
   security_libcryptosoc = {version = "1.2.0", installer = "conan", type = "sdk", ref = "security_libcryptosoc/1.2.0@silabs/2026-12#42a9890f9b2dd4ca6aa97960eae57dce"}
   security_sxsymcrypt = {version = "1.2.0", installer = "conan", type = "sdk", ref = "security_sxsymcrypt/1.2.0@silabs/2026-12#023e2db8c03efd7af6a870492f4cfb23"}

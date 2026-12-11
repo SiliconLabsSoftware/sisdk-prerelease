@@ -7,10 +7,10 @@ supplier: Silicon Laboratories, Inc.
 component_path:
 - path: generative_ai/component
 - path: bgapi_protocol/component
-- path: bluetooth_le/component
 - path: bluetooth_common/component
 - path: bluetooth_le_controller/component
 - path: bluetooth_le_internal/component
+- path: bluetooth_le/component
 - path: bluetooth_mesh/component
 - path: bluetooth_mesh_srtest/component
 - path: bluetooth_le_host/component
@@ -151,10 +151,10 @@ documentation:
   version: 1.0.0
 - docset: amazon_expresslink_sdk_internal
   version: 1.0.0
-- docset: aws_sdk
-  version: 3.1.0
 - docset: aws_sdk_202412_00
   version: "202412.0.0"
+- docset: aws_sdk
+  version: 3.1.0
 - docset: azure_freertos_middleware
   version: 1.1.0
 - docset: bluetooth_le_siwx91x
@@ -201,11 +201,11 @@ documentation:
   version: 1.0.8
 - docset: protocol-usb
   version: 1.8.0
-- docset: wifi
-  version: 4.2.0
 - docset: wifi_siwx353
   version: 0.1.0
 - docset: wifi_internal
+  version: 4.2.0
+- docset: wifi
   version: 4.2.0
 - docset: wiseconnect_common
   version: 4.2.0

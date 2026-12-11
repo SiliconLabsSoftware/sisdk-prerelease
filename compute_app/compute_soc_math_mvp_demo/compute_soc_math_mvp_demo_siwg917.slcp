@@ -46,6 +46,9 @@ ui_hints:
   highlight: readme.md
 post_build:
 - path: ../util/postbuild_profile/wiseconnect_soc.slpb
+tag:
+- hwfilter:board:brd4338a|brd2605a
+- toolchain:gcc
 sdk_extension:
 - id: wiseconnect3_sdk
   vendor: silabs
