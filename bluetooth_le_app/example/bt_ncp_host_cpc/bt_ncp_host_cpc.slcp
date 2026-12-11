@@ -21,14 +21,9 @@ component:
   - id: bluetooth_api_ncp_host
   - id: bluetooth_bgapi_link
   - id: cpc_ng_primary
-  - id: cpc_ng_drv_uart_primary
+  - id: cpc_ng_drv_uart_eusart_primary
     instance:
       - exp
-  - id: iostream_eusart
-    instance:
-      - exp
-    condition:
-      - device_has_euart
   - id: iostream_retarget_stdio
   - id: iostream_stdlib_config
   - id: iostream_swo
@@ -83,6 +78,7 @@ configuration:
 tag:
   - hwfilter:device:device_has_euart
   - hwfilter:board:hardware:has:exp_header:uart
+  - hwfilter:board:board_has_cpc_ng_exp_eusart_support
 
 ui_hints:
   highlight:

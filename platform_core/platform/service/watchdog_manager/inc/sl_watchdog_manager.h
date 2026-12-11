@@ -53,13 +53,17 @@ extern "C" {
  *
  * The hardware watchdog is only fed when all enabled software watchdogs have
  * been fed, ensuring that if any monitored code path fails to execute
- * periodically, the system will reset.
+ * periodically, the system will reset. The hardware watchdog is disabled while
+ * no software watchdog is enabled.
  *
  * Key features:
- * - Multiple software watchdogs (up to 32)
+ * - Multiple software watchdogs (up to SL_WATCHDOG_MANAGER_MAX_SW_WATCHDOGS,
+ *   at most 32)
  * - Dynamic creation and deletion of software watchdogs
  * - Individual enable/disable control
- * - Stops counting in all sleep modes (EM1/EM2/EM3)
+ * - Stops counting in EM1, EM2 and EM3 by default (SL_WATCHDOG_MANAGER_EM1_RUN,
+ *   SL_WATCHDOG_MANAGER_EM2_RUN and SL_WATCHDOG_MANAGER_EM3_RUN)
+ * - Optional starve callback from the hardware watchdog warning interrupt
  * - Debug support to identify which watchdog caused a reset
  *
  * UID allocation:
@@ -69,19 +73,27 @@ extern "C" {
  * - 0xFFFFFFFF: Reserved for the platform default watchdog.
  *
  * Usage:
- * 1. Call sl_watchdog_manager_init() early in initialization
+ * 1. sl_watchdog_manager_init() and sl_watchdog_manager_start() are called
+ *    automatically from the service_init event. The service also creates the
+ *    platform default watchdog (UID SL_WATCHDOG_MANAGER_PLATFORM_DEFAULT_UID)
+ *    and feeds it from the main loop in bare-metal applications, or from the
+ *    RTOS idle hook.
  * 2. Create software watchdogs with sl_watchdog_manager_create()
- * 3. Call sl_watchdog_manager_start() when ready to enable protection
- * 4. Regularly feed each software watchdog with sl_watchdog_manager_feed()
+ * 3. Regularly feed each software watchdog with sl_watchdog_manager_feed()
+ * 4. To find which watchdog caused a watchdog reset, call
+ *    sl_watchdog_manager_retrieve_faulty_uid() before the service_init event,
+ *    for example from app_init_early()
  *
  ******************************************************************************/
 
-/// @brief Handle for software watchdog instances (bit position 0-31, max 32 watchdogs).
-/// Valid values: 0 to 31, where each position corresponds to one watchdog instance.
+/// @brief Handle for software watchdog instances.
+/// Valid values: 0 to SL_WATCHDOG_MANAGER_MAX_SW_WATCHDOGS - 1, where each value
+/// is the bit position of the watchdog in the watchdog bitmasks. UINT32_MAX
+/// after sl_watchdog_manager_delete().
 typedef uint32_t sl_watchdog_handle_t;
 
 /// Hardware watchdog clock source.
-/// Default at init is @c SL_WATCHDOG_MANAGER_DEFAULT_CLOCK_SOURCE
+/// Default at init is @c SL_WATCHDOG_MANAGER_DEFAULT_CLOCK_SOURCE.
 typedef enum {
   SL_WATCHDOG_MANAGER_CLOCK_SOURCE_HCLKDIV1024 = 0, ///< HCLK divided by 1024.
   SL_WATCHDOG_MANAGER_CLOCK_SOURCE_LFRCO,           ///< Low-frequency RC oscillator.
@@ -93,7 +105,7 @@ typedef enum {
 /// to expire.
 typedef struct {
   sl_watchdog_handle_t faulty_handle; ///< First unfed enabled SW watchdog (lowest handle), or UINT32_MAX.
-  uint32_t watchdog_uid;              ///< UID of @p faulty_handle, or 0 if unknown.
+  uint32_t watchdog_uid;              ///< UID of faulty_handle, or 0 if unknown.
   uint32_t unfed_mask;                ///< Bitmask of all enabled-but-unfed SW watchdogs (bit N = handle N).
   uint32_t enabled_mask;              ///< Bitmask of enabled SW watchdogs at warning time.
 } sl_watchdog_manager_starve_context_t;
@@ -194,15 +206,18 @@ typedef void (*sl_watchdog_manager_starve_callback_t)(
  * @brief Initializes watchdog manager.
  *
  * @details
- * This function must be called before any other watchdog manager function.
- * It initializes the internal state and configures the hardware watchdog
- * peripheral but does not start it yet.
+ * This function must be called before the other watchdog manager functions,
+ * except sl_watchdog_manager_retrieve_faulty(),
+ * sl_watchdog_manager_retrieve_faulty_uid() and
+ * sl_watchdog_manager_retrieve_faulty_mask(), which must be called before it.
+ * It clears the internal state, including every software watchdog, and
+ * configures the hardware watchdog peripheral from sl_watchdog_manager_config.h
+ * but does not start it yet.
  *
  * @note When returning from this function, the hardware watchdog will not be
  *       started yet. Call sl_watchdog_manager_start() to start it.
  *
- * @note This function is typically called automatically via system
- *       initialization hooks.
+ * @note This function is called automatically from the service_init event.
  ******************************************************************************/
 void sl_watchdog_manager_init(void);
 
@@ -210,16 +225,15 @@ void sl_watchdog_manager_init(void);
  * @brief Starts watchdog manager.
  *
  * @details
- * This function starts the hardware watchdog timer. After calling this
- * function, the software watchdogs must be fed regularly to prevent a system
- * reset.
+ * This function starts the hardware watchdog timer and, when a starve callback
+ * is registered, enables the warning interrupt. After calling this function,
+ * the enabled software watchdogs must be fed regularly to prevent a system
+ * reset. Calling it again while the hardware watchdog runs has no effect.
  *
- * @note Calling this function will start the hardware watchdog. By default,
- *       this is called late in initialization, but can be called earlier to
- *       protect the initialization phase.
- *
- * @note This function is typically called automatically via system
- *       initialization hooks.
+ * @note This function is called automatically from the service_init event,
+ *       right after sl_watchdog_manager_init() and the creation of the
+ *       platform default watchdog. It is also called internally when a
+ *       software watchdog is enabled while the hardware watchdog is stopped.
  ******************************************************************************/
 void sl_watchdog_manager_start(void);
 
@@ -246,8 +260,8 @@ void sl_watchdog_manager_start(void);
  *
  * @return SL_STATUS_OK if successful.
  * @return SL_STATUS_NULL_POINTER if handle is NULL.
- * @return SL_STATUS_NO_MORE_RESOURCE if maximum number of watchdogs (32) has
- *         been reached.
+ * @return SL_STATUS_NO_MORE_RESOURCE if SL_WATCHDOG_MANAGER_MAX_SW_WATCHDOGS
+ *         watchdogs already exist.
  * @return SL_STATUS_NOT_INITIALIZED if sl_watchdog_manager_init() has not
  *         been called.
  ******************************************************************************/
@@ -260,10 +274,13 @@ sl_status_t sl_watchdog_manager_create(sl_watchdog_handle_t *handle,
  * @details
  * Deletes a software watchdog instance and frees its handle for reuse.
  * After deletion, the handle is no longer valid and should not be used.
+ * Deleting the last enabled software watchdog disables the hardware watchdog.
+ * Otherwise, the hardware watchdog is fed if every remaining enabled
+ * software watchdog has been fed.
  *
- * @param[in] handle      Pointer to the handle of the software watchdog to
- *                        delete. Must not be NULL. The handle will be set to an
- *                        invalid value (e.g. UINT32_MAX) after deletion.
+ * @param[in,out] handle  Pointer to the handle of the software watchdog to
+ *                        delete. Must not be NULL. The handle is set to
+ *                        UINT32_MAX after deletion.
  *
  * @return SL_STATUS_OK if successful.
  * @return SL_STATUS_NULL_POINTER if handle is NULL.
@@ -315,8 +332,9 @@ sl_status_t sl_watchdog_manager_feed(sl_watchdog_handle_t *handle);
  * @return SL_STATUS_NOT_INITIALIZED if sl_watchdog_manager_init() has not
  *         been called.
  *
- * @note A disabled software watchdog doesn't need to be fed to prevent a
- *       system reset.
+ * @note Disabling the last enabled software watchdog disables the hardware
+ *       watchdog. Otherwise, the hardware watchdog is fed if every remaining
+ *       enabled software watchdog has been fed.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_disable(sl_watchdog_handle_t *handle);
 
@@ -346,7 +364,8 @@ sl_status_t sl_watchdog_manager_is_enabled(sl_watchdog_handle_t *handle,
  *
  * @details
  * Enables a previously disabled software watchdog. Once enabled, the watchdog
- * must be fed regularly to prevent a system reset.
+ * must be fed regularly to prevent a system reset. If the hardware watchdog is
+ * stopped, it is started with sl_watchdog_manager_start().
  *
  * @param[in] handle      Pointer to the handle of the software watchdog to
  *                        enable. Must not be NULL.
@@ -364,7 +383,9 @@ sl_status_t sl_watchdog_manager_enable(sl_watchdog_handle_t *handle);
  *
  * @details
  * Forces an immediate feed of the hardware watchdog, bypassing the normal
- * check that all enabled software watchdogs have been fed.
+ * check that all enabled software watchdogs have been fed. The fed state of
+ * every software watchdog is cleared, so each enabled software watchdog must
+ * be fed again before the next hardware feed.
  *
  * This is useful during initialization when software watchdogs may not all be
  * created yet, or during long operations where normal feeding is not possible.
@@ -447,11 +468,12 @@ sl_status_t sl_watchdog_manager_get_timeout_period(uint8_t *period);
 /***************************************************************************//**
  * @brief Sets the hardware watchdog timeout period index.
  *
- * @details Safely reconfigures the hardware watchdog:
- *          disable → apply PERSEL → feed → restore previous running state.
- *          When @ref SL_WATCHDOG_MANAGER_LOCK is enabled, returns
- *          @ref SL_STATUS_PERMISSION without changing hardware. On failure,
- *          attempts to restore the previous configuration and running state.
+ * @details Safely reconfigures the hardware watchdog: disables it, applies the
+ *          new PERSEL value, feeds it and restores its previous running state.
+ *          Does nothing if @p period is already selected. When
+ *          SL_WATCHDOG_MANAGER_LOCK is enabled, returns SL_STATUS_PERMISSION
+ *          without changing hardware. On failure, attempts to restore the
+ *          previous configuration and running state.
  *
  * @param[in] period Hardware PERSEL index to apply (0-15). This is not a
  *                   duration in milliseconds; the real timeout depends on the
@@ -460,8 +482,13 @@ sl_status_t sl_watchdog_manager_get_timeout_period(uint8_t *period);
  * @return SL_STATUS_OK on success.
  * @return SL_STATUS_INVALID_PARAMETER if @p period is greater than 15.
  * @return SL_STATUS_NOT_INITIALIZED if the watchdog manager is not initialized.
- * @return SL_STATUS_PERMISSION if @ref SL_WATCHDOG_MANAGER_LOCK is enabled.
+ * @return SL_STATUS_PERMISSION if SL_WATCHDOG_MANAGER_LOCK is enabled.
  * @return Error code returned by the hardware watchdog implementation.
+ *
+ * @note The hardware watchdog is reinitialized from sl_watchdog_manager_config.h,
+ *       so a reset setting changed with sl_watchdog_manager_enable_reset() or
+ *       sl_watchdog_manager_disable_reset() is replaced by
+ *       SL_WATCHDOG_MANAGER_RESET_DISABLE.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_set_timeout_period(uint8_t period);
 
@@ -481,11 +508,12 @@ sl_status_t sl_watchdog_manager_get_clock_source(
 /***************************************************************************//**
  * @brief Sets the hardware watchdog CMU clock source.
  *
- * @details Safely reconfigures the hardware watchdog:
- *          disable → apply clock source → feed → restore previous running state.
- *          When @ref SL_WATCHDOG_MANAGER_LOCK is enabled, returns
- *          @ref SL_STATUS_PERMISSION without changing hardware. On failure,
- *          attempts to restore the previous configuration and running state.
+ * @details Safely reconfigures the hardware watchdog: disables it, applies the
+ *          new clock source, feeds it and restores its previous running state.
+ *          Does nothing if @p clock_source is already selected. When
+ *          SL_WATCHDOG_MANAGER_LOCK is enabled, returns SL_STATUS_PERMISSION
+ *          without changing hardware. On failure, attempts to restore the
+ *          previous configuration and running state.
  *          Changing the clock source changes the real timeout duration for the
  *          same PERSEL index. LFXO is supported only when
  *          SL_CLOCK_MANAGER_LFXO_EN is enabled in the project Clock Manager
@@ -496,10 +524,15 @@ sl_status_t sl_watchdog_manager_get_clock_source(
  * @return SL_STATUS_OK on success.
  * @return SL_STATUS_INVALID_PARAMETER if @p clock_source is invalid.
  * @return SL_STATUS_NOT_INITIALIZED if the watchdog manager is not initialized.
- * @return SL_STATUS_PERMISSION if @ref SL_WATCHDOG_MANAGER_LOCK is enabled.
+ * @return SL_STATUS_PERMISSION if SL_WATCHDOG_MANAGER_LOCK is enabled.
  * @return SL_STATUS_NOT_SUPPORTED if the device has no CLKSEL register or the
  *         clock source is not supported (for example LFXO when disabled).
  * @return Error code returned by the hardware watchdog implementation.
+ *
+ * @note The hardware watchdog is reinitialized from sl_watchdog_manager_config.h,
+ *       so a reset setting changed with sl_watchdog_manager_enable_reset() or
+ *       sl_watchdog_manager_disable_reset() is replaced by
+ *       SL_WATCHDOG_MANAGER_RESET_DISABLE.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_set_clock_source(
   sl_watchdog_manager_clock_source_t clock_source);
@@ -509,29 +542,29 @@ sl_status_t sl_watchdog_manager_set_clock_source(
  *
  * @details
  * After a reset caused by watchdog expiration, this function can be called to
- * retrieve the handle of the first software watchdog that was not fed.
+ * retrieve the handle of the first software watchdog that was not fed, which
+ * is the lowest unfed handle.
  *
- * This function uses no_init variables to preserve state across resets. It
- * must be called before sl_watchdog_manager_init() to retrieve the information
- * from the previous reset.
- *
- * The function works by comparing the faulty handle from the previous reset
- * with newly created watchdogs. When a match is found during
- * sl_watchdog_manager_create(), a debug message is logged with the watchdog
- * UID. Use sl_watchdog_manager_retrieve_faulty_uid() to read the UID directly
- * without relying on handle recreation.
+ * This function uses no_init variables to preserve state across resets. The
+ * state is recorded whenever a software watchdog is fed while other enabled
+ * software watchdogs are still unfed, and from the warning interrupt. Use
+ * sl_watchdog_manager_retrieve_faulty_uid() to identify the watchdog without
+ * relying on handle recreation.
  *
  * @param[out] handle     Pointer to variable that will receive the handle of
  *                        the first faulty watchdog. Must not be NULL.
  *
  * @return SL_STATUS_OK if successful and a faulty watchdog was found.
  * @return SL_STATUS_NULL_POINTER if handle is NULL.
- * @return SL_STATUS_NOT_AVAILABLE if the reset was not caused by a watchdog.
+ * @return SL_STATUS_NOT_AVAILABLE if no faulty watchdog was recorded or the
+ *         reset was not caused by a watchdog. The recorded state is then
+ *         discarded.
  * @return SL_STATUS_INVALID_STATE if this function is called after
  *         sl_watchdog_manager_init().
  *
- * @note This function MUST be called before sl_watchdog_manager_init() to
- *       retrieve information from the previous reset.
+ * @note This function MUST be called before sl_watchdog_manager_init(), which
+ *       runs automatically from the service_init event. Call it from
+ *       app_init_early(), for example.
  *
  * @note This function reads but does not clear the EMU reset-cause register.
  *       The application (or another service) is responsible for calling
@@ -543,7 +576,7 @@ sl_status_t sl_watchdog_manager_set_clock_source(
 sl_status_t sl_watchdog_manager_retrieve_faulty(sl_watchdog_handle_t *handle);
 
 /***************************************************************************//**
- * @brief Retrieve the UID of the watchdog that caused a reset.
+ * @brief Retrieves the UID of the watchdog that caused a reset.
  *
  * @details
  * After a reset caused by watchdog expiration, this function can be called to
@@ -558,12 +591,15 @@ sl_status_t sl_watchdog_manager_retrieve_faulty(sl_watchdog_handle_t *handle);
  *
  * @return SL_STATUS_OK if successful and a faulty watchdog was found.
  * @return SL_STATUS_NULL_POINTER if watchdog_uid is NULL.
- * @return SL_STATUS_NOT_AVAILABLE if the reset was not caused by a watchdog.
+ * @return SL_STATUS_NOT_AVAILABLE if no faulty watchdog was recorded or the
+ *         reset was not caused by a watchdog. The recorded state is then
+ *         discarded.
  * @return SL_STATUS_INVALID_STATE if this function is called after
  *         sl_watchdog_manager_init().
  *
- * @note This function MUST be called before sl_watchdog_manager_init() to
- *       retrieve information from the previous reset.
+ * @note This function MUST be called before sl_watchdog_manager_init(), which
+ *       runs automatically from the service_init event. Call it from
+ *       app_init_early(), for example.
  *
  * @note This function reads but does not clear the EMU reset-cause register.
  *       The application (or another service) is responsible for calling
@@ -572,7 +608,7 @@ sl_status_t sl_watchdog_manager_retrieve_faulty(sl_watchdog_handle_t *handle);
 sl_status_t sl_watchdog_manager_retrieve_faulty_uid(uint32_t *watchdog_uid);
 
 /***************************************************************************//**
- * @brief Retrieve the bitmask of all unfed watchdogs recorded before a reset.
+ * @brief Retrieves the bitmask of all unfed watchdogs recorded before a reset.
  *
  * @details
  * After a reset caused by watchdog expiration, this function returns the last
@@ -589,12 +625,15 @@ sl_status_t sl_watchdog_manager_retrieve_faulty_uid(uint32_t *watchdog_uid);
  *
  * @return SL_STATUS_OK if successful and a faulty watchdog was found.
  * @return SL_STATUS_NULL_POINTER if unfed_mask is NULL.
- * @return SL_STATUS_NOT_AVAILABLE if the reset was not caused by a watchdog.
+ * @return SL_STATUS_NOT_AVAILABLE if no faulty watchdog was recorded or the
+ *         reset was not caused by a watchdog. The recorded state is then
+ *         discarded.
  * @return SL_STATUS_INVALID_STATE if this function is called after
  *         sl_watchdog_manager_init().
  *
- * @note This function MUST be called before sl_watchdog_manager_init() to
- *       retrieve information from the previous reset.
+ * @note This function MUST be called before sl_watchdog_manager_init(), which
+ *       runs automatically from the service_init event. Call it from
+ *       app_init_early(), for example.
  *
  * @note This function reads but does not clear the EMU reset-cause register.
  *       The application (or another service) is responsible for calling
@@ -609,23 +648,27 @@ sl_status_t sl_watchdog_manager_retrieve_faulty_mask(uint32_t *unfed_mask);
  * @brief Registers a callback for hardware watchdog starvation.
  *
  * @details
- * When @ref SL_WATCHDOG_MANAGER_WARNING_TIME is not
- * @c SL_WATCHDOG_MANAGER_WARNING_DISABLE and a callback is registered, the
+ * When SL_WATCHDOG_MANAGER_WARNING_TIME is not
+ * SL_WATCHDOG_MANAGER_WARNING_DISABLE and a callback is registered, the
  * service enables the WDOG warning interrupt. The callback is invoked from the
  * WDOG IRQ when the warning period elapses (before the hardware timeout reset).
  *
- * Use @ref SL_WATCHDOG_MANAGER_RESET_DISABLE together with this callback when
+ * Use SL_WATCHDOG_MANAGER_RESET_DISABLE together with this callback when
  * the application must react without a hard reset (for example log state,
  * notify upper layers, or feed selectively).
  *
  * @param[in] callback Starve callback, or NULL to unregister.
  *
  * @return SL_STATUS_OK if successful.
- * @return SL_STATUS_NOT_SUPPORTED if the device has no WDOG warning interrupt.
+ * @return SL_STATUS_NOT_SUPPORTED if the device has no WDOG warning interrupt,
+ *         or if @p callback is not NULL and SL_WATCHDOG_MANAGER_WARNING_TIME
+ *         is SL_WATCHDOG_MANAGER_WARNING_DISABLE.
+ * @return Error code from enabling or disabling the warning interrupt, when
+ *         called after sl_watchdog_manager_start().
  *
  * @note The callback runs in interrupt context. Keep it minimal; do not block.
- * @note Register before @ref sl_watchdog_manager_start(), or call again after
- *       start to enable the warning interrupt immediately.
+ * @note Can be called before or after sl_watchdog_manager_start(). After
+ *       start, the warning interrupt is enabled or disabled immediately.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_set_starve_callback(
   sl_watchdog_manager_starve_callback_t callback);
@@ -641,9 +684,9 @@ sl_status_t sl_watchdog_manager_set_starve_callback(
  *   then calls this user idle hook function.
  *
  * To add application-specific idle work, provide a strong implementation of
- * @c sl_watchdog_manager_user_idle_hook() in application code; the
- * linker will replace this weak default implementation with a strong one.
-
+ * sl_watchdog_manager_user_idle_hook() in application code. It replaces the
+ * empty weak default implementation provided by the service.
+ *
  * @note Do not block. Do not call APIs that might block. Same constraints as
  *       the RTOS idle hook that invokes this callback.
  ******************************************************************************/
@@ -651,26 +694,42 @@ void sl_watchdog_manager_user_idle_hook(void);
 #endif
 
 /***************************************************************************//**
- * @brief Enable reset on timeout.
+ * @brief Enables reset on timeout.
  *
  * @details
  * Enables the reset on timeout feature of the hardware watchdog. This function
- * will disable the watchdog, enable the reset on timeout, and then re-enable
- * the watchdog.
+ * disables the watchdog, enables the reset on timeout, and then re-enables
+ * the watchdog if it was started.
  *
  * @return SL_STATUS_OK if successful.
+ * @return SL_STATUS_NOT_INITIALIZED if the hardware watchdog is not initialized.
+ * @return SL_STATUS_PERMISSION if the hardware watchdog could not be disabled,
+ *         for example when SL_WATCHDOG_MANAGER_LOCK is enabled.
+ *
+ * @note On error, the hardware watchdog may be left disabled.
+ * @note sl_watchdog_manager_set_timeout_period() and
+ *       sl_watchdog_manager_set_clock_source() restore the reset setting of
+ *       SL_WATCHDOG_MANAGER_RESET_DISABLE.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_enable_reset(void);
 
 /***************************************************************************//**
- * @brief Disable reset on timeout.
+ * @brief Disables reset on timeout.
  *
  * @details
  * Disables the reset on timeout feature of the hardware watchdog. This function
- * will disable the watchdog, disable the reset on timeout, and then re-enable
- * the watchdog.
+ * disables the watchdog, disables the reset on timeout, and then re-enables
+ * the watchdog if it was started.
  *
  * @return SL_STATUS_OK if successful.
+ * @return SL_STATUS_NOT_INITIALIZED if the hardware watchdog is not initialized.
+ * @return SL_STATUS_PERMISSION if the hardware watchdog could not be disabled,
+ *         for example when SL_WATCHDOG_MANAGER_LOCK is enabled.
+ *
+ * @note On error, the hardware watchdog may be left disabled.
+ * @note sl_watchdog_manager_set_timeout_period() and
+ *       sl_watchdog_manager_set_clock_source() restore the reset setting of
+ *       SL_WATCHDOG_MANAGER_RESET_DISABLE.
  ******************************************************************************/
 sl_status_t sl_watchdog_manager_disable_reset(void);
 

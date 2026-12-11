@@ -7,9 +7,9 @@ supplier: Silicon Laboratories, Inc.
 component_path:
 - path: generative_ai/component
 - path: bgapi_protocol/component
+- path: bluetooth_le/component
 - path: bluetooth_common/component
 - path: bluetooth_le_controller/component
-- path: bluetooth_le/component
 - path: bluetooth_le_internal/component
 - path: bluetooth_mesh/component
 - path: bluetooth_mesh_srtest/component
@@ -124,7 +124,6 @@ component_path:
 - path: usb_internal/protocol/usb/component
 - path: wisun/component
 - path: wisun/component/middleware
-- path: zigbee_smart_energy/component/zigbee_smart_energy
 - path: zigbee_internal/platform/radio/mac/component/zigbee_internal
 - path: zigbee_internal/platform/radio/rail_lib/plugin/component/zigbee_internal
 - path: zigbee_internal/component/zigbee_internal
@@ -139,6 +138,7 @@ component_path:
 - path: zigbee/util/silicon_labs/silabs_core/component/zigbee
 - path: zigbee/app/framework/component/zigbee
 - path: zigbee/platform/service/component/zigbee
+- path: zigbee_smart_energy/component/zigbee_smart_energy
 - path: zwave/component
 - path: zwave/component/CommandClasses
 - path: zwave/component-internal

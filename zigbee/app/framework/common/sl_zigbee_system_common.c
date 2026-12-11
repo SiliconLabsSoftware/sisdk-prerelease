@@ -145,9 +145,10 @@ void sli_zigbee_app_framework_init_callback(void)
 #ifndef EZSP_HOST
 void sli_zigbee_stack_tick_callback(void)
 {
-  // Pet the watchdog.
+  // Legacy only - on WM this would force_feed and break wd-trigger.
+#if !defined(SL_CATALOG_WATCHDOG_MANAGER_PRESENT)
   halResetWatchdog();
-  // Call the stack tick API.
+#endif
   sl_zigbee_tick();
 }
 #endif // EZSP_HOST
@@ -156,8 +157,10 @@ extern void sli_zigbee_af_tick(void);
 
 void sli_zigbee_app_framework_tick_callback(void)
 {
-  // Pet the watchdog.
+  // Legacy only - see stack tick.
+#if !defined(SL_CATALOG_WATCHDOG_MANAGER_PRESENT)
   halResetWatchdog();
+#endif
 
   // Call the application tick callback.
   sl_zigbee_af_main_tick_cb();

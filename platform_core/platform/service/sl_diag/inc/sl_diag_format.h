@@ -46,35 +46,26 @@ extern "C" {
 /***************************************************************************//**
  * @addtogroup sl_diag
  * @{
- ******************************************************************************/
-
-/*******************************************************************************
- *******************************   DEFINES   ***********************************
- ******************************************************************************/
-
-/***************************************************************************//**
- * @par Linking providers (build time) — stack integration guide
  *
- * Retained diagnostics RAM is sized entirely at **compile time**, matching the
- * architecture link-then-register model. When the application runs SLC generate,
- * contributions named `sl_diag_linked_provider` from the `sl_diag` component
- * and from stack components are merged into
- * `autogen/sl_diag_linked_providers_autogen.h`. That list defines
- * @c SLI_DIAG_LINKED_PROVIDER_LIST, which in turn drives linked-provider TLV
- * totals, @c SLI_DIAG_SLOT_MAX_BYTES, and @c sizeof(retained_region) placed in
- * @c .sl_diag_retained.noinit. If the product exceeds the linker RAM budget,
+ * @par Linking providers
+ * Retained diagnostics RAM is sized at compile time. When the project is
+ * generated with SLC, the `sl_diag_linked_provider` contributions of the
+ * `sl_diag` component and of stack components are merged into
+ * `autogen/sl_diag_linked_providers_autogen.h`. That list sets the retained
+ * TLV budget of each provider ID, the record slot size and the size of the
+ * `.sl_diag_retained.noinit` region. If the product exceeds the RAM budget,
  * the link step fails.
+ * - Link, at SLC generate: reserve the retained TLV payload budget of each
+ *   provider ID.
+ * - Register, at runtime: the stack registers its capture callback for a
+ *   linked ID. The max_output_bytes of the provider must not exceed the
+ *   linked budget of that ID.
  *
- * - **Link (SLC generate):** reserve retained TLV payload budget per provider ID.
- * - **Register (runtime):** call @ref sli_diag_register_provider() with the
- *   capture callback (descriptor @c max_output_bytes must not exceed the linked
- *   budget for that ID).
- *
- * In a stack repository, add the following to the stack component @c .slcc
- * (the project must include both @c sl_diag and that stack component). Use a
- * @c provider_id constant from this file. @c max_output_bytes is the worst-case
- * encoded **payload** size for that provider (TLV header is accounted for
- * separately in platform sizing).
+ * @par
+ * To link a provider, add the following to the stack component `.slcc`. The
+ * project must include both `sl_diag` and that stack component. Use a
+ * provider_id constant from this file. max_output_bytes is the worst-case
+ * encoded payload size of the provider, without the TLV header.
  *
  * @code{.yaml}
  * requires:
@@ -86,12 +77,14 @@ extern "C" {
  *       max_output_bytes: 256
  * @endcode
  *
- * Do not contribute @c SL_DIAG_PROVIDER_CPU_CRASH from a stack @c .slcc;
- * platform autogen always links CPU Crash. Capture profiles may select
- * providers at runtime, but registration and retained space exist only for
- * linked IDs.
- *
- * @see sli_diag_register_provider()
+ * @par
+ * Do not contribute SL_DIAG_PROVIDER_CPU_CRASH from a stack `.slcc`. The
+ * platform always links CPU Crash. Capture profiles select providers at
+ * runtime, but registration and retained space exist only for linked IDs.
+ ******************************************************************************/
+
+/*******************************************************************************
+ *******************************   DEFINES   ***********************************
  ******************************************************************************/
 
 /* SL_DIAG TLV type and provider IDs */

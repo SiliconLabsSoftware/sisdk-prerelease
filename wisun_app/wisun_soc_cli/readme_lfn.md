@@ -48,14 +48,14 @@ The list of available commands is output on the console with the associated help
 | wisun socket_close \<socket> | Close an open socket | > wisun socket_close 3 |
 | wisun socket_list | List open sockets | > wisun socket_list |
 | wisun socket_read \<socket> \<amount of bytes> | Read buffered data from a socket | > wisun socket_read 3 14 |
-| wisun socket_set_option \<socket> \<option> \<option data> | Configure a socket | > wisun socket_set_option 3 event_mode indication |
+| wisun socket_set_option \<socket> \<option> \<option data> | Configure a socket | > wisun socket_set_option 3 SO_EVENT_MODE indication |
 | wisun socket_write \<socket> \<string> | Write a string to a socket | > wisun socket_write 3 "hello world" |
 | wisun socket_writeto \<socket> \<remote address> \<remote port> \<string\> | Write a string to an unconnected socket, i.e. UDP server socket | > wisun socket_writeto 3 fc00::1 5001 "hello world" |
 | wisun tcp_client \<remote address> \<remote port> | Open a TCP connection to a remote host | > wisun tcp_client fd24:120b:802c:0001:705d:9179:8607:fd21 5001 |
 | wisun tcp_server \<local port> | Open a TCP server port | > wisun tcp_server 5001 |
 | wisun udp_client \<remote address> \<remote port> | Open a UDP connection to a remote host | > wisun udp_client fd00:6172:6d00:0:3038:5115:26:27 7 |
 | wisun udp_server \<local port> | Open a UDP server port | > wisun udp_server 5001 |
-| wisun socket_get_option \<socket> \<option> | Get a socket option | > wisun socket_get_option |
+| wisun socket_get_option \<socket> \<option> | Get a socket option | > wisun socket_get_option 3 SO_RCVBUF |
 | wisun clear_credential_cache | Clear the wisun credential cache | > wisun clear_credential_cache |
 | wisun reset_statistics | Reset the statistics | > wisun reset_statistics |
 | wisun set_trace_level \<string> | Set [trace level](https://docs.silabs.com/wisun/latest/wisun-stack-api/sl-wisun-types#sl-wisun-trace-level-t) for a [trace group](https://docs.silabs.com/wisun/latest/wisun-stack-api/sl-wisun-types#sl-wisun-trace-group-t) | > wisun set_trace_level all,debug<br>[Set 64 trace groups]<br>> wisun set_trace_level 1,none;4,info<br>[Set 2 trace groups]|
@@ -77,7 +77,7 @@ To modify the network name the Wi-SUN device should connect to, enter:
 
     wisun set wisun.network_name "My Network"
 
-Next time you issue the `wisun join_xxxxx` command, the device starts a connection process with the Wi-SUN network named "My Network".
+Next time you issue the `wisun join_fan11` command (or one of the `wisun join_custom_*` commands), the device starts a connection process with the Wi-SUN network named "My Network".
 
 ### *wisun* Section Settings
 
@@ -87,21 +87,17 @@ Next time you issue the `wisun join_xxxxx` command, the device starts a connecti
 | Variable                             | R/W | Type        | Values | Description | Applies to |
 |--------------------------------------|-----|-------------|--------|-------------|----------|
 | wisun.network_name                   | R/W | string      | up to 31 ASCII characters. Use double quotes (") to include spaces | Name of the Wi-SUN network   |  |
-| wisun.phy_config_type                | R   | string      | - FAN1.0 (0) <br> - FAN1.1 (1) <br> - explicit (2) <br> - IDs (3) | Wi-SUN PHY configuration type (depends on the `wisun join_xxxx` used) |  |
-| wisun.regulatory_domain              | R/W | integer     | - WW (0): Worldwide<br> - NA (1): North America<br> - JP (2): Japan<br> - EU (3): Europe<br> - CN (4): China<br> - IN (5): India<br> - MX (6): Mexico<br> - BZ (7): Brazil<br> - AZ (8): Australia/New Zealand<br> - KR (9): South Korea<br> - PH (10): Philippines<br> - MY (11): Malaysia<br> - HK (12): Hong Kong<br> - SG (13): Singapore<br> - TH (14): Thailand<br> - VN (15): Vietnam | Regulatory domain of the Wi-SUN network | - FAN1.0 <br> - FAN1.1 |
-| wisun.operating_class                | R/W | integer     | 1 to 4 | Wi-SUN FAN1.0 operating class | FAN1.0 |
-| wisun.operating_mode                 | R/W | integer     | - 0x1a (1a) <br> - 0x1b (1b) <br> - 0x2a (2a) <br> - 0x2b (2b) <br> - 0x3 (3) <br> - 0x4a (4a) <br> - 0x4b (4b) <br> - 0x5 (5) | Wi-SUN FAN1.0 operating mode | FAN1.0 |
+| wisun.phy_config_type                | R   | string      | FAN1.1 (1) or a custom PHY | Wi-SUN PHY configuration type selected by the join command |  |
+| wisun.regulatory_domain              | R/W | integer     | - WW (0): Worldwide<br> - NA (1): North America<br> - JP (2): Japan<br> - EU (3): Europe<br> - CN (4): China<br> - IN (5): India<br> - MX (6): Mexico<br> - BZ (7): Brazil<br> - AZ (8): Australia/New Zealand<br> - KR (9): South Korea<br> - PH (10): Philippines<br> - MY (11): Malaysia<br> - HK (12): Hong Kong<br> - SG (13): Singapore<br> - TH (14): Thailand<br> - VN (15): Vietnam | Regulatory domain of the Wi-SUN network | FAN1.1 |
 | wisun.network_size                   | R/W | integer     | - automatic (0) <br> - small (default): less than 100 nodes (1) <br> - medium: 100 to 1000 nodes (2) <br> - large: more than 1000 nodes (3) <br> - test (4) <br> - certification (6) |  Used to optimize network timings considering the number of expected nodes on the network. |  |
 | wisun.tx_power                       | R/W | integer     | -45 to 20 | Maximum TX power in dBm                      |  |
 | wisun.tx_power_ddbm                  | R/W | integer     | -450 to 200 | Maximum TX power in deci-dBm               |  |
 | wisun.unicast_dwell_interval         | R/W | integer     | 10 to 255 | Unicast dwell interval in milliseconds       |  |
 | wisun.chan_plan_id                   | R/W | integer     | - Europe: 32-37 <br> - North America: 1-5 <br> - Brazil: 1-5 <br> - Japan: 21-24 | Wi-SUN channel plan ID [uint8] | FAN1.1 |
-| wisun.phy_mode_id                    | R/W | integer     | - Europe: <br> FSK without FEC: 1/3/5 <br> FSK FEC: 17/19/21 <br> OFDM: 84-86 <br> - North America: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <br> OFDM: 34-38 / 51-54 / 68-70 / 84-86 <br> - Brazil: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <OFDM> 34-38 / 51-54 / 68-70 / 84-86 <BR> - Japan: <br> FSK without FEC: 2/4/5/7/8 <br> FSK FEC: 18/20/21/23/24 <br> OFDM: 51-54 / 68-70 / 84-86 | Wi-SUN FAN1.1 PHY mode ID                                       | - FAN1.1 <br> - explicit <br> - join by IDs |
-| wisun.ch0_frequency                  | R/W | integer     |  | Explicit channel plan: Central frequency of the first channel in kHz | explicit |
-| wisun.channel_spacing                | R/W | integer     | - 100 kHz (0) <br> - 200 kHz (1) <br> - 400 kHz (2) <br> - 600 kHz (3) <br> - 250 KHz (4) <br> - 800kHz (5) <br> - 1200KHz (6) | Explicit channel plan: Channel spacing | explicit |
-| wisun.number_of_channels             | R/W | integer     |  | Explicit channel plan: Number of channels | explicit |
-| wisun.protocol_id                    | R/W | integer     |  | Radioconf protocol ID [uint16] | join by IDs |
-| wisun.channel_id                     | R/W | integer     |  | Radioconf channel ID [uint16] | join by IDs |
+| wisun.phy_mode_id                    | R/W | integer     | - Europe: <br> FSK without FEC: 1/3/5 <br> FSK FEC: 17/19/21 <br> OFDM: 84-86 <br> - North America: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <br> OFDM: 34-38 / 51-54 / 68-70 / 84-86 <br> - Brazil: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <OFDM> 34-38 / 51-54 / 68-70 / 84-86 <BR> - Japan: <br> FSK without FEC: 2/4/5/7/8 <br> FSK FEC: 18/20/21/23/24 <br> OFDM: 51-54 / 68-70 / 84-86 | Wi-SUN FAN1.1 PHY mode ID                                       | FAN1.1 |
+| wisun.ch0_frequency                  | R/W | integer     |  | Custom PHY: Central frequency of the first channel in kHz | Custom PHY |
+| wisun.channel_spacing                | R/W | integer     | Channel spacing in kHz (e.g. `200`) | Custom PHY: Channel spacing | Custom PHY |
+| wisun.number_of_channels             | R/W | integer     |  | Custom PHY: Number of channels | Custom PHY |
 | wisun.ip_addresses                   | R   | list of IPv6 addresses |  | List of all IP addresses assigned to the device |  |
 | wisun.border_router                  | R   | list of IPv6 addresses |  | List of known IPv6 addresses of the border router | |
 | wisun.parents                        | R   | list of IPv6 addresses |  | List of known IPv6 addresses of the parents |  |
@@ -109,11 +105,10 @@ Next time you issue the `wisun join_xxxxx` command, the device starts a connecti
 | wisun.join_state                     | R   | integer     | - Disconnected (0) <br> - Select PAN (1) <br> - Authenticate (2) <br> - Acquire PAN Config (3) <br> - Configure Routing (4) <br> - Operational (5) | Current join state in the connection process |  |
 | wisun.mac_address                    | R/W | MAC address |  | MAC address to use                                       |  |
 | wisun.allowed_channels               | R/W | string      |  | Allowed channel ranges (e.g. 0-54,57-60,64,67-68)        |  |
-| wisun.fec                            | R/W | bool        | - disable FEC (0) <br> - enable FEC (1) | Use FEC flag | FAN1.0 |
-| wisun.regulation                     | R/W | string      | - None (0) <br> - ARIB (1) | Regional regulation |  |
+| wisun.regulation                     | R/W | string      | - none (0) <br> - arib (1) <br> - wpc (2) <br> - etsi (3) | Regional regulation |  |
 | wisun.regulation_warning_threshold   | R/W | integer     | - threshold value (0-100) <br> - disable (-1) | Transmission power warning threshold in percent (-1 to disable)|  |
 | wisun.regulation_alert_threshold     | R/W | integer     | - threshold value (0-100) <br> - disable (-1) | Transmission power alert threshold in percent (-1 to disable) |  |
-| wisun.device_type                    | R/W | string      | - FFN: Full Function Node (0) <br> - LFN: Limited Function Node (1) | Device type |  |
+| wisun.device_type                    | R/W | string      | LFN: Limited Function Node (1) | Device type |  |
 | wisun.trace_filter.000-031           | R/W | hexadecimal | (Refer to sl_wisun_types.h / `sl_wisun_trace_group_t` for a list of all 37 trace groups)| RTT Trace filter enable bitfield for first 32 groups |  |
 | wisun.trace_filter.032-063           | R/W | hexadecimal | (Refer to sl_wisun_types.h / `sl_wisun_trace_group_t` for a list of all 37 trace groups)| RTT Trace filter enable bitfield for last  32 groups |  |
 | wisun.lfn_profile | R/W | integer | - Test (0) <br> - Balanced (1) <br> - Eco (2) <br> - Automatic (3) | Wi-SUN LFN profile | FAN1.1 |
@@ -127,21 +122,8 @@ Next time you issue the `wisun join_xxxxx` command, the device starts a connecti
 | wisun.max_child_count | R/W | integer | 1 to 254 | Maximum number of RPL children | |
 | wisun.max_neighbor_count | R/W | integer | 1 to 254 | Size of the neighbor table, including temporary entries and RPL parents | |
 | wisun.max_security_neighbor_count | R/W | integer | 1 to 254 | Size of the security neighbor table | |
-| wisun.keychain | R/W | integer | - automatic (0) <br> - built-in (1) <br> - NVM (2) | Keychain to use for device credentials | |
+| wisun.keychain | R/W | integer | - automatic (0) <br> - builtin (1) <br> - nvm (2) | Keychain to use for device credentials | |
 | wisun.keychain_index | R/W | integer | 0 to 255 | Device credential index to use for built-in keychain | |
-
-#### Non-Standard ('explicit') Channel Plan
-
-Customers willing to experiment with non-standard frequency plans need to set:
-
-* `wisun.regulatory_domain 255`
-* `wisun.operating_class 255`
-* `wisun.ch0_frequency`
-* `wisun.channel_spacing`
-* `wisun.number_of_channels`
-* `wisun.channel_mask`
-
-and join the network using `wisun join_explicit`
 
 ### *statistics* Section Settings
 

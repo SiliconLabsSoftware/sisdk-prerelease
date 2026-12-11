@@ -40,14 +40,9 @@ component:
   - id: ncp_user_cmd
   - id: bluetooth_bgapi_link
   - id: cpc_ng_secondary
-  - id: cpc_ng_drv_uart_secondary
+  - id: cpc_ng_drv_uart_eusart_secondary
     instance:
       - exp
-  - id: iostream_eusart
-    instance:
-      - exp
-    condition:
-      - device_has_euart
   - id: mpu
   - id: app_assert
   - id: sl_main
@@ -90,6 +85,7 @@ tag:
   - hwfilter:device:device_supports_bluetooth
   - hwfilter:device:device_has_euart
   - hwfilter:board:hardware:has:exp_header:uart
+  - hwfilter:board:board_has_cpc_ng_exp_eusart_support
 
 ui_hints:
   highlight:

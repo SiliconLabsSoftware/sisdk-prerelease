@@ -2,7 +2,7 @@
 
 This alpha release extends OpenThread to 863-868 MHz and 902-928 MHz frequency bands, enabling evaluation of Thread in those frequencies.
 
-The implementation included in SiSDK 26Q4 is an alpha release for evaluation only, and not intended for production use. Features, APIs, PHY parameters, and behavior are subject to change before general availability (GA). Compatibility with future releases is not guaranteed.
+The implementation included in SiSDK 26Q4 is an alpha release for evaluation only, and not intended for production use. Features, APIs, PHY parameters, and behavior are subject to change before general availability (GA). Compatibility with future releases is not guaranteed. The Alpha release supports SOC CLI applications only (ot-cli-ftd and ot-cli-mtd). Other applications, including the RCP, are not supported.
 
 Supported chips are EFR32xG23 and EFR32xG28. The PHY is 802.15.4 OQPSK-DSSS at 800 kcps, spreading factor 8, 100 kbps, with a 1-byte PHR. The 868 MHz and 915 MHz bands are enabled by the components `ot_subghz_phy_868` and `ot_subghz_phy_915` respectively, and only one of them can be installed at a time. Installing either one turns on `RADIO_CONFIG_SUBGHZ_SUPPORT`. A 2.4 GHz build leaves it off.
 

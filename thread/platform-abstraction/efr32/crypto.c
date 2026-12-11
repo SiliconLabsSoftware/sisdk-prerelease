@@ -575,8 +575,6 @@ otError otPlatCryptoAesCcmProcessOneShot(bool                            aEncryp
     totalLength = aConfig->mHeaderLength + aConfig->mPlainTextLength;
     contiguous  = (aData == aHeader + aConfig->mHeaderLength);
 
-    otEXPECT_ACTION(totalLength + aConfig->mTagLength <= IEEE802154_MAX_LENGTH, error = OT_ERROR_INVALID_ARGS);
-
     /* sl_sec_man_aes_ccm_crypt takes a non-const nonce pointer. */
     memcpy(nonce, aConfig->mNonce, aConfig->mNonceLength);
 

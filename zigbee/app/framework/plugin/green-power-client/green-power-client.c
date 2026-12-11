@@ -162,8 +162,12 @@ void channelEventHandler(sl_zigbee_af_event_t * event)
                                       GP_CHANNEL_EVENT_TIMEOUT_IN_MSEC);
       return;
     }
-    sl_zigbee_af_green_power_cluster_println("return to chan %d", sl_zigbee_af_get_radio_channel());
-    sl_zigbee_stop_scan();
+    // Only stop the GP channel-delivery scan if we actually left the operational
+    // channel (mirrors start_scan in the GpResponse Channel Configuration path).
+    if (!(commissioningState.channelStatus & GP_CLIENT_TRANSMIT_SAME_AS_OPERATIONAL_CHANNEL_MASK)) {
+      sl_zigbee_af_green_power_cluster_println("return to chan %d", sl_zigbee_af_get_radio_channel());
+      sl_zigbee_stop_scan();
+    }
     commissioningState.channelStatus = 0;
     flushGpTxQueue();
   }
@@ -1524,9 +1528,13 @@ static void processMessageInNonCommissioningMode(sl_zigbee_gp_params_t *params)
 //GP-DATA.indication
 void sli_zigbee_af_green_power_client_gpep_incoming_message_callback(sl_zigbee_gp_params_t *params)
 {
+  // Drop non-Channel-Request GPDFs only when actually off the operational channel.
+  // When TransmitChannel == operational (SAME_AS_OPERATIONAL), ON_TRANSMIT_CHANNEL is
+  // still set for Channel Config delivery, but Commissioning must not be dropped
+  // (e.g. 4.4.1.7 Item 5 final AC=0 RxAfterTx=1 → queue Commissioning Reply).
   if ((commissioningState.channelStatus & GP_CLIENT_ON_TRANSMIT_CHANNEL_MASK)
+      && !(commissioningState.channelStatus & GP_CLIENT_TRANSMIT_SAME_AS_OPERATIONAL_CHANNEL_MASK)
       && params->gpdCommandId != SL_ZIGBEE_ZCL_GP_GPDF_CHANNEL_REQUEST) {
-    //drop everything but a channel request when we're off on a different channel
     return;
   }
 

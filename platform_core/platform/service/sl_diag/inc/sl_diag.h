@@ -41,10 +41,6 @@
 #include "sl_status.h"
 #include "sl_diag_config.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #if defined(SL_DIAG_PROFILE) && !defined(SL_CATALOG_SL_DIAG_PRESENT)
 #error "SL_DIAG_PROFILE set but the sl_diag component is not installed"
 #endif
@@ -52,6 +48,27 @@ extern "C" {
 #if defined(SL_DIAG_COPY_ON_COMMIT)
 #error "SL_DIAG_COPY_ON_COMMIT is derived from SL_DIAG_SLOT_COUNT and must not be defined"
 #endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/***************************************************************************//**
+ * @addtogroup sl_diag SL Diagnostic
+ * @brief Retained incident records for field diagnostics.
+ * @{
+ *
+ * @details SL Diagnostic captures evidence of an incident, such as a CPU
+ *          fault, an assert, a watchdog warning or a Silicon Labs subsystem
+ *          timeout, into RAM that is retained across the reset that usually
+ *          follows. After the reset, the application checks for a record with
+ *          sl_diag_has_record(), reads it with sl_diag_get_info() and
+ *          sl_diag_read(), delivers it to a host for decoding, and then
+ *          removes it with sl_diag_clear(). SL_DIAG_PROFILE selects which
+ *          evidence is captured.
+ *
+ * @note The API is core-local. Each core owns its own retained region.
+ ******************************************************************************/
 
 /*******************************************************************************
  ****************************   FEATURE MACROS   *******************************
@@ -104,23 +121,6 @@ extern "C" {
 
 #if SL_DIAG_ENABLE
 
-/***************************************************************************//**
- * @addtogroup sl_diag SL Diagnostic
- * @brief Retained incident records for field diagnostics.
- * @{
- *
- * @details SL Diagnostic captures evidence of an incident, such as a CPU
- *          fault, an assert, a watchdog warning or a Silicon Labs subsystem
- *          timeout, into RAM that is retained across the reset that usually
- *          follows. After the reset, the application checks for a record with
- *          sl_diag_has_record(), reads it with sl_diag_get_info() and
- *          sl_diag_read(), delivers it to a host for decoding, and then
- *          removes it with sl_diag_clear(). SL_DIAG_PROFILE selects which
- *          evidence is captured.
- *
- * @note The API is core-local. Each core owns its own retained region.
- ******************************************************************************/
-
 /*******************************************************************************
  *******************************   DEFINES   ***********************************
  ******************************************************************************/
@@ -129,7 +129,7 @@ extern "C" {
 #define SL_DIAG_CLEAR_RECORD        (1u << 0)
 
 #if SL_DIAG_SUMMARY_RING_ENABLE
-/// Clear flag for sl_diag_clear(). Clears the Summary Ring when implemented.
+/// Clear flag for sl_diag_clear(). Empties the Summary Ring.
 #define SL_DIAG_CLEAR_SUMMARY_RING  (1u << 1)
 #endif
 
@@ -280,8 +280,7 @@ typedef struct {
  *          - Validates the Mini Emergency Tail, with SL_DIAG_EMERGENCY_ENABLE.
  *          - Validates the Summary Ring and adds the reset-cause breadcrumbs
  *            of this boot, with SL_DIAG_SUMMARY_RING_ENABLE.
- *          - Enables the counter that measures provider time against the
- *            capture time budget.
+ *
  *          A record of an earlier boot is kept until sl_diag_clear().
  *
  * @return SL_STATUS_OK on success, or if SL Diagnostic is already
@@ -325,7 +324,8 @@ bool sl_diag_has_record(void);
  *
  * @details Fills info from the record slot header and, with
  *          SL_DIAG_INCIDENT_METADATA_ENABLE, from the Trigger, Reset/Boot and
- *          Build TLVs of the record. Use it before sl_diag_read() to get the
+ *          Build TLVs of the record. Does not copy the TLV payload; use
+ *          sl_diag_read() for that. Use it before sl_diag_read() to get the
  *          record size, and to compare generation with a record already
  *          delivered.
  *
@@ -350,9 +350,6 @@ sl_status_t sl_diag_get_info(sl_diag_info_t *info);
 
 /***************************************************************************//**
  * @brief Reads bytes from the exported retained record.
- *
- * The exported view is the fixed record header followed by tlv_data bytes
- * (total_size from the header). Reading does not modify or clear retention.
  *
  * @details Copies up to requested_len bytes of the exported record, starting
  *          at offset. The exported record is the 32-byte record slot header
@@ -395,8 +392,10 @@ sl_status_t sl_diag_read(uint32_t offset,
  *          - SL_DIAG_CLEAR_RECORD invalidates every record slot and, with
  *            SL_DIAG_EMERGENCY_ENABLE, clears the Mini Emergency Tail.
  *            sl_diag_has_record() then returns false.
- *          - SL_DIAG_CLEAR_SUMMARY_RING empties the Summary Ring. The
- *            reset-cause breadcrumbs of this boot are not added again.
+ *          - SL_DIAG_CLEAR_SUMMARY_RING, with SL_DIAG_SUMMARY_RING_ENABLE,
+ *            empties the Summary Ring. The reset-cause breadcrumbs of this
+ *            boot are not added again.
+ *
  *          Each flag leaves the state of the other unchanged. The generation
  *          and the boot ID are kept, so a later record never reuses a
  *          generation number.
@@ -510,9 +509,9 @@ sl_status_t sl_diag_read_summary_ring(uint32_t offset,
                                       uint32_t *returned_len);
 #endif // SL_DIAG_SUMMARY_RING_ENABLE
 
-/** @} (end addtogroup sl_diag) */
-
 #endif // SL_DIAG_ENABLE
+
+/** @} (end addtogroup sl_diag) */
 
 #ifdef __cplusplus
 }

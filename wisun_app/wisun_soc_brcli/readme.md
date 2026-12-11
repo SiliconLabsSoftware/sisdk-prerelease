@@ -44,16 +44,16 @@ The list of available commands is output on the console with the associated help
 
 | Command | Description | Example |
 |---|---|---|
-| wisun get \<section>.[setting] | Get a setting variable. Specifying only the section retrieves all settings of the section. | > wisun get wisun.ip_addresses<br>> wisun get wisun <br>>  wisun get wisun.join_state <br>> wisun get statistics <br>> wisun get app |
+| wisun get \<section>.[setting] | Get a setting variable. Specifying only the section retrieves all settings of the section. | > wisun get wisun.ip_addresses<br>> wisun get wisun <br>>  wisun get wisun.state <br>> wisun get statistics <br>> wisun get app |
 | wisun set \<section>.[setting] \<value> | Set a setting variable | > wisun set wisun.network_size test |
 | wisun start_fan10 | Start the border router using FAN-1.0 PHY settings  | > wisun start_fan10 |
 | wisun start_fan11 | Start the border router using FAN-1.1 PHY settings  | > wisun start_fan11 |
 | wisun start_explicit | Start the border router using explicit PHY settings | > wisun start_explicit |
-| wisun start_ids | Start the border router using radio conf ids| > wisun join_ids |
-| wisun start_custom_fsk | Start the border router using custom FSK PHY settings | > wisun join_custom_fsk |
-| wisun start_custom_ofdm | Start the border router using custom OFDM PHY settings | > wisun join_custom_ofdm |
-| wisun start_custom_oqpsk | Start the border router using custom OQPSK PHY settings | > wisun join_custom_oqpsk |
-| wisun stop | Stop the border router | > wisun_stop |
+| wisun start_ids | Start the border router using radio conf ids| > wisun start_ids |
+| wisun start_custom_fsk | Start the border router using custom FSK PHY settings | > wisun start_custom_fsk |
+| wisun start_custom_ofdm | Start the border router using custom OFDM PHY settings | > wisun start_custom_ofdm |
+| wisun start_custom_oqpsk | Start the border router using custom OQPSK PHY settings | > wisun start_custom_oqpsk |
+| wisun stop | Stop the border router | > wisun stop |
 | wisun mac_allow \<mac address> | Add an allowed MAC address to the access list<br>broadcast address: allow all MAC addresses<br>unique address: allow the given MAC address | > wisun mac_allow ff:ff:ff:ff:ff:ff:ff:ff<br>> wisun mac_allow ffffffffffffffff |
 | wisun mac_deny \<mac address>  | Add a denied MAC address to the access list<br>broadcast address: deny all MAC addresses<br>unique address: deny the given MAC address | > wisun mac_deny 00:01:02:03:04:05:06:07<br>> wisun mac_deny 0001020304050607 |
 | wisun ping \<remote address>   | Ping a remote host | > wisun ping fd00:7283:7e00:0:fd6f:d00:a8c0:20fe |
@@ -62,14 +62,14 @@ The list of available commands is output on the console with the associated help
 | wisun socket_close \<socket> | Close an open socket | > wisun socket_close 3 |
 | wisun socket_list | List open sockets | > wisun socket_list |
 | wisun socket_read \<socket> \<amount of bytes> | Read buffered data from a socket | > wisun socket_read 3 14 |
-| wisun socket_set_option \<socket> \<option> \<option data> | Configure a socket | > wisun socket_set_option 3 event_mode indication |
+| wisun socket_set_option \<socket> \<option> \<option data> | Configure a socket | > wisun socket_set_option 3 SO_EVENT_MODE indication |
 | wisun socket_write \<socket> \<string> | Write a string to a socket | > wisun socket_write 3 "hello world" |
 | wisun socket_writeto \<socket> \<remote address> \<remote port> \<string\> | Write a string to an unconnected socket, i.e. UDP server socket | > wisun socket_writeto 3 fc00::1 5001 "hello world" |
 | wisun tcp_client \<remote address> \<remote port> | Open a TCP connection to a remote host | > wisun tcp_client fd24:120b:802c:0001:705d:9179:8607:fd21 5001 |
 | wisun tcp_server \<local port> | Open a TCP server port | > wisun tcp_server 5001 |
 | wisun udp_client \<remote address> \<remote port> | Open a UDP connection to a remote host | > wisun udp_client fd00:6172:6d00:0:3038:5115:26:27 7 |
 | wisun udp_server \<local port> | Open a UDP server port | > wisun udp_server 5001 |
-| wisun socket_get_option \<socket> \<option> | Get a socket option | > wisun socket_get_option |
+| wisun socket_get_option \<socket> \<option> | Get a socket option | > wisun socket_get_option 3 SO_RCVBUF |
 | wisun clear_credential_cache | Clear the wisun credential cache | > wisun clear_credential_cache |
 | wisun reset_statistics | Reset the statistics | > wisun reset_statistics |
 | wisun set_trace_level \<string> | Set [trace level](https://docs.silabs.com/wisun/latest/wisun-stack-api/sl-wisun-types#sl-wisun-trace-level-t) for a [trace group](https://docs.silabs.com/wisun/latest/wisun-stack-api/sl-wisun-types#sl-wisun-trace-group-t) | > wisun set_trace_level all,debug<br>[Set 64 trace groups]<br>> wisun set_trace_level 1,none;4,info<br>[Set 2 trace groups]|
@@ -82,10 +82,10 @@ The list of available commands is output on the console with the associated help
 | wisun set_phy_sens \<phy_mode_id> \<sensitivy> | Set the sensitivity for the given PhyModeID <br> - [uint8] PhyModeID <br> - [int16] sensitivy in dBm | > wisun set_phy_sens 1 -70 |
 | wisun pan_defect_advertise \<state> \<min_scan_time> \<max_scan_time> | Set PAN Defect Advertisement parameters <br> - [uint8] state: 0=disabled, 1=enabled <br> - [uint32] minimum duration in seconds for switching PANs <br> - [uint32] maximum duration in seconds for switching PANs | wisun pan_defect_advertise 1 600 1800 |
 | wisun concurrent_detection \<state> | Configure concurrent detection <br> - [uint8] state: 0=disabled, 1=enabled <br> | > wisun concurrent_detection 1 |
-| wisun set_direct_connect_state \<state> \<mode> \<dc_id> | Set Direct Connect state (requires **wisun_stack_dc_server**) <br> - [uint8] state: 0=disabled, 1=enabled <br> - [uint8] mode: 0=manual (print only, user runs accept/advert commands), 1=auto (accept link and advertise DC ID) <br> - [string] dc_id (optional): DC ID (String) to advertise in auto mode; default DC_ID_DEFAULT <br> | wisun set_direct_connect_state 1 1 DC_ID_DEFAULT |
+| wisun set_direct_connect_state \<state> \<mode> \<dc_id> | Set Direct Connect state (requires **wisun_stack_dc_server**; unavailable in `wisun_soc_brcli_wifi`) <br> - [uint8] state: 0=disabled, 1=enabled <br> - [uint8] mode: 0=manual (print only, user runs accept/advert commands), 1=auto (accept link and advertise DC ID) <br> - [string] dc_id (optional): DC ID (String) to advertise in auto mode; default DC_ID_DEFAULT <br> | wisun set_direct_connect_state 1 1 DC_ID_DEFAULT |
 | wisun set_dc_pmk \<pmk> | Set Direct Connect PMK <br> - [string] pmk: colon-separated hex bytes | wisun set_dc_pmk 34:ba:32:26:a0:b2:ad:66:7c:9f:66:02:e5:db:75:77:dd:bd:5d:2b:34:3a:93:06:2b:90:c0:7b:e2:8e:4e:54 |
-| wisun accept_direct_connect_link \<remote address> | Accept a Direct Connect link request (requires **wisun_stack_dc_server**) | wisun accept_direct_connect_link fe80::b6e3:f9ff:fec5:83df |
-| wisun advert_direct_connect_server_id \<remote address> \<dc_id> | Advertise Direct Connect server ID to a client (requires **wisun_stack_dc_server**) | wisun advert_direct_connect_server_id fe80::b6e3:f9ff:fec5:83df DC_ID_DEFAULT |
+| wisun accept_direct_connect_link \<remote address> | Accept a Direct Connect link request (requires **wisun_stack_dc_server**; unavailable in `wisun_soc_brcli_wifi`) | wisun accept_direct_connect_link fe80::b6e3:f9ff:fec5:83df |
+| wisun advert_direct_connect_server_id \<remote address> \<dc_id> | Advertise Direct Connect server ID to a client (requires **wisun_stack_dc_server**; unavailable in `wisun_soc_brcli_wifi`) | wisun advert_direct_connect_server_id fe80::b6e3:f9ff:fec5:83df DC_ID_DEFAULT |
 | wisun trigger_global_repair | Increase DODAG version to trigger RPL global repair procedure | > wisun trigger_global_repair |
 | wisun routing_table | Display border router's routing table | > wisun routing_table |
 | wisun reset_duty_cycle | Reset the duty cycle counters | > wisun reset_duty_cycle |
@@ -114,7 +114,7 @@ Next time you issue the `wisun start_fan11` command in the case of a FAN-1.1 PHY
 | Variable                             | R/W | Type        | Values | Description | Applies to |
 |--------------------------------------|-----|-------------|--------|-------------|----------|
 | wisun.network_name                   | R/W | string      | up to 31 ASCII characters. Use double quotes (") to include spaces | Name of the Wi-SUN network   |  |
-| wisun.phy_config_type                | R   | string      | - FAN1.0 (0) <br> - FAN1.1 (1) <br> - explicit (2) <br> - IDs (3) | Wi-SUN PHY configuration type (depends on the `wisun join_xxxx` used) |  |
+| wisun.phy_config_type                | R   | string      | - FAN1.0 (0) <br> - FAN1.1 (1) <br> - explicit (2) <br> - IDs (3) | Wi-SUN PHY configuration type (depends on the `wisun start_*` command used) |  |
 | wisun.regulatory_domain              | R/W | integer     | - WW (0): Worldwide<br> - NA (1): North America<br> - JP (2): Japan<br> - EU (3): Europe<br> - CN (4): China<br> - IN (5): India<br> - MX (6): Mexico<br> - BZ (7): Brazil<br> - AZ (8): Australia/New Zealand<br> - KR (9): South Korea<br> - PH (10): Philippines<br> - MY (11): Malaysia<br> - HK (12): Hong Kong<br> - SG (13): Singapore<br> - TH (14): Thailand<br> - VN (15): Vietnam | Regulatory domain of the Wi-SUN network | - FAN1.0 <br> - FAN1.1 |
 | wisun.operating_class                | R/W | integer     | 1 to 4 | Wi-SUN FAN1.0 operating class | FAN1.0 |
 | wisun.operating_mode                 | R/W | integer     | - 0x1a (1a) <br> - 0x1b (1b) <br> - 0x2a (2a) <br> - 0x2b (2b) <br> - 0x3 (3) <br> - 0x4a (4a) <br> - 0x4b (4b) <br> - 0x5 (5) | Wi-SUN FAN1.0 operating mode | FAN1.0 |
@@ -125,24 +125,24 @@ Next time you issue the `wisun start_fan11` command in the case of a FAN-1.1 PHY
 | wisun.broadcast_dwell_interval       | R/W | integer     | 100 to 255 | Broadcast dwell interval in milliseconds |  |
 | wisun.broadcast_interval             | R/W | integer     | broadcast_dwell_interval to 16777 | Broadcast interval in milliseconds |  |
 | wisun.chan_plan_id                   | R/W | integer     | - Europe: 32-37 <br> - North America: 1-5 <br> - Brazil: 1-5 <br> - Japan: 21-24 | Wi-SUN channel plan ID [uint8] | FAN1.1 |
-| wisun.phy_mode_id                    | R/W | integer     | - Europe: <br> FSK without FEC: 1/3/5 <br> FSK FEC: 17/19/21 <br> OFDM: 84-86 <br> - North America: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <br> OFDM: 34-38 / 51-54 / 68-70 / 84-86 <br> - Brazil: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <OFDM> 34-38 / 51-54 / 68-70 / 84-86 <BR> - Japan: <br> FSK without FEC: 2/4/5/7/8 <br> FSK FEC: 18/20/21/23/24 <br> OFDM: 51-54 / 68-70 / 84-86 | Wi-SUN FAN1.1 PHY mode ID                                       | - FAN1.1 <br> - explicit <br> - join by IDs |
+| wisun.phy_mode_id                    | R/W | integer     | - Europe: <br> FSK without FEC: 1/3/5 <br> FSK FEC: 17/19/21 <br> OFDM: 84-86 <br> - North America: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <br> OFDM: 34-38 / 51-54 / 68-70 / 84-86 <br> - Brazil: <br> FSK without FEC: 2/3/5/6/8 <br> FSK FEC: 18/19/21/22/24 <OFDM> 34-38 / 51-54 / 68-70 / 84-86 <BR> - Japan: <br> FSK without FEC: 2/4/5/7/8 <br> FSK FEC: 18/20/21/23/24 <br> OFDM: 51-54 / 68-70 / 84-86 | Wi-SUN FAN1.1 PHY mode ID                                       | - FAN1.1 <br> - explicit <br> - start by IDs |
 | wisun.ch0_frequency                  | R/W | integer     |  | Explicit channel plan: Central frequency of the first channel in kHz | explicit |
-| wisun.channel_spacing                | R/W | integer     | - 100 kHz (0) <br> - 200 kHz (1) <br> - 400 kHz (2) <br> - 600 kHz (3) <br> - 250 KHz (4) <br> - 800kHz (5) <br> - 1200KHz (6) | Explicit channel plan: Channel spacing | explicit |
+| wisun.channel_spacing                | R/W | integer     | Channel spacing in kHz (e.g. `200`) | Explicit channel plan: Channel spacing | explicit |
 | wisun.number_of_channels             | R/W | integer     |  | Explicit channel plan: Number of channels | explicit |
-| wisun.protocol_id                    | R/W | integer     |  | Radioconf protocol ID [uint16] | join by IDs |
-| wisun.channel_id                     | R/W | integer     |  | Radioconf channel ID [uint16] | join by IDs |
+| wisun.protocol_id                    | R/W | integer     |  | Radioconf protocol ID [uint16] | start by IDs |
+| wisun.channel_id                     | R/W | integer     |  | Radioconf channel ID [uint16] | start by IDs |
 | wisun.ip_addresses                   | R   | list of IPv6 addresses |  | List of all IP addresses assigned to the device |  |
 | wisun.neighbors                      | R   | list of IPv6 addresses |  | List of known IPv6 addresses of the RPL neighbors  |  |
 | wisun.state                          | R   | integer     | - initialized (0)<br> - operational (1) | State of the border router |  |
-| wisun.mac_address                    | R   | MAC address |  | MAC address to use                                       |  |
+| wisun.mac_address                    | R/W | MAC address |  | MAC address to use                                       |  |
 | wisun.allowed_channels               | R/W | string      |  | Allowed channel ranges (e.g. 0-54,57-60,64,67-68)        |  |
 | wisun.fec                            | R/W | bool        | - disable FEC (0) <br> - enable FEC (1) | Use FEC flag | FAN1.0 |
-| wisun.regulation                     | R/W | string      | - None (0) <br> - ARIB (1) | Regional regulation |  |
+| wisun.regulation                     | R/W | string      | - none (0) <br> - arib (1) <br> - wpc (2) <br> - etsi (3) | Regional regulation |  |
 | wisun.regulation_warning_threshold   | R/W | integer     | - threshold value (0-100) <br> - disable (-1) | Transmission power warning threshold in percent (-1 to disable)|  |
 | wisun.regulation_alert_threshold     | R/W | integer     | - threshold value (0-100) <br> - disable (-1) | Transmission power alert threshold in percent (-1 to disable) |  |
 | wisun.trace_filter.000-031           | R/W | hexadecimal | (Refer to sl_wisun_types.h / `sl_wisun_trace_group_t` for a list of all 37 trace groups)| RTT Trace filter enable bitfield for first 32 groups |  |
 | wisun.trace_filter.032-063           | R/W | hexadecimal | (Refer to sl_wisun_types.h / `sl_wisun_trace_group_t` for a list of all 37 trace groups)| RTT Trace filter enable bitfield for last  32 groups |  |
-| wisun.lfn_profile | R/W | integer | - Test (0) <br> - Balanced (1) <br> - Eco (2) <br> - Automatic (3) | Wi-SUN LFN profile | FAN1.1 |
+| wisun.lfn_profile | R/W | integer | - test (0) <br> - balanced (1) <br> - eco (2) | Wi-SUN LFN profile | FAN1.1 |
 | wisun.lfn_broadcast_interval_ms | R/W | integer | When set with lfn_broadcast_sync_period, overrides lfn_profile | FAN1.1 |
 | wisun.lfn_broadcast_sync_period | R/W | integer | When set with lfn_broadcast_interval_ms, overrides lfn_profile | FAN1.1 |
 | wisun.rx_phy_mode_ids | R/W | integer | list of phy_mode_ids | List of PhyModeId to advertise in POM-IE | FAN1.1 |
@@ -155,7 +155,7 @@ Next time you issue the `wisun start_fan11` command in the case of a FAN-1.1 PHY
 | wisun.max_child_count | R/W | integer | 1 to 254 | Maximum number of RPL children | |
 | wisun.max_neighbor_count | R/W | integer | 1 to 254 | Size of the neighbor table, including temporary entries and RPL parents | |
 | wisun.max_security_neighbor_count | R/W | integer | 1 to 254 | Size of the security neighbor table | |
-| wisun.keychain | R/W | integer | - automatic (0) <br> - built-in (1) <br> - NVM (2) | Keychain to use for device credentials | |
+| wisun.keychain | R/W | integer | - automatic (0) <br> - builtin (1) <br> - nvm (2) | Keychain to use for device credentials | |
 | wisun.keychain_index | R/W | integer | 0 to 255 | Device credential index to use for built-in keychain | |
 | wisun.gtk1 | R/W | string | GTK as hex, 'none' to disable | GTK1 to install |  |
 | wisun.gtk2 | R/W | string | GTK as hex, 'none' to disable | GTK2 to install |  |
@@ -168,9 +168,9 @@ Next time you issue the `wisun start_fan11` command in the case of a FAN-1.1 PHY
 | wisun.lgtk1 | R/W | string | LGTK as hex, 'none' to disable | GTK to install |  |
 | wisun.lgtk2 | R/W | string | LGTK as hex, 'none' to disable | GTK to install |  |
 | wisun.lgtk3 | R/W | string | LGTK as hex, 'none' to disable | GTK to install |  |
-| wisun.lfn_gak1 | R | string |  | LGAK1 in use |  |
-| wisun.lfn_gak2 | R | string |  | LGAK2 in use |  |
-| wisun.lfn_gak3 | R | string |  | LGAK3 in use |  |
+| wisun.lgak1 | R | string |  | LGAK1 in use |  |
+| wisun.lgak2 | R | string |  | LGAK2 in use |  |
+| wisun.lgak3 | R | string |  | LGAK3 in use |  |
 | wisun.ipv6_prefix | R/W | string | IPv6 address | IPv6 prefix for DODAG |  |
 | wisun.dhcpv6_server | R/W | string | IPv6 address | IPv6 address of the external DHCPv6 server |  |
 | wisun.lowpan_mtu | R/W | integer |  | Maximum size of 6LoWPAN packets after which packets are fragmented |
