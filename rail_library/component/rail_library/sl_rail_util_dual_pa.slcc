@@ -9,6 +9,9 @@ metadata:
     id: sl_rail_util_dual_pa
     name: RAIL Utility, dual PA support (RAIL 3)
     license: Zlib
+documentation:
+  docset: rail
+  document: rail-api/sl-rail-util-dual-pa
 provides:
 - name: sl_rail_util_dual_pa
 requires:

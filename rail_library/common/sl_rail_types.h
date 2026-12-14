@@ -6013,13 +6013,12 @@ typedef struct sl_rail_rf_switch_gpio {
  *   sl_rail_ble_config_aox_antenna() (the same mechanism used for AoX/CS antenna
  *   switching); this structure layers the antenna-to-pin mapping and optional
  *   VDD power-gating on top of it. Once configured, the switch is applied for
- *   any radio activity: VDD, if enabled, follows @ref vdd_prs_signal, and the
- *   control pins follow the same radio-activity signal for the default antenna.
- *   The control pins therefore rest low whenever the radio is inactive, from
- *   the moment the switch is configured, so a powered-down switch is never
- *   driven through a control line. The same configuration also drives
- *   intra-event antenna switching during Channel Sounding, where the control
- *   pins are likewise parked low between half steps.
+ *   any radio activity: VDD, if enabled, follows @ref vdd_prs_signal, and each
+ *   control pin that is high for antenna 1 follows that signal. The control
+ *   pins rest low whenever the radio is inactive, from the moment the switch
+ *   is configured. During Channel Sounding the pins are parked low between
+ *   half steps when VDD power-gating is enabled or a custom pattern is in use.
+ *   Otherwise the last antenna stays selected.
  */
 typedef struct sl_rail_rf_switch_config {
   /**
@@ -6034,7 +6033,8 @@ typedef struct sl_rail_rf_switch_config {
    * GPIO configured via \ref sl_rail_ble_config_aox_antenna(), bit 1 the second.
    * Only used when @ref use_antenna_gpio_pattern is true; each entry must be in
    * range <tt>[0, 3]</tt> and may only set bits for control pins that are
-   * actually configured.
+   * configured. sl_rail_ble_enable_cs() checks the used entries when
+   * antenna switching starts for more than one antenna.
    *
    * This associates a particular GPIO drive pattern with a particular antenna
    * id, supporting configurable polarity (standard vs inverted), single-pin (one
@@ -6050,16 +6050,15 @@ typedef struct sl_rail_rf_switch_config {
    * Settle time in microseconds after VDD is asserted before control pins
    * are toggled. Default \ref SL_RAIL_RF_SWITCH_VDD_SETTLE_TIME_US_DEFAULT.
    *
-   * This is applied during Channel Sounding, where the control pins change per
-   * step. During ordinary radio activity the control pins for the default
-   * antenna rise together with VDD, and the switch settles within the PA ramp /
-   * RX warm-up.
+   * Applied during Channel Sounding. A value of 0 selects the default above.
+   * During ordinary radio activity a control pin rises with VDD only when
+   * antenna 1's pattern drives it high.
    */
   uint8_t vdd_settle_time_us;
   /**
-   * Radio-activity signal that the VDD pin and the control pins follow. During
-   * Channel Sounding events VDD always follows PA enable OR LNA enable, so that
-   * @ref vdd_settle_time_us elapses before the first antenna is selected.
+   * Radio-activity signal that VDD follows. During Channel Sounding events VDD
+   * always follows PA enable OR LNA enable, so that @ref vdd_settle_time_us
+   * elapses before the first antenna is selected.
    */
   sl_rail_rf_switch_vdd_prs_signal_t vdd_prs_signal;
 } sl_rail_rf_switch_config_t;

@@ -9,6 +9,9 @@ metadata:
     id: sl_rail_util_pa
     name: RAIL Utility, PA (RAIL 3)
     license: Zlib
+documentation:
+  docset: rail
+  document: rail-api/sl-rail-util-pa
 provides:
 - name: sl_rail_util_pa
 - name: sl_rail_util_pa_integration

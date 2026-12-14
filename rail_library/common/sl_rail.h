@@ -581,9 +581,9 @@ sl_rail_status_t sl_rail_get_rf_path(sl_rail_handle_t rail_handle,
  *   mapping (\ref sl_rail_rf_switch_config_t::antenna_gpio_pattern) and the
  *   optional VDD power-gating on top. Once called, the switch is applied for
  *   any radio activity, not only Channel Sounding: VDD is routed first and
- *   follows PA/LNA or TX/RX, and the control pins follow the same signal for the
- *   default antenna, resting low while the radio is inactive. When CS is also
- *   used, configure the switch before calling sl_rail_ble_enable_cs()
+ *   follows PA/LNA or TX/RX. Each control pin that is high for antenna 1
+ *   follows that signal and rests low while the radio is inactive. When CS is
+ *   also used, configure the switch before calling sl_rail_ble_enable_cs()
  *   (documented in sl_rail_ble.h).
  *
  * @note While configured, the switch reserves asynchronous PRS channels: two
