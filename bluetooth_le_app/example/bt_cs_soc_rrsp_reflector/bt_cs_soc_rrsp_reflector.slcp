@@ -48,8 +48,6 @@ component:
   - id: bluetooth_peer_manager_peripheral
   - id: cs_rrsp
   - id: cs_manager
-  - id: cs_manager_feature_control
-  - id: cs_manager_feature_config
   - id: cs_manager_feature_reflector
   - id: cs_antenna
 

@@ -149,7 +149,7 @@
   "    -P  Use 1M connection PHY\n"                                                         \
   "        Used only for initiator instances\n"                                             \
   "        Note: Default is 2M\n"                                                           \
-  "    -S  Enable synchronized mode\n"                                                      \
+  "    -S  Do only one procedure\n"                                                      \
   "        max_procedure_count = 1\n"
 
 // Options info
