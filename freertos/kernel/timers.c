@@ -664,6 +664,7 @@ const char * pcTimerGetName(TimerHandle_t xTimer)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvReloadTimer(Timer_t * const pxTimer,
                            TickType_t xExpiredTime,
                            const TickType_t xTimeNow)
@@ -682,6 +683,7 @@ static void prvReloadTimer(Timer_t * const pxTimer,
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvProcessExpiredTimer(const TickType_t xNextExpireTime,
                                    const TickType_t xTimeNow)
 {
@@ -709,6 +711,7 @@ static void prvProcessExpiredTimer(const TickType_t xNextExpireTime,
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static portTASK_FUNCTION(prvTimerTask, pvParameters)
 {
   TickType_t xNextExpireTime;
@@ -742,6 +745,7 @@ static portTASK_FUNCTION(prvTimerTask, pvParameters)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvProcessTimerOrBlockTask(const TickType_t xNextExpireTime,
                                        BaseType_t xListWasEmpty)
 {
@@ -794,6 +798,7 @@ static void prvProcessTimerOrBlockTask(const TickType_t xNextExpireTime,
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static TickType_t prvGetNextExpireTime(BaseType_t * const pxListWasEmpty)
 {
   TickType_t xNextExpireTime;
@@ -818,6 +823,7 @@ static TickType_t prvGetNextExpireTime(BaseType_t * const pxListWasEmpty)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static TickType_t prvSampleTimeNow(BaseType_t * const pxTimerListsWereSwitched)
 {
   TickType_t xTimeNow;
@@ -838,6 +844,7 @@ static TickType_t prvSampleTimeNow(BaseType_t * const pxTimerListsWereSwitched)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static BaseType_t prvInsertTimerInActiveList(Timer_t * const pxTimer,
                                              const TickType_t xNextExpiryTime,
                                              const TickType_t xTimeNow,
@@ -873,6 +880,7 @@ static BaseType_t prvInsertTimerInActiveList(Timer_t * const pxTimer,
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvProcessReceivedCommands(void)
 {
   DaemonTaskMessage_t xMessage = { 0 };
@@ -1003,6 +1011,7 @@ static void prvProcessReceivedCommands(void)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvSwitchTimerLists(void)
 {
   TickType_t xNextExpireTime;

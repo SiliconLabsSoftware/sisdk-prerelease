@@ -3578,6 +3578,7 @@ void vTaskSuspendAll(void)
 
 #if (configUSE_TICKLESS_IDLE != 0)
 
+SLI_FREERTOS_TIME_CRITICAL
 static TickType_t prvGetExpectedIdleTime(void)
 {
   TickType_t xReturn;
@@ -5227,6 +5228,7 @@ void vTaskSetTaskNumber(TaskHandle_t xTask,
  */
 
 #if (configNUMBER_OF_CORES > 1)
+SLI_FREERTOS_TIME_CRITICAL
 static portTASK_FUNCTION(prvPassiveIdleTask, pvParameters)
 {
   ( void ) pvParameters;
@@ -5292,6 +5294,7 @@ static portTASK_FUNCTION(prvPassiveIdleTask, pvParameters)
  * void prvIdleTask( void *pvParameters );
  *
  */
+SLI_FREERTOS_TIME_CRITICAL
 static portTASK_FUNCTION(prvIdleTask, pvParameters)
 {
   /* Stop warnings. */
@@ -5566,6 +5569,7 @@ static void prvInitialiseTaskLists(void)
 }
 /*-----------------------------------------------------------*/
 
+SLI_FREERTOS_TIME_CRITICAL
 static void prvCheckTasksWaitingTermination(void)
 {
   /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/

@@ -1213,7 +1213,7 @@ SLI_FREERTOS_TIME_CRITICAL osStatus_t osDelayUntil (uint32_t ticks) {
 
 #if (configUSE_OS2_TIMER == 1)
 
-static void TimerCallback (TimerHandle_t hTimer) {
+SLI_FREERTOS_TIME_CRITICAL static void TimerCallback (TimerHandle_t hTimer) {
   TimerCallback_t *callb;
 
   /* Retrieve pointer to callback function and argument */

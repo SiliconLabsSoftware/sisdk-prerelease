@@ -52,8 +52,8 @@ component_path:
 - path: cpc_ng_tests/component
 - path: cpc_tests/component
 - path: delta_dfu/component
-- path: freertos_internal/component
 - path: freertos/component
+- path: freertos_internal/component
 - path: greybus_tests/component
 - path: greybus/component
 - path: mbedtls/component
@@ -116,8 +116,8 @@ component_path:
 - path: security_tfm/component
 - path: segger/component
 - path: network_stack/silabs_lwip/component
-- path: thread/component
 - path: thread_internal/component/internal
+- path: thread/component
 - path: unity_test_framework/component
 - path: unity_internal/component
 - path: usb/protocol/usb/component
@@ -157,10 +157,10 @@ documentation:
   version: 3.1.0
 - docset: azure_freertos_middleware
   version: 1.1.0
-- docset: bluetooth_le_siwx91x
-  version: 4.2.0
 - docset: btmesh-service-api
   version: 12.0.0
+- docset: bluetooth_le_siwx91x
+  version: 4.2.0
 - docset: gecko-platform
   version: 6.2.0
 - docset: mcu-bootloader
@@ -201,11 +201,11 @@ documentation:
   version: 1.0.8
 - docset: protocol-usb
   version: 1.8.0
+- docset: wifi
+  version: 4.2.0
 - docset: wifi_siwx353
   version: 0.1.0
 - docset: wifi_internal
-  version: 4.2.0
-- docset: wifi
   version: 4.2.0
 - docset: wiseconnect_common
   version: 4.2.0
